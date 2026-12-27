@@ -1,3 +1,4 @@
+import { usesAdultFareForChildren } from '../../data/tours/santo-domingo';
 import { departurePorts } from '../../data/tours/departure-ports';
 import type { Destination } from '../../data/tours/destinations';
 import type {
@@ -176,7 +177,8 @@ export function tourRowToDetails(row: TourRow, context: TourRowContext): TourDet
 	const prices = resolveTourPrices(row.prices, row.pricing_mode, context.today ?? santoDomingoToday());
 	const schedule = activeSchedule(row);
 	const startTime = clockFromDatabase(schedule?.start_time) ?? '';
-	const childPrice: ChildPrice | undefined = prices.child
+	const sameFare = usesAdultFareForChildren(row.key);
+	const childPrice: ChildPrice | undefined = prices.child && !sameFare
 		? { amount: prices.child.amount, fromAge: prices.child.minAge, toAge: prices.child.maxAge }
 		: undefined;
 	const port = isDeparturePort(row.departure_port) ? row.departure_port : undefined;
@@ -192,7 +194,7 @@ export function tourRowToDetails(row: TourRow, context: TourRowContext): TourDet
 		images: sortedImages(row).map((image) => ({ image: storedMediaImage(image.path, image.width, image.height), alt: image.alt })),
 		highlights: translation.highlights,
 		price: prices.base ?? 0,
-		priceUnit: translation.price_unit ?? '',
+		priceUnit: sameFare ? 'por persona' : translation.price_unit ?? '',
 		pricePer: pricesPer[row.pricing_mode],
 		...(childPrice ? { childPrice } : {}),
 		deposit: Number(row.deposit_value),

@@ -129,6 +129,13 @@ describe('tourRowToDetails', () => {
 		expect(tourRowToDetails(row, { ...context, today: '2026-09-27' }).price).toBe(50);
 	});
 
+	it.each(['santo-domingo/clasica', 'santo-domingo/vip'])('ignora descuentos infantiles anteriores para %s', (key) => {
+		const trip = tourRowToDetails({ ...row, key }, context);
+		expect(trip.childPrice).toBeUndefined();
+		expect(trip.priceUnit).toBe('por persona');
+		expect(trip.price).toBe(details.price);
+	});
+
 	it('maps enums, weekdays and times', () => {
 		expect(details).toMatchObject({
 			pricePer: 'person',

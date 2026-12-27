@@ -390,6 +390,12 @@ export function initTourBooking(form: HTMLFormElement) {
 		const current = selection();
 		const hasDate = Boolean(current.tourDate);
 		const hasPayingPeople = current.adults + current.children > 0;
+		const limit = Number(data.passengerLimit ?? Infinity);
+		const exceedsLimit = current.adults + current.children + current.infants > limit;
+		if (exceedsLimit) {
+			const field = fieldOf(adultsInput);
+			if (field) setFieldError(field, `El grupo admite hasta ${limit} personas, incluidos niños y bebés.`);
+		}
 
 		if (!hasDate) setFieldError(dateRoot!, dateRoot!.dataset.requiredMessage ?? 'Elige una fecha.');
 		if (!hasPayingPeople) {
@@ -401,7 +407,7 @@ export function initTourBooking(form: HTMLFormElement) {
 			dateTrigger?.focus();
 			return;
 		}
-		if (!fieldsValid || !hasPayingPeople) return;
+		if (!fieldsValid || !hasPayingPeople || exceedsLimit) return;
 		if (quoteProblem) {
 			if (quoteProblem === dateRoot) dateTrigger?.focus();
 			else focusField(quoteProblem);

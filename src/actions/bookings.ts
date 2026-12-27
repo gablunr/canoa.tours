@@ -1,6 +1,7 @@
 import type { AstroCookies } from 'astro';
 import { ActionError, defineAction, type ActionAPIContext, type ActionErrorCode } from 'astro:actions';
 import { z } from 'astro/zod';
+import { bookingGroupLimit, usesAdultFareForChildren } from '../data/tours/santo-domingo';
 import { bookingPolicy, termsVersion } from '../data/booking/booking-policy';
 import { findActiveProductId, loadBookableProduct, loadPickupOptions, type BookableProduct } from '../lib/booking/catalog';
 import { bookingErrorMessage, dbErrorCode } from '../lib/booking/errors';
@@ -164,7 +165,7 @@ function tourPrices(bookable: BookableProduct): { adultPrice: number; childPrice
 		const groupPrice = bookable.prices.group ?? bookable.prices.adult;
 		return groupPrice === null ? null : { adultPrice: groupPrice, childPrice: null };
 	}
-	return bookable.prices.adult === null ? null : { adultPrice: bookable.prices.adult, childPrice: bookable.prices.child };
+	return bookable.prices.adult === null ? null : { adultPrice: bookable.prices.adult, childPrice: usesAdultFareForChildren(bookable.product.key) ? null : bookable.prices.child };
 }
 
 async function priceSelection(selection: BookingSelection): Promise<PricedSelection> {
@@ -175,7 +176,7 @@ async function priceSelection(selection: BookingSelection): Promise<PricedSelect
 	const prices = tourPrices(bookable);
 	if (!prices) throw bookingActionError('product_not_available');
 
-	const maxGroupSize = bookable.product.max_group_size;
+	const maxGroupSize = bookingGroupLimit(selection.productKey, bookable.product.max_group_size);
 	if (maxGroupSize !== null && selection.adults + selection.children + selection.infants > maxGroupSize) {
 		throw bookingActionError('group_too_large');
 	}

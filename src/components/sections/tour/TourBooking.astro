@@ -17,6 +17,7 @@ import {
 } from '../../../data/booking/booking-policy';
 import { company, whatsappMessageHref } from '../../../data/site/company';
 import { cancellationsLink, howToBookLink, legalLinks, privacyPolicyHref } from '../../../data/site/navigation';
+import { santoFamilyFare, santoVipPassengers, usesAdultFareForChildren } from '../../../data/tours/santo-domingo';
 import { sharedSaona, saonaPortDeadline } from '../../../data/tours/saona';
 import { childPriceLabel, scheduleLabel, type TourDetails } from '../../../data/tours/tours';
 import { quoteBooking } from '../../../lib/booking/pricing';
@@ -32,8 +33,10 @@ const isSaona = details.destination.id === 'isla-saona';
 const portContact = whatsapp
 	? whatsappMessageHref(whatsapp, `Hola, quiero reservar ${details.title} sin traslado. ¿Me indican el punto exacto de encuentro en el puerto de Bayahíbe?`)
 	: `mailto:${company.email}`;
-const child = details.childPrice;
-const childLabel = childPriceLabel(details);
+const isSantoVip = details.productKey === 'santo-domingo/vip';
+const sameFare = usesAdultFareForChildren(details.productKey);
+const child = sameFare ? { fromAge: 3, toAge: 11, amount: details.price } : details.childPrice;
+const childLabel = sameFare ? santoFamilyFare : childPriceLabel(details);
 const daysLabel = scheduleLabel(details.days);
 const perGroup = details.pricePer === 'group';
 const productKey = details.productKey;
@@ -94,6 +97,7 @@ const glassControl =
 	</p>
 	{childLabel && <p class="mt-1 text-sm text-muted">{childLabel}</p>}
 
+	{isSantoVip && <p class="mt-1 text-sm text-muted">Máximo {santoVipPassengers} personas, incluidos niños y bebés.</p>}
 	<noscript>
 		<style is:inline>[data-booking-form] { display: none !important; }</style>
 		<p class="mt-6 text-[15px] leading-relaxed text-secondary">Activa JavaScript para reservar online.</p>
@@ -106,6 +110,7 @@ const glassControl =
 		class="mt-6 grid grid-cols-[minmax(0,1fr)] gap-5"
 		data-product-key={productKey}
 		data-pricing-mode={perGroup ? 'per_group' : 'per_person'}
+		data-passenger-limit={isSantoVip ? santoVipPassengers : undefined}
 		data-adult-price={details.price}
 		data-child-price={child?.amount ?? ''}
 		data-deposit-value={details.deposit}
