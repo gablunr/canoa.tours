@@ -7,6 +7,7 @@ import {
 	danglingReferences,
 	faqSchema,
 	organizationReference,
+	offerSchema,
 	pageNodeIds,
 	reference,
 	webPageSchema,
@@ -100,5 +101,14 @@ describe('entidad principal de las páginas de viaje', () => {
 	it('mantiene las preguntas como entidad de las páginas dedicadas a preguntas frecuentes', () => {
 		const page = webPageSchema({ ...base, url: canonicalUrl('/preguntas-frecuentes'), type: 'FAQPage', mainEntity: faqSchema(faqs) });
 		expect(page.mainEntity).toMatchObject([{ '@type': 'Question', acceptedAnswer: { text: 'En Bayahibe.' } }]);
+	});
+});
+
+describe('ofertas con plazas por fecha', () => {
+	it('enlaza el calendario sin afirmar disponibilidad para una fecha sin consultar', () => {
+		const url = 'https://canoa.tours/santo-domingo/vip';
+		const offer = offerSchema({ url, price: 95, checkCalendar: true });
+		expect(offer).toMatchObject({ price: 95, url: url + '#reservar', priceCurrency: 'USD' });
+		expect(offer).not.toHaveProperty('availability');
 	});
 });

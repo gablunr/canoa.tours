@@ -208,18 +208,19 @@ export interface OfferOptions {
 	description?: string;
 	priceCurrency?: string;
 	unitText?: string;
+	checkCalendar?: boolean;
 }
 
 const bookingSectionId = 'reservar';
 
 const bookingUrl = (pageUrl: string) => `${pageUrl}#${bookingSectionId}`;
 
-export const offerSchema = ({ url, price, name, description, priceCurrency = 'USD', unitText }: OfferOptions): SchemaNode => ({
+export const offerSchema = ({ url, price, name, description, priceCurrency = 'USD', unitText, checkCalendar }: OfferOptions): SchemaNode => ({
 	'@type': 'Offer',
 	url: bookingUrl(url),
 	price,
 	priceCurrency,
-	availability: 'https://schema.org/InStock',
+	...(!checkCalendar && { availability: 'https://schema.org/InStock' }),
 	seller: organizationReference,
 	potentialAction: { '@type': 'ReserveAction', target: bookingUrl(url) },
 	...(name && { name }),

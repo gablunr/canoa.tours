@@ -318,10 +318,12 @@ export const weatherFaq: QuestionAndAnswer = {
 
 export function tourOffers(details: TourDetails, url: string): OfferOptions[] {
 	const child = details.childPrice;
+	const checkCalendar = details.destination.id === 'santo-domingo';
 
 	return [
 		{
 			url,
+			checkCalendar,
 			price: details.price,
 			name: details.title,
 			description: `${priceLabel(details)}. ${capitalize(scheduleSentence(details.days))}.${details.destination.id === 'isla-saona' ? ' Embarque en Bayahíbe. Traslado opcional aparte.' : ''}`,
@@ -331,6 +333,7 @@ export function tourOffers(details: TourDetails, url: string): OfferOptions[] {
 			? [
 					{
 						url,
+						checkCalendar,
 						price: child.amount,
 						name: `Niños de ${child.fromAge} a ${child.toAge} años`,
 						unitText: `por niño de ${child.fromAge} a ${child.toAge} años`,
