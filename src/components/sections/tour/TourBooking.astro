@@ -17,6 +17,7 @@ import {
 } from '../../../data/booking/booking-policy';
 import { company, whatsappMessageHref } from '../../../data/site/company';
 import { cancellationsLink, howToBookLink, legalLinks, privacyPolicyHref } from '../../../data/site/navigation';
+import { sharedSaona, saonaPortDeadline } from '../../../data/tours/saona';
 import { childPriceLabel, scheduleLabel, type TourDetails } from '../../../data/tours/tours';
 import { quoteBooking } from '../../../lib/booking/pricing';
 import { formatPrice } from '../../../lib/format';
@@ -27,6 +28,10 @@ interface Props {
 
 const { details } = Astro.props;
 const { whatsapp } = company;
+const isSaona = details.destination.id === 'isla-saona';
+const portContact = whatsapp
+	? whatsappMessageHref(whatsapp, `Hola, quiero reservar ${details.title} sin traslado. ¿Me indican el punto exacto de encuentro en el puerto de Bayahíbe?`)
+	: `mailto:${company.email}`;
 const child = details.childPrice;
 const childLabel = childPriceLabel(details);
 const daysLabel = scheduleLabel(details.days);
@@ -151,9 +156,23 @@ const glassControl =
 			</div>
 
 			<HotelPicker requiredMessage="Dinos en qué hotel te hospedas." />
+			{isSaona && (
+				<p class="text-sm leading-relaxed text-secondary">
+					{sharedSaona(details) ? `Si vas por tu cuenta, llega al puerto de Bayahíbe a más tardar a las ${saonaPortDeadline} de la mañana. ` : '¿Vas por tu cuenta a Bayahíbe? '}
+					<UnderlineLink href={portContact} tone="accent" target="_blank">Consulta el embarque sin traslado</UnderlineLink>
+				</p>
+			)}
 
-			<BookingSummary quote={initialQuote} />
+			<BookingSummary quote={initialQuote} showTransfer={isSaona} />
 
+			{isSaona && (
+				<p class="text-xs leading-relaxed text-secondary">
+					El anticipo se descuenta del total. Para cambiar la fecha o cancelar por tu cuenta con reembolso, añade el
+					<UnderlineLink href={cancellationsLink.href} target="_blank">seguro opcional</UnderlineLink> en el siguiente paso
+					({cancellationInsurancePriceLabel} por persona). Avisa con al menos {cancellationNoticeLabel} de antelación.
+					El seguro no se reembolsa.
+				</p>
+			)}
 			<Button type="submit" size="lg" class="liquid-glass w-full">Continuar</Button>
 		</section>
 
@@ -246,7 +265,7 @@ const glassControl =
 				<p data-saved-card-notice hidden={!hasBalance} class="mt-2 text-xs leading-relaxed text-muted">{savedCardNotice}</p>
 			</div>
 
-			<BookingSummary quote={initialQuote} />
+			<BookingSummary quote={initialQuote} showTransfer={isSaona} />
 
 			<Button type="submit" size="lg" data-continue-payment class="liquid-glass w-full">Continuar al pago</Button>
 
