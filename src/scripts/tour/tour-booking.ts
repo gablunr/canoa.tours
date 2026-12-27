@@ -203,6 +203,7 @@ export function initTourBooking(form: HTMLFormElement) {
 		maxMonth,
 		loadMonth,
 		onChange: () => {
+			form.dispatchEvent(new Event('booking:date'));
 			setFieldError(dateRoot, null);
 			update();
 		},
@@ -489,6 +490,7 @@ export function initTourBooking(form: HTMLFormElement) {
 					: `Vas a pagar ${formatPrice(amount)}.`;
 		}
 		showStep(3);
+		form.dispatchEvent(new Event('booking:payment'));
 		void startPaymentElement(clientSecret);
 	}
 
