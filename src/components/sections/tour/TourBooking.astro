@@ -30,6 +30,7 @@ interface Props {
 const { details } = Astro.props;
 const { whatsapp } = company;
 const isSaona = details.destination.id === 'isla-saona';
+const isSanto = details.destination.id === 'santo-domingo';
 const portContact = whatsapp
 	? whatsappMessageHref(whatsapp, `Hola, quiero reservar ${details.title} sin traslado. ¿Me indican el punto exacto de encuentro en el puerto de Bayahíbe?`)
 	: `mailto:${company.email}`;
@@ -96,8 +97,8 @@ const glassControl =
 		<span class="text-base leading-snug font-normal tracking-normal text-muted">{details.priceUnit}</span>
 	</p>
 	{childLabel && <p class="mt-1 text-sm text-muted">{childLabel}</p>}
-
 	{isSantoVip && <p class="mt-1 text-sm text-muted">Máximo {santoVipPassengers} personas, incluidos niños y bebés.</p>}
+
 	<noscript>
 		<style is:inline>[data-booking-form] { display: none !important; }</style>
 		<p class="mt-6 text-[15px] leading-relaxed text-secondary">Activa JavaScript para reservar online.</p>
@@ -109,8 +110,8 @@ const glassControl =
 		novalidate
 		class="mt-6 grid grid-cols-[minmax(0,1fr)] gap-5"
 		data-product-key={productKey}
-		data-pricing-mode={perGroup ? 'per_group' : 'per_person'}
 		data-passenger-limit={isSantoVip ? santoVipPassengers : undefined}
+		data-pricing-mode={perGroup ? 'per_group' : 'per_person'}
 		data-adult-price={details.price}
 		data-child-price={child?.amount ?? ''}
 		data-deposit-value={details.deposit}
@@ -168,9 +169,14 @@ const glassControl =
 				</p>
 			)}
 
-			<BookingSummary quote={initialQuote} showTransfer={isSaona} />
+			{isSanto && (
+				<p class="text-sm leading-relaxed text-secondary">
+					Elige tu hotel para ver el total con la recogida. <UnderlineLink href="#tour-pickup-title" tone="accent">Ver precios por zona</UnderlineLink>
+				</p>
+			)}
+			<BookingSummary quote={initialQuote} showTransfer={isSaona || isSanto} />
 
-			{isSaona && (
+			{(isSaona || isSanto) && (
 				<p class="text-xs leading-relaxed text-secondary">
 					El anticipo se descuenta del total. Para cambiar la fecha o cancelar por tu cuenta con reembolso, añade el
 					<UnderlineLink href={cancellationsLink.href} target="_blank">seguro opcional</UnderlineLink> en el siguiente paso
@@ -270,7 +276,7 @@ const glassControl =
 				<p data-saved-card-notice hidden={!hasBalance} class="mt-2 text-xs leading-relaxed text-muted">{savedCardNotice}</p>
 			</div>
 
-			<BookingSummary quote={initialQuote} showTransfer={isSaona} />
+			<BookingSummary quote={initialQuote} showTransfer={isSaona || isSanto} />
 
 			<Button type="submit" size="lg" data-continue-payment class="liquid-glass w-full">Continuar al pago</Button>
 
