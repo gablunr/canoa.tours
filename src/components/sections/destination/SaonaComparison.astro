@@ -1,0 +1,179 @@
+---
+import { Image } from 'astro:assets';
+import { imageSource } from '../../../lib/images';
+import { ArrowUpRight, ChevronDown, MapPin } from '@lucide/astro';
+import type { ComparisonRow } from '../../../data/pillars/pillar-page';
+import { routes } from '../../../data/site/routes';
+import { departurePorts } from '../../../data/tours/departure-ports';
+import { pickupZones, tourPhoto } from '../../../data/tours/tours';
+import { publishedTourRows } from '../../../lib/tours/published-tours';
+import { adultCounts, compareSaona, groupLabel, priceBreakdown, type SaonaRate } from './saona-comparison';
+
+interface Props {
+	rows: ComparisonRow[];
+}
+
+const { rows } = Astro.props;
+const rates: SaonaRate[] = rows.map(({ details }) => ({
+	slug: details.tour.slug,
+	price: details.price,
+	pricePer: details.pricePer,
+	deposit: details.deposit,
+	pickupFees: details.pickupFees,
+	maxGroupSize: publishedTourRows.find((tour) => tour.key === details.productKey)?.max_group_size ?? null,
+}));
+const zones = pickupZones.filter(({ id }) => rates.some((rate) => Number.isFinite(rate.pickupFees[id])));
+const zone = zones.find(({ id }) => id === 'bavaro')?.id ?? zones[0]?.id ?? 'port';
+const adults = 2;
+const { quotes, difference } = compareSaona(rates, zone, adults);
+const trips: Record<string, { name: string; text: string }> = {
+	catamaran: { name: 'Catamarán', text: 'Ida en catamarán, buffet en la playa y vuelta en lancha.' },
+	'vip-4-playas': { name: 'VIP 4 Playas', text: 'Tres playas y la piscina natural. Ida y vuelta en lancha rápida.' },
+	'first-class': { name: 'First Class', text: 'Zona reservada en el catamarán, tumbona y almuerzo en mesa.' },
+	privada: { name: 'Lancha privada', text: 'El barco es solo para tu grupo. Tú eliges las paradas.' },
+};
+const selectClass = 'h-12 w-full min-w-0 cursor-pointer appearance-none rounded-xl border border-border bg-background pr-8 text-base font-medium text-primary outline-none hover:border-accent focus-visible:ring-2 focus-visible:ring-accent';
+---
+
+<div data-saona-comparison class="w-full max-sm:-mt-4">
+	<div class="grid grid-cols-[minmax(0,1fr)_4.75rem] items-end gap-x-2 gap-y-3 max-[350px]:grid-cols-[minmax(0,1fr)_4rem] sm:grid-cols-[minmax(0,21rem)_7rem_1fr] sm:gap-5">
+		<label class="grid min-w-0 gap-1.5 text-sm font-medium text-secondary">
+			Salida desde
+			<span class="relative min-w-0">
+				<MapPin size={18} class="pointer-events-none absolute top-1/2 left-3 hidden -translate-y-1/2 text-accent-strong sm:block" aria-hidden="true" />
+				<select data-saona-zone disabled class:list={[selectClass, 'pl-3 max-[350px]:pl-2 max-[350px]:pr-7 sm:pl-10']}>
+					{zones.map(({ id, name }) => <option value={id} selected={zone === id}>{name}</option>)}
+					<option value="port" selected={zone === 'port'}>Puerto de {departurePorts.saona.port}</option>
+				</select>
+				<ChevronDown size={16} class="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2" aria-hidden="true" />
+			</span>
+		</label>
+		<label class="grid gap-1.5 text-sm font-medium text-secondary">
+			Adultos
+			<span class="relative">
+				<select data-saona-adults disabled class:list={[selectClass, 'pl-4']}>
+					{adultCounts.map((count) => <option value={count} selected={adults === count}>{count}</option>)}
+				</select>
+				<ChevronDown size={16} class="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2" aria-hidden="true" />
+			</span>
+		</label>
+		<p class="col-span-full text-sm font-medium text-accent-strong sm:col-span-1 sm:pb-3 sm:text-right sm:text-base" role="status" aria-atomic="true">
+			<span data-saona-label>{groupLabel(adults, zone)}</span>
+			<span data-saona-announcement class="sr-only"></span>
+		</p>
+	</div>
+	<ul class="mt-4 max-sm:grid max-sm:gap-4 sm:mt-6 sm:divide-y sm:divide-border sm:border-y sm:border-border">
+		{rows.map((row, i) => {
+			const rate = rates[i];
+			const trip = trips[rate.slug];
+			const photo = tourPhoto(row.details);
+			const name = trip?.name ?? row.details.shortName;
+			const quote = quotes[i];
+			const amounts = quote && priceBreakdown(quote, adults);
+			return (
+				<li data-saona-rate={JSON.stringify(rate)} data-saona-name={name} class="max-sm:overflow-hidden max-sm:rounded-[1.375rem] max-sm:border max-sm:border-border/80 max-sm:shadow-[0_3px_12px_#02242d09] sm:py-6">
+					<div class="grid items-start gap-y-3 max-sm:p-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-y-2 sm:gap-x-6 sm:items-center lg:grid-cols-[minmax(0,1fr)_12rem_11rem] lg:items-start">
+						<div class="group relative flex items-center gap-3 sm:gap-5">
+							{photo && (
+								<span class="relative isolate size-16 shrink-0 overflow-hidden rounded-[1rem] bg-surface shadow-[0_3px_8px_#02242d24,0_1px_2px_#02242d1a] sm:size-20 sm:rounded-[1.375rem]">
+									<Image {...imageSource(photo)} width={192} height={192} fit="cover" format="webp" alt="" class="size-full object-cover transition-transform duration-500 ease-smooth motion-safe:group-hover:scale-105" />
+									<span aria-hidden="true" class="glass-rim bg-linear-to-br from-white/25 via-transparent to-white/10 [--rim-width:4px]"></span>
+								</span>
+							)}
+							<div>
+								<h3 class="font-display text-xl leading-tight font-semibold tracking-tight text-primary sm:text-2xl">
+									<a class="inline-flex items-center gap-1 text-balance after:absolute after:inset-0 group-hover:text-accent-strong" href={row.href} aria-label={`Ver ${row.title}`}>
+										{name}<ArrowUpRight size={17} class="shrink-0 text-accent-strong transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+									</a>
+								</h3>
+								<p class="mt-1 text-[13px] leading-5 text-muted sm:hidden">{row.days} · <span class="whitespace-nowrap">{row.details.durationHours} h aprox.</span></p>
+								<p class="mt-1 hidden text-[15px] leading-relaxed text-secondary sm:block">{trip?.text ?? row.includes}</p>
+							</div>
+						</div>
+						<p data-quoted={quote ? "true" : "false"} class="max-sm:data-[quoted=true]:hidden sm:col-start-2 sm:row-start-1 text-right tabular-nums lg:col-start-3">
+							<strong data-saona-total class="block font-display text-[22px] leading-tight font-semibold tracking-tight text-primary sm:text-2xl">{amounts?.total ?? 'Sin tarifa'}</strong>
+							<span data-saona-field="share" class="block text-[13px] text-muted sm:text-sm">{amounts?.share}</span>
+						</p>
+						<p class="col-span-full text-[15px] leading-snug text-secondary sm:hidden">{trip?.text ?? row.includes}</p>
+						<p class="hidden sm:block col-span-full text-sm text-muted sm:pl-[6.25rem] lg:col-span-1 lg:col-start-2 lg:row-start-1 lg:pt-1 lg:pl-0 lg:text-secondary">
+							{row.days} <span aria-hidden="true" class="lg:hidden">·</span> <span class="lg:block lg:text-muted">{row.details.durationHours} h aprox.</span>
+						</p>
+					</div>
+					<details data-saona-breakdown hidden={!quote} class="group w-full max-sm:border-t max-sm:border-border/60 sm:mt-2 lg:-mt-6">
+						<summary class="flex cursor-pointer list-none items-center justify-between gap-2 text-sm font-medium text-accent-strong max-sm:px-4 max-sm:py-3 sm:ml-auto sm:w-fit sm:py-1 sm:hover:underline lg:relative [&::-webkit-details-marker]:hidden">
+							<span class="tabular-nums sm:hidden">
+								<strong data-saona-field="total" class="block font-display text-2xl leading-tight font-semibold tracking-tight text-primary">{amounts?.total}</strong>
+								<span data-saona-field="share" class="block text-[13px] font-normal text-muted">{amounts?.share}</span>
+							</span>
+							<span class="flex shrink-0 items-center gap-1 max-sm:min-h-11 max-sm:rounded-full max-sm:bg-teal-50 max-sm:px-3 max-sm:group-open:bg-teal-100">
+								<span class="sm:hidden">Desglose</span>
+								<span class="max-sm:hidden group-open:hidden">Ver desglose</span><span class="hidden sm:group-open:inline">Ocultar desglose</span><span class="sr-only"> de {name}</span>
+								<ChevronDown size={15} class="group-open:rotate-180" aria-hidden="true" />
+							</span>
+						</summary>
+						<div class="sm:mt-3 sm:rounded-2xl bg-surface p-4 text-sm leading-relaxed text-secondary sm:p-6">
+							<div class="grid gap-4 md:grid-cols-2 md:gap-12">
+								<dl class="space-y-1 tabular-nums">
+									<div class="flex justify-between gap-3"><dt>{rate.pricePer === 'group' ? 'Lancha' : 'Excursión'} ({row.price} {row.priceUnit})</dt><dd data-saona-field="subtotal">{amounts?.subtotal}</dd></div>
+									<div data-saona-pickup hidden={zone === 'port'} class="flex justify-between gap-3"><dt>Traslado del hotel</dt><dd data-saona-field="pickup">{amounts?.pickup}</dd></div>
+									<div class="flex justify-between gap-3 border-t border-border pt-2 font-semibold text-primary"><dt>Total</dt><dd data-saona-field="total">{amounts?.total}</dd></div>
+								</dl>
+								<dl class="space-y-1 tabular-nums">
+									<div class="flex justify-between gap-3"><dt>Al reservar</dt><dd data-saona-field="deposit">{amounts?.deposit}</dd></div>
+									<div class="flex justify-between gap-3"><dt>El día de la excursión</dt><dd data-saona-field="balance">{amounts?.balance}</dd></div>
+								</dl>
+							</div>
+							<p class="mt-3 text-muted">También puedes pagar todo al reservar.</p>
+							{rate.slug === 'vip-4-playas' && <p data-saona-difference class="mt-3 font-medium">{difference}</p>}
+							{row.childPrice && <p class="mt-3">{row.childPrice} sin traslado.</p>}
+							{row.notes.length > 0 && <p class="mt-2">{row.notes.join('. ')}.</p>}
+							<a href={row.href} class="mt-3 inline-flex items-center gap-1 max-sm:min-h-11 max-sm:w-full max-sm:justify-center max-sm:rounded-xl max-sm:bg-background font-medium text-accent-strong hover:underline">Ver itinerario y fechas <ArrowUpRight size={16} aria-hidden="true" /></a>
+						</div>
+					</details>
+				</li>
+			);
+		})}
+	</ul>
+	<p class="mt-5 text-sm leading-relaxed text-muted">
+		Los precios están en dólares. El <a href={routes.cancellations} class="underline underline-offset-2">seguro de cancelación</a> es opcional y se paga aparte.
+	</p>
+</div>
+
+<script>
+	import { compareSaona, groupLabel, priceBreakdown, type SaonaRate } from './saona-comparison';
+
+	for (const container of document.querySelectorAll<HTMLElement>('[data-saona-comparison]')) {
+		const zone = container.querySelector<HTMLSelectElement>('[data-saona-zone]')!;
+		const adults = container.querySelector<HTMLSelectElement>('[data-saona-adults]')!;
+		const cells = Array.from(container.querySelectorAll<HTMLElement>('[data-saona-rate]'));
+		const rates: SaonaRate[] = cells.map((cell) => JSON.parse(cell.dataset.saonaRate!));
+
+		function refresh() {
+			const count = Number(adults.value);
+			const { quotes, difference } = compareSaona(rates, zone.value, count);
+			container.querySelector('[data-saona-label]')!.textContent = groupLabel(count, zone.value);
+			const totals = cells.map((cell, index) => {
+				const quote = quotes[index];
+				const amounts = quote && priceBreakdown(quote, count);
+				const total = amounts?.total ?? 'Sin tarifa';
+				cell.querySelector('[data-saona-total]')!.textContent = total;
+				cell.querySelector<HTMLElement>('[data-quoted]')!.dataset.quoted = String(!!quote);
+				cell.querySelector<HTMLElement>('[data-saona-breakdown]')!.hidden = !quote;
+				cell.querySelector<HTMLElement>('[data-saona-pickup]')!.hidden = zone.value === 'port';
+				for (const field of cell.querySelectorAll<HTMLElement>('[data-saona-field]')) {
+					field.textContent = amounts?.[field.dataset.saonaField as keyof ReturnType<typeof priceBreakdown>] ?? '';
+				}
+				return `${cell.dataset.saonaName} ${total}`;
+			});
+			const delta = container.querySelector('[data-saona-difference]');
+			if (delta) delta.textContent = difference;
+			container.querySelector('[data-saona-announcement]')!.textContent = totals.join('. ');
+		}
+
+		for (const select of [zone, adults]) {
+			select.disabled = false;
+			select.addEventListener('change', refresh);
+		}
+		refresh();
+	}
+</script>
