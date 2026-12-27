@@ -4,5 +4,93 @@
     "creator": "Swatigsood",
     "license": "Public domain",
     "source": "https://commons.wikimedia.org/wiki/File:LosTresOjos.JPG"
+  },
+  "cayo": {
+    "title": "Cayo Levantado (Samaná) Dominican Republic (16168312283)",
+    "creator": "Jorge Brazil from Brazil",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Cayo_Levantado_(Saman%C3%A1)_Dominican_Republic_(16168312283).jpg",
+    "alt": "Palmeras junto al mar en Cayo Levantado"
+  },
+  "cayo-levantado-el-limon": {
+    "title": "El Limon",
+    "creator": "AMartiniouk",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:El_Limon.JPG",
+    "alt": "Cascada El Limón entre la vegetación de Samaná"
+  },
+  "coco-bongo": {
+    "title": "Coco Bongo - 01",
+    "creator": "Oleg Yunakov",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Coco_Bongo_-_01.jpg",
+    "alt": "Cartel de Coco Bongo entre las palmeras de Punta Cana"
+  },
+  "party-boat": {
+    "title": "Lucas I Catamaran",
+    "creator": "Mustang Joe",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "source": "https://commons.wikimedia.org/wiki/File:Lucas_I_Catamaran.jpg",
+    "alt": "Catamarán al atardecer en Punta Cana"
+  },
+  "buceo": {
+    "title": "Scuba Diver",
+    "creator": "Dr. Ondřej Havelka (cestovatel)",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Scuba_Diver.jpg",
+    "alt": "Buceador con botella y aletas junto a un arrecife"
+  },
+  "parasailing": {
+    "title": "Parasailing from a yacht",
+    "creator": "Helge V. Keitel",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Parasailing_from_a_yacht.jpg",
+    "alt": "Vuelo en paracaídas sobre el mar detrás de una lancha"
+  },
+  "safari": {
+    "title": "Cacao pods in Altamira, Dominican Republic",
+    "creator": "Yuet Man Lee",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Cacao_pods_in_Altamira,_Dominican_Republic.jpg",
+    "alt": "Frutos del cacao en una plantación dominicana"
+  },
+  "buggies": {
+    "title": "Playa Macao",
+    "creator": "Carolinarondon",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Playa_Macao.jpg",
+    "alt": "Orilla de playa Macao, parada de la ruta en buggy"
+  },
+  "buggies-bayahibe": {
+    "title": "Sugarcane dominican",
+    "creator": "Makedocreative",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Sugarcane_dominican.jpg",
+    "alt": "Caña de azúcar cortada en República Dominicana"
+  },
+  "seaquarium": {
+    "title": "CABEZA DE TORO-PUNTA CANA. - panoramio",
+    "creator": "Ivan Curra",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:CABEZA_DE_TORO-PUNTA_CANA._-_panoramio.jpg",
+    "alt": "Playa de Cabeza de Toro, punto de salida de Seaquarium"
+  },
+  "speed-boat": {
+    "title": "2023 - Catuano, Dominican Republic - 02",
+    "creator": "Oleg Yunakov",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:2023_-_Catuano,_Dominican_Republic_-_02.jpg",
+    "alt": "Lancha rápida en aguas del Caribe dominicano"
   }
 }

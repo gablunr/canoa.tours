@@ -4,7 +4,7 @@ import { Mail } from '@lucide/astro';
 import logo from '../../assets/images/brand/logo-dark.svg';
 import { company, companyIdentity } from '../../data/site/company';
 import { paymentIcons, paymentMethodLabels, socialIcons, whatsappIcon as WhatsAppIcon } from '../../data/site/brand-icons';
-import { footerGroups, legalLinks } from '../../data/site/navigation';
+import { aboutLink, footerGroups, legalLinks } from '../../data/site/navigation';
 
 interface Props {
 	overlapsPhoto?: boolean;
@@ -95,7 +95,7 @@ const { whatsapp, email, socialProfiles, paymentMethods } = company;
 				<div class="flex flex-col items-center gap-3 sm:flex-row sm:justify-center sm:gap-8">
 					<p>© {currentYear} {company.legalName}</p>
 					<ul class="flex flex-wrap justify-center gap-x-6 gap-y-2">
-						{legalLinks.map((link) => (
+						{[...legalLinks, { label: 'Fotografías', href: aboutLink.href + '#fotografias' }].map((link) => (
 							<li>
 								<a href={link.href} class="transition-colors duration-300 ease-smooth hover:text-white">{link.label}</a>
 							</li>

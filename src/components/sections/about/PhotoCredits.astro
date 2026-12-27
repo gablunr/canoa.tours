@@ -1,0 +1,16 @@
+---
+import photos from '../../../assets/images/tours/credits.json';
+import destinations from '../../../assets/images/placeholders/destinations/credits.json';
+const credits = [...Object.values(photos), ...Object.values(destinations)];
+---
+<section id="fotografias" class="mx-auto mt-12 max-w-3xl scroll-mt-24 px-5 text-sm text-secondary">
+	<h2 class="text-xl font-medium text-primary">Fotografías de las excursiones</h2>
+	<p class="mt-2">Algunas fotos ilustran la actividad o la zona y pueden mostrar un equipo, barco o paisaje distinto al de tu salida. Hemos adaptado el tamaño y el encuadre para la web.</p>
+	<ul class="mt-4 divide-y divide-border/60">
+		{credits.map((item) => (
+			<li class="py-2">
+				<a class="underline underline-offset-2" href={item.source}>{item.title}</a> · {item.creator} · {'licenseUrl' in item && typeof item.licenseUrl === 'string' ? <a href={item.licenseUrl} rel="license" class="underline">{item.license}</a> : item.license}
+			</li>
+		))}
+	</ul>
+</section>
