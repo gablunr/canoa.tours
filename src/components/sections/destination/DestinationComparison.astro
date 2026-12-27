@@ -13,7 +13,7 @@ const { page } = Astro.props;
 const { destination, content } = page;
 ---
 
-<PageSection id="comparar" title={content.comparisonTitle} intro={content.comparisonIntro}>
+<PageSection id="comparar" compact title={content.comparisonTitle} intro={content.comparisonIntro}>
 	{destination.id === 'isla-saona' ? (
 		<SaonaComparison rows={page.rows} />
 	) : destination.id === 'santo-domingo' ? (

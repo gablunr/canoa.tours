@@ -27,56 +27,60 @@ const marker = (name: string, value = '') => ({ [`data-${scope}-${name}`]: value
 const field = (name: keyof NonNullable<Props['amounts']>) => marker('field', name);
 ---
 
-<li {...attributes} class="max-sm:overflow-hidden max-sm:rounded-[1.375rem] max-sm:border max-sm:border-border/80 max-sm:shadow-[0_3px_12px_#02242d09] sm:py-6">
-	<div class="grid items-start gap-y-3 max-sm:p-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-y-2 sm:gap-x-6 sm:items-center lg:grid-cols-[minmax(0,1fr)_12rem_11rem] lg:items-start">
-		<div class="group relative flex min-w-0 items-center gap-3 sm:gap-5">
+<li {...attributes} class="min-w-0 max-sm:overflow-hidden max-sm:rounded-[1.25rem] max-sm:border max-sm:border-border/80 max-sm:shadow-[0_3px_12px_#02242d09] sm:py-4">
+	<div class="grid min-w-0 grid-cols-[minmax(0,1fr)] items-start gap-y-2.5 max-sm:px-3.5 max-sm:py-3 sm:grid-cols-[minmax(0,1fr)_10rem] sm:gap-x-5 lg:grid-cols-[minmax(0,1fr)_11rem_10rem] lg:gap-x-6">
+		<div class="group relative flex min-w-0 items-center gap-3 sm:items-start sm:gap-4">
 			{photo && (
-				<span class="relative isolate size-16 shrink-0 overflow-hidden rounded-[1rem] bg-surface shadow-[0_3px_8px_#02242d24,0_1px_2px_#02242d1a] sm:size-20 sm:rounded-[1.375rem]">
+				<span class="relative isolate size-[3.625rem] shrink-0 overflow-hidden rounded-2xl bg-surface shadow-[0_3px_8px_#02242d24,0_1px_2px_#02242d1a] sm:size-[4.25rem] lg:size-20 lg:rounded-[1.375rem]">
 					<Image {...imageSource(photo)} width={192} height={192} fit="cover" format="webp" alt="" class="size-full object-cover transition-transform duration-500 ease-smooth motion-safe:group-hover:scale-105" />
 					<span aria-hidden="true" class="glass-rim bg-linear-to-br from-white/25 via-transparent to-white/10 [--rim-width:4px]"></span>
 				</span>
 			)}
 			<div class="min-w-0">
-				<h3 class="font-display text-xl leading-tight font-semibold tracking-tight text-primary sm:text-2xl">
-					<a class="inline-flex max-w-full items-center gap-1 text-balance [overflow-wrap:anywhere] after:absolute after:inset-0 group-hover:text-accent-strong" href={row.href} aria-label={`Ver ${row.title}`}>
-						{name}<ArrowUpRight size={17} class="shrink-0 text-accent-strong transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+				<h3 class="font-display text-[1.1875rem] leading-tight font-semibold tracking-tight text-primary sm:text-xl lg:text-2xl">
+					<a class="block text-pretty [overflow-wrap:anywhere] after:absolute after:inset-0 group-hover:text-accent-strong focus-visible:rounded-sm" href={row.href} aria-label={`Ver ${row.title}`}>
+						{name}&nbsp;<ArrowUpRight size={16} class="inline-block align-[-0.06em] text-accent-strong transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
 					</a>
 				</h3>
-				<p class="mt-1 text-[13px] leading-5 text-muted sm:hidden">{row.days} · <span class:list={[scope !== 'trip' && 'whitespace-nowrap']}>{duration}</span></p>
-				<p class="mt-1 hidden text-[15px] leading-relaxed text-secondary sm:block">{text}</p>
+				<p class="mt-1 text-[13px] leading-[1.4] text-pretty text-muted sm:text-sm lg:hidden">
+					{row.days} <span aria-hidden="true">·</span> {duration}
+				</p>
+				<p class="mt-1.5 hidden text-[15px] leading-snug text-pretty text-secondary sm:block">{text}</p>
 			</div>
 		</div>
-		<p data-quoted={amounts ? "true" : "false"} class="group/quote max-sm:data-[quoted=true]:hidden sm:col-start-2 sm:row-start-1 text-right tabular-nums lg:col-start-3">
-			<strong {...marker('total')} class="block group-data-[quoted=false]/quote:text-base font-display text-[22px] leading-tight font-semibold tracking-tight text-primary sm:text-2xl">{amounts?.total ?? unavailable}</strong>
-			<span {...field('share')} class="block text-[13px] text-muted sm:text-sm">{amounts?.share}</span>
+		<p class="hidden text-[15px] leading-snug text-pretty text-secondary lg:block lg:pt-1">
+			{row.days}<span class="mt-1 block text-sm text-muted">{duration}</span>
 		</p>
-		<p class="col-span-full text-[15px] leading-snug text-secondary sm:hidden">{text}</p>
-		<p class="hidden sm:block col-span-full text-sm text-muted sm:pl-[6.25rem] lg:col-span-1 lg:col-start-2 lg:row-start-1 lg:pt-1 lg:pl-0 lg:text-secondary">
-			{row.days} <span aria-hidden="true" class="lg:hidden">·</span> <span class="lg:block lg:text-muted">{duration}</span>
+		<p class="text-[0.9375rem] leading-snug text-pretty text-secondary sm:hidden">{text}</p>
+		<p data-quoted={amounts ? 'true' : 'false'} class="group/quote min-w-0 tabular-nums max-sm:data-[quoted=true]:hidden max-sm:border-t max-sm:border-border/60 max-sm:pt-2.5 sm:text-right sm:data-[quoted=true]:pb-11 sm:data-[quoted=false]:self-center">
+			<strong {...marker('total')} class="block font-display text-2xl leading-tight font-semibold tracking-tight text-primary group-data-[quoted=false]/quote:font-sans group-data-[quoted=false]/quote:text-[15px] group-data-[quoted=false]/quote:leading-snug group-data-[quoted=false]/quote:text-pretty group-data-[quoted=false]/quote:tracking-normal group-data-[quoted=false]/quote:text-secondary [overflow-wrap:anywhere]">{amounts?.total ?? unavailable}</strong>
+			<span {...field('share')} class="block text-[13px] leading-5 text-muted empty:hidden">{amounts?.share}</span>
 		</p>
 	</div>
-	<details {...marker('breakdown')} hidden={!amounts} class="group w-full max-sm:border-t max-sm:border-border/60 sm:mt-2 lg:-mt-6">
-		<summary class="flex cursor-pointer list-none items-center justify-between gap-2 text-sm font-medium text-accent-strong max-sm:px-4 max-sm:py-3 sm:ml-auto sm:w-fit sm:py-1 sm:hover:underline lg:relative [&::-webkit-details-marker]:hidden">
-			<span class="tabular-nums sm:hidden">
-				<strong {...field('total')} class="block font-display text-2xl leading-tight font-semibold tracking-tight text-primary">{amounts?.total}</strong>
-				<span {...field('share')} class="block text-[13px] font-normal text-muted">{amounts?.share}</span>
+	<!-- At larger widths the price column reserves 2.75rem for the summary.
+	     Only the control and the expanded panel receive pointer events. -->
+	<details {...marker('breakdown')} hidden={!amounts} class="group w-full max-sm:border-t max-sm:border-border/60 sm:pointer-events-none sm:-mt-11">
+		<summary class="pointer-events-auto flex min-h-11 cursor-pointer list-none flex-wrap items-center justify-between gap-2 text-sm font-medium text-accent-strong max-sm:px-3.5 max-sm:py-2 sm:ml-auto sm:w-40 sm:justify-end sm:hover:underline [&::-webkit-details-marker]:hidden">
+			<span class="min-w-0 flex-[1_1_7rem] tabular-nums [overflow-wrap:anywhere] sm:hidden">
+				<strong {...field('total')} class="block font-display text-[1.375rem] leading-tight font-semibold tracking-tight text-primary">{amounts?.total}</strong>
+				<span {...field('share')} class="block text-[13px] font-normal text-muted empty:hidden">{amounts?.share}</span>
 			</span>
-			<span class="flex shrink-0 items-center gap-1 max-sm:min-h-11 max-sm:rounded-full max-sm:bg-teal-50 max-sm:px-3 max-sm:group-open:bg-teal-100">
+			<span class="flex items-center gap-1 max-sm:min-h-11 max-sm:rounded-full max-sm:bg-teal-50 max-sm:px-3 max-sm:group-open:bg-teal-100">
 				<span class="sm:hidden">Desglose</span>
 				<span class="max-sm:hidden group-open:hidden">Ver desglose</span><span class="hidden sm:group-open:inline">Ocultar desglose</span><span class="sr-only"> de {name}</span>
-				<ChevronDown size={15} class="group-open:rotate-180" aria-hidden="true" />
+				<ChevronDown size={15} class="shrink-0 transition-transform group-open:rotate-180" aria-hidden="true" />
 			</span>
 		</summary>
-		<div class="sm:mt-3 sm:rounded-2xl bg-surface p-4 text-sm leading-relaxed text-secondary sm:p-6">
-			<div class="grid gap-4 md:grid-cols-2 md:gap-12">
-				<dl class="space-y-1 tabular-nums">
+		<div class="pointer-events-auto w-full bg-surface p-3.5 text-sm leading-relaxed text-secondary sm:mt-3 sm:rounded-2xl sm:p-5">
+			<div class="grid gap-3 tabular-nums sm:grid-cols-2 md:gap-6 lg:gap-12 [&_dt]:min-w-0 [&_dt]:[overflow-wrap:anywhere] [&_dd]:shrink-0 [&_dd]:text-right">
+				<dl class="min-w-0 space-y-1">
 					<slot name="costs">
 						<div class="flex justify-between gap-3"><dt>{row.details.pricePer === 'group' ? 'Lancha' : 'Excursión'} ({row.price} {row.priceUnit})</dt><dd {...field('subtotal')}>{amounts?.subtotal}</dd></div>
 					</slot>
 					<div {...marker('pickup')} hidden={hidePickup} class="flex justify-between gap-3"><dt>Traslado del hotel</dt><dd {...field('pickup')}>{amounts?.pickup}</dd></div>
 					<div class="flex justify-between gap-3 border-t border-border pt-2 font-semibold text-primary"><dt>Total</dt><dd {...field('total')}>{amounts?.total}</dd></div>
 				</dl>
-				<dl class="space-y-1 tabular-nums">
+				<dl class="min-w-0 space-y-1">
 					<div class="flex justify-between gap-3"><dt>Al reservar</dt><dd {...field('deposit')}>{amounts?.deposit}</dd></div>
 					<div class="flex justify-between gap-3"><dt>{balanceDate[0].toUpperCase() + balanceDate.slice(1)}</dt><dd {...field('balance')}>{amounts?.balance}</dd></div>
 				</dl>
