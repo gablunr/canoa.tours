@@ -18,7 +18,7 @@ import { supabaseAdmin } from '../lib/supabase/admin';
 import type { Json } from '../lib/supabase/database.types';
 import { publicMediaUrl } from '../lib/supabase/media';
 import type { StaffRole } from '../lib/supabase/types';
-import { tourRowToEditable, type TourRow } from '../lib/tours/tour-rows';
+import { santoDomingoToday, tourRowToEditable, type TourRow } from '../lib/tours/tour-rows';
 import {
 	missingForSale,
 	toContentPayload,
@@ -293,11 +293,21 @@ export const tours = {
 			await assertImagesStored(id, images);
 			if (row.status === 'active') assertStillComplete({ content, operations: operations ?? current.operations, images });
 
+			const payload = operations && toOperationsPayload(operations);
+			// set_product_price deletes future periods even when the amount is unchanged.
+			if (payload && row.prices.some((rate) => rate.valid_from > santoDomingoToday())) {
+				const previous = toOperationsPayload(current.operations);
+				if (payload.pricing_mode !== previous.pricing_mode || JSON.stringify(payload.prices) !== JSON.stringify(previous.prices)) {
+					throw new ActionError({ code: 'CONFLICT', message: 'Hay tarifas programadas. Edita los períodos de precio en Supabase para conservar las fechas.' });
+				}
+				Reflect.deleteProperty(payload, 'prices');
+			}
+
 			const { data, error } = await supabaseAdmin.rpc('admin_save_tour', {
 				p_product_id: id,
 				p_user_id: userId,
 				p_content: toContentPayload(content) as Json,
-				...(operations ? { p_operations: toOperationsPayload(operations) as Json } : {}),
+				...(payload ? { p_operations: payload as Json } : {}),
 				p_images: toImagesPayload(images) as Json,
 			});
 			if (error) failWithDbError(error);

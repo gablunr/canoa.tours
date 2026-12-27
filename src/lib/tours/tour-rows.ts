@@ -138,6 +138,35 @@ export function resolveTourPrices(prices: TourPriceRow[], pricingMode: PricingMo
 	};
 }
 
+// The panel edits the current period. The public comparison shows the standard
+// rate and the next (or active) whale-watching window side by side.
+export function catalogRates(row: Pick<TourRow, 'key' | 'prices' | 'pricing_mode'>, today = santoDomingoToday()) {
+	const current = resolveTourPrices(row.prices, row.pricing_mode, today);
+	if (row.key !== 'samana/3-maravillas') return { prices: current };
+
+	const periods = row.prices
+		.filter((rate) => rate.passenger_type === 'adult')
+		.sort((a, b) => a.valid_from.localeCompare(b.valid_from));
+	// A temporary surcharge ends when the regular price resumes.
+	const window = periods.find((rate, index) => rate.valid_to && rate.valid_to >= today
+		&& periods[index + 1]?.amount < rate.amount);
+	if (!window?.valid_to) return { prices: current };
+	const winter = resolveTourPrices(row.prices, row.pricing_mode, window.valid_from);
+	if (winter.base === null) return { prices: current };
+	const after = new Date(window.valid_to + 'T00:00:00Z');
+	after.setUTCDate(after.getUTCDate() + 1);
+	const regular = today < window.valid_from ? current : resolveTourPrices(row.prices, row.pricing_mode, after.toISOString().slice(0, 10));
+	const label = new Intl.DateTimeFormat('es', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+	return {
+		prices: regular.base === null ? current : regular,
+		seasonal: {
+			from: window.valid_from, to: window.valid_to,
+			label: 'Del ' + label.formatRange(new Date(window.valid_from), new Date(window.valid_to)),
+			adultPrice: winter.base, childPrice: winter.child?.amount ?? null,
+		},
+	};
+}
+
 const isRecord = (value: Json): value is { [key: string]: Json | undefined } => typeof value === 'object' && value !== null && !Array.isArray(value);
 
 const textOf = (value: Json | undefined) => (typeof value === 'string' ? value : '');
@@ -174,7 +203,7 @@ export function tourRowToDetails(row: TourRow, context: TourRowContext): TourDet
 	const destination = destinationFor(row, context.destinations);
 	const shortName = translation.short_name?.trim() || translation.name;
 	const tour = destination.tours.find((candidate) => candidate.slug === translation.slug) ?? { name: shortName, slug: translation.slug };
-	const prices = resolveTourPrices(row.prices, row.pricing_mode, context.today ?? santoDomingoToday());
+	const { prices, seasonal } = catalogRates(row, context.today);
 	const schedule = activeSchedule(row);
 	const startTime = clockFromDatabase(schedule?.start_time) ?? '';
 	const sameFare = usesAdultFareForChildren(row.key);
@@ -194,8 +223,10 @@ export function tourRowToDetails(row: TourRow, context: TourRowContext): TourDet
 		images: sortedImages(row).map((image) => ({ image: storedMediaImage(image.path, image.width, image.height), alt: image.alt })),
 		highlights: translation.highlights,
 		price: prices.base ?? 0,
+		seasonal,
 		priceUnit: sameFare ? 'por persona' : translation.price_unit ?? '',
 		pricePer: pricesPer[row.pricing_mode],
+		...(row.max_group_size !== null ? { maxGroupSize: row.max_group_size } : {}),
 		...(childPrice ? { childPrice } : {}),
 		deposit: Number(row.deposit_value),
 		durationCategory: row.duration_category ? durationCategories[row.duration_category] : 'full-day',
@@ -213,7 +244,9 @@ export function tourRowToDetails(row: TourRow, context: TourRowContext): TourDet
 		bring: translation.bring,
 		...(row.min_age !== null ? { minAge: row.min_age } : {}),
 		...(translation.age_note ? { ageNote: translation.age_note } : {}),
-		pregnancy: row.pregnancy ? pregnancyPolicies[row.pregnancy] : 'not-allowed',
+		pregnancy: row.pregnancy ? pregnancyPolicies[row.pregnancy]
+			: ['samana/3-maravillas', 'isla-catalina/snorkel', 'aventura/safari', 'aventura/parasailing'].includes(row.key)
+				? 'not-recommended' : 'not-allowed',
 		...(row.pregnancy === 'limited' && row.pregnancy_max_months !== null ? { pregnancyMaxMonths: row.pregnancy_max_months } : {}),
 		wheelchair: row.wheelchair,
 		faqs: parseFaqs(translation.faqs),

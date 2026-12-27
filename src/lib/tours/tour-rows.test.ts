@@ -3,7 +3,7 @@ import { createClient, type QueryData } from '@supabase/supabase-js';
 import { describe, expect, expectTypeOf, it, vi } from 'vitest';
 import type { Destination } from '../../data/tours/destinations';
 import type { Database } from '../supabase/database.types';
-import { santoDomingoToday, tourRowSelect, tourRowToDetails, tourRowToEditable, type TourRow } from './tour-rows';
+import { catalogRates, resolveTourPrices, santoDomingoToday, tourRowSelect, tourRowToDetails, tourRowToEditable, type TourRow } from './tour-rows';
 import { missingForSale, tourContentSchema, tourOperationsSchema } from './tour-schema';
 
 vi.mock('astro:env/client', () => ({ SUPABASE_URL: 'https://media.test' }));
@@ -231,5 +231,27 @@ describe('información de embarque en Saona', () => {
 		expect(vip.faqs[0].answer).toContain('40 pasajeros');
 		expect(JSON.stringify(vip.faqs)).not.toContain('20 personas');
 		expect(vip.itinerary.some((step) => step.text.includes('arroz con pollo'))).toBe(true);
+	});
+});
+
+describe('Tarifas de temporada de Supabase', () => {
+	const periods: TourRow['prices'] = [
+		{ passenger_type: 'adult', valid_from: '2026-01-01', valid_to: '2027-01-16', amount: 110, min_age: null, max_age: null },
+		{ passenger_type: 'adult', valid_from: '2027-01-17', valid_to: '2027-03-19', amount: 142, min_age: null, max_age: null },
+		{ passenger_type: 'child', valid_from: '2027-01-17', valid_to: '2027-03-19', amount: 93, min_age: 3, max_age: 10 },
+		{ passenger_type: 'adult', valid_from: '2027-03-20', valid_to: null, amount: 110, min_age: null, max_age: null },
+	];
+	const product = { ...row, key: 'samana/3-maravillas', prices: periods };
+
+	it.each(['2027-01-16', '2027-01-17', '2027-03-19'])('lee el período y los importes del catálogo al %s', (date) => {
+		const rates = catalogRates(product, date);
+		expect(rates.prices.base).toBe(110);
+		expect(rates.seasonal).toMatchObject({ from: '2027-01-17', to: '2027-03-19', adultPrice: 142, childPrice: 93 });
+		expect(resolveTourPrices(periods, 'per_person', date).base).toBe(date === '2027-01-16' ? 110 : 142);
+	});
+
+	it('no prolonga automáticamente una tarifa vencida', () => {
+		expect(catalogRates(product, '2027-03-20').seasonal).toBeUndefined();
+		expect(catalogRates(product, '2028-02-01').prices.base).toBe(110);
 	});
 });

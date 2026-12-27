@@ -1,6 +1,6 @@
 import type { ImageMetadata } from 'astro';
 import { publishedTourRows } from '../../lib/tours/published-tours';
-import { activeSchedule, resolveTourPrices, spanishTranslation, type TourRow } from '../../lib/tours/tour-rows';
+import { activeSchedule, catalogRates, spanishTranslation, type TourRow } from '../../lib/tours/tour-rows';
 import { destinationDefinitions, type DestinationDefinition, type DestinationId, type DestinationTourFacts } from './destination-definitions';
 
 export type { DestinationId, DestinationKind } from './destination-definitions';
@@ -25,13 +25,13 @@ function tourFromRow(row: TourRow): Tour {
 
 const tourFacts = (row: TourRow): DestinationTourFacts => ({
 	name: tourFromRow(row).name,
-	basePrice: resolveTourPrices(row.prices, row.pricing_mode).base,
+	basePrice: catalogRates(row).prices.base,
 	isoWeekdays: activeSchedule(row)?.weekdays ?? [],
 });
 
 function lowestPrice(rows: TourRow[]) {
 	const basePrices = rows.flatMap((row) => {
-		const { base } = resolveTourPrices(row.prices, row.pricing_mode);
+		const { base } = catalogRates(row).prices;
 		return base === null ? [] : [{ perPerson: row.pricing_mode === 'per_person', base }];
 	});
 	const personPrices = basePrices.filter((price) => price.perPerson);

@@ -47,7 +47,7 @@ export type PickupFees = Record<PickupZoneId, number>;
 
 export type PricePer = 'person' | 'group';
 
-export type PregnancyPolicy = 'allowed' | 'limited' | 'not-allowed';
+export type PregnancyPolicy = 'not-recommended' | 'allowed' | 'limited' | 'not-allowed';
 
 export type DeparturePortKey = keyof typeof departurePorts;
 
@@ -89,7 +89,9 @@ export interface TourDetails {
 	pickupFrom: string;
 	pickupTo: string;
 	returnAt: string;
+	maxGroupSize?: number;
 	port?: DeparturePortKey;
+	seasonal?: { from: string; to: string; label: string; adultPrice: number; childPrice: number | null };
 	meetingPoint: string;
 	pickupFees: PickupFees;
 	includes: string[];
