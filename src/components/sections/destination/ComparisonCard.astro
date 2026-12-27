@@ -1,0 +1,87 @@
+---
+import { Image } from 'astro:assets';
+import { ArrowUpRight, ChevronDown } from '@lucide/astro';
+import type { ComparisonRow } from '../../../data/pillars/pillar-page';
+import { santoDurationLabel } from '../../../data/tours/santo-domingo';
+import { tourPhoto } from '../../../data/tours/tours';
+import { imageSource } from '../../../lib/images';
+import type { priceBreakdown } from './saona-comparison';
+
+interface Props {
+	row: ComparisonRow;
+	attributes: Record<string, string>;
+	name: string;
+	text: string;
+	amounts: ReturnType<typeof priceBreakdown> | null;
+	hidePickup?: boolean;
+	unavailable?: string;
+}
+
+const { row, attributes, name, text, amounts, hidePickup = false, unavailable = 'Sin tarifa' } = Astro.props;
+const photo = tourPhoto(row.details);
+const scope = row.details.destination.id === 'isla-saona' ? 'saona' : 'santo';
+const duration = scope === 'santo' ? santoDurationLabel(row.details) : `${row.details.durationHours} h aprox.`;
+const marker = (name: string, value = '') => ({ [`data-${scope}-${name}`]: value });
+const field = (name: keyof NonNullable<Props['amounts']>) => marker('field', name);
+---
+
+<li {...attributes} class="max-sm:overflow-hidden max-sm:rounded-[1.375rem] max-sm:border max-sm:border-border/80 max-sm:shadow-[0_3px_12px_#02242d09] sm:py-6">
+	<div class="grid items-start gap-y-3 max-sm:p-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-y-2 sm:gap-x-6 sm:items-center lg:grid-cols-[minmax(0,1fr)_12rem_11rem] lg:items-start">
+		<div class="group relative flex items-center gap-3 sm:gap-5">
+			{photo && (
+				<span class="relative isolate size-16 shrink-0 overflow-hidden rounded-[1rem] bg-surface shadow-[0_3px_8px_#02242d24,0_1px_2px_#02242d1a] sm:size-20 sm:rounded-[1.375rem]">
+					<Image {...imageSource(photo)} width={192} height={192} fit="cover" format="webp" alt="" class="size-full object-cover transition-transform duration-500 ease-smooth motion-safe:group-hover:scale-105" />
+					<span aria-hidden="true" class="glass-rim bg-linear-to-br from-white/25 via-transparent to-white/10 [--rim-width:4px]"></span>
+				</span>
+			)}
+			<div>
+				<h3 class="font-display text-xl leading-tight font-semibold tracking-tight text-primary sm:text-2xl">
+					<a class="inline-flex items-center gap-1 text-balance after:absolute after:inset-0 group-hover:text-accent-strong" href={row.href} aria-label={`Ver ${row.title}`}>
+						{name}<ArrowUpRight size={17} class="shrink-0 text-accent-strong transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+					</a>
+				</h3>
+				<p class="mt-1 text-[13px] leading-5 text-muted sm:hidden">{row.days} · <span class="whitespace-nowrap">{duration}</span></p>
+				<p class="mt-1 hidden text-[15px] leading-relaxed text-secondary sm:block">{text}</p>
+			</div>
+		</div>
+		<p data-quoted={amounts ? "true" : "false"} class="max-sm:data-[quoted=true]:hidden sm:col-start-2 sm:row-start-1 text-right tabular-nums lg:col-start-3">
+			<strong {...marker('total')} class="block font-display text-[22px] leading-tight font-semibold tracking-tight text-primary sm:text-2xl">{amounts?.total ?? unavailable}</strong>
+			<span {...field('share')} class="block text-[13px] text-muted sm:text-sm">{amounts?.share}</span>
+		</p>
+		<p class="col-span-full text-[15px] leading-snug text-secondary sm:hidden">{text}</p>
+		<p class="hidden sm:block col-span-full text-sm text-muted sm:pl-[6.25rem] lg:col-span-1 lg:col-start-2 lg:row-start-1 lg:pt-1 lg:pl-0 lg:text-secondary">
+			{row.days} <span aria-hidden="true" class="lg:hidden">·</span> <span class="lg:block lg:text-muted">{duration}</span>
+		</p>
+	</div>
+	<details {...marker('breakdown')} hidden={!amounts} class="group w-full max-sm:border-t max-sm:border-border/60 sm:mt-2 lg:-mt-6">
+		<summary class="flex cursor-pointer list-none items-center justify-between gap-2 text-sm font-medium text-accent-strong max-sm:px-4 max-sm:py-3 sm:ml-auto sm:w-fit sm:py-1 sm:hover:underline lg:relative [&::-webkit-details-marker]:hidden">
+			<span class="tabular-nums sm:hidden">
+				<strong {...field('total')} class="block font-display text-2xl leading-tight font-semibold tracking-tight text-primary">{amounts?.total}</strong>
+				<span {...field('share')} class="block text-[13px] font-normal text-muted">{amounts?.share}</span>
+			</span>
+			<span class="flex shrink-0 items-center gap-1 max-sm:min-h-11 max-sm:rounded-full max-sm:bg-teal-50 max-sm:px-3 max-sm:group-open:bg-teal-100">
+				<span class="sm:hidden">Desglose</span>
+				<span class="max-sm:hidden group-open:hidden">Ver desglose</span><span class="hidden sm:group-open:inline">Ocultar desglose</span><span class="sr-only"> de {name}</span>
+				<ChevronDown size={15} class="group-open:rotate-180" aria-hidden="true" />
+			</span>
+		</summary>
+		<div class="sm:mt-3 sm:rounded-2xl bg-surface p-4 text-sm leading-relaxed text-secondary sm:p-6">
+			<div class="grid gap-4 md:grid-cols-2 md:gap-12">
+				<dl class="space-y-1 tabular-nums">
+					<slot name="costs">
+						<div class="flex justify-between gap-3"><dt>{row.details.pricePer === 'group' ? 'Lancha' : 'Excursión'} ({row.price} {row.priceUnit})</dt><dd {...field('subtotal')}>{amounts?.subtotal}</dd></div>
+					</slot>
+					<div {...marker('pickup')} hidden={hidePickup} class="flex justify-between gap-3"><dt>Traslado del hotel</dt><dd {...field('pickup')}>{amounts?.pickup}</dd></div>
+					<div class="flex justify-between gap-3 border-t border-border pt-2 font-semibold text-primary"><dt>Total</dt><dd {...field('total')}>{amounts?.total}</dd></div>
+				</dl>
+				<dl class="space-y-1 tabular-nums">
+					<div class="flex justify-between gap-3"><dt>Al reservar</dt><dd {...field('deposit')}>{amounts?.deposit}</dd></div>
+					<div class="flex justify-between gap-3"><dt>El día de la excursión</dt><dd {...field('balance')}>{amounts?.balance}</dd></div>
+				</dl>
+			</div>
+			<p class="mt-3 text-muted">También puedes pagar todo al reservar.</p>
+			<slot />
+			<a href={row.href} class="mt-3 inline-flex items-center gap-1 max-sm:min-h-11 max-sm:w-full max-sm:justify-center max-sm:rounded-xl max-sm:bg-background font-medium text-accent-strong hover:underline">Ver itinerario y fechas <ArrowUpRight size={16} aria-hidden="true" /></a>
+		</div>
+	</details>
+</li>
