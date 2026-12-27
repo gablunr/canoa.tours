@@ -1,0 +1,206 @@
+---
+import { ChevronDown, MapPin } from '@lucide/astro';
+import { cancellationInsurancePriceLabel } from '../../../data/booking/booking-policy';
+import { guideHref } from '../../../data/guides/guides';
+import type { PillarPage } from '../../../data/pillars/pillar-page';
+import { routes } from '../../../data/site/routes';
+import { pickupZones, weekdayLabel, weekdays } from '../../../data/tours/tours';
+import { formatPrice } from '../../../lib/format';
+import { publishedTourRows } from '../../../lib/tours/published-tours';
+import ComparisonCard from './ComparisonCard.astro';
+import { adventureCategories, compareTrips, maxAdults, maxChildren, type TripRate } from './trip-comparison';
+
+interface Props {
+	page: PillarPage;
+}
+
+const { rows, destination, guides } = Astro.props.page;
+const adventure = destination.id === 'aventura';
+const fiesta = destination.id === 'fiesta';
+const samana = destination.id === 'samana';
+const minChild = samana || fiesta ? 3 : 4;
+const descriptions: Record<string, string> = {
+	'cayo-levantado-el-limon': 'Cruzas en barco desde Las Cañitas para conocer la cascada El Limón y la playa de Cayo Levantado.',
+	'3-maravillas': 'Montaña Redonda, Cayo Levantado y playa Esmeralda. En temporada, la salida para ver ballenas sustituye a la playa Esmeralda.',
+	'party-boat': 'Paseo de día desde playa Bávaro con snorkel, baño en la piscina natural y barra libre. Para todas las edades.',
+	'imagine-cave': 'Discoteca en una cueva con barra libre nacional. Abre los sábados.',
+	'coco-bongo': 'Entrada Open Bar con espectáculo y barra libre de bebidas nacionales.',
+	snorkel: 'Una parada en el arrecife para hacer snorkel y tiempo de playa en Isla Catalina.',
+	buceo: 'Dos inmersiones en El Muro y El Acuario. El precio es para buceadores con PADI. Sin certificado, consulta el bautismo.',
+	buggies: 'Buggy doble por caminos rurales, baño en un cenote y playa Macao.',
+	'buggies-predator': 'Un buggy doble más potente para ir a la Cueva Macao y la playa.',
+	'buggies-bayahibe': 'Recogida en Bayahíbe o Dominicus. Elige buggy o quad para recorrer los cañaverales. Solo el quad llega al río Chavón.',
+	safari: 'En camión por Higüey y Anamuya, con degustación de café y cacao, almuerzo y baño en Macao.',
+	parasailing: 'Vuelo doble de 8 a 10 minutos sobre Bávaro. La tarifa individual se reserva por consulta.',
+	'speed-boat': 'Lancha para dos en Bávaro, piscina natural y snorkel en el arrecife.',
+	seaquarium: 'Catamarán con música, caminata con casco y snorkel junto a un barco hundido.',
+};
+const rates: TripRate[] = rows.map(({ details }) => ({
+	slug: details.tour.slug,
+	name: details.shortName,
+	price: details.price,
+	pricePer: details.pricePer,
+	seasonal: details.seasonal,
+	childPrice: details.childPrice,
+	minAge: details.minAge,
+	deposit: details.deposit,
+	pickupFees: details.pickupFees,
+	days: details.days,
+	maxPassengers: publishedTourRows.find((tour) => tour.key === details.productKey)?.max_group_size ?? null,
+	allowOwnTransport: details.pickupFees.bavaro > 0,
+}));
+const allowOwnTransport = rates.some((rate) => rate.allowOwnTransport);
+const zones = pickupZones.filter(({ id }) => rates.some((rate) => Number.isFinite(rate.pickupFees[id])));
+const zone = zones.find(({ id }) => id === 'bavaro')?.id ?? zones[0]?.id ?? (allowOwnTransport ? 'port' : '');
+const days = weekdays.filter((day) => rates.some((rate) => rate.days.includes(day)));
+const season = rows.find(({ details }) => details.seasonal)?.details.seasonal;
+const needsAge = !samana && !fiesta && rates.some((rate) => (rate.minAge ?? 0) > minChild);
+const adults = 2;
+const { offers, label, difference } = compareTrips(rates, { zone, adults, children: 0, day: 'all', category: 'all' });
+const selectClass = 'h-12 w-full min-w-0 cursor-pointer appearance-none rounded-xl border border-border bg-background pl-3 pr-7 text-base font-medium text-primary outline-none hover:border-accent focus-visible:ring-2 focus-visible:ring-accent';
+const arrowClass = 'pointer-events-none absolute top-1/2 right-3 -translate-y-1/2';
+const guide = guides[0];
+---
+
+<div data-trip-comparison class="w-full max-sm:-mt-4">
+	{adventure && (
+		<fieldset class="mb-5 flex flex-wrap gap-1.5 sm:gap-2">
+			<legend class="sr-only">Tipo de aventura</legend>
+			{adventureCategories.map(({ value, label }) => (
+				<label class="relative flex min-h-11 cursor-pointer items-center justify-center rounded-full border border-border px-3 text-sm font-medium text-primary hover:border-accent has-checked:border-primary has-checked:bg-primary has-checked:text-white has-focus-visible:ring-2 has-focus-visible:ring-accent has-focus-visible:ring-offset-2 sm:px-5">
+					<input type="radio" name="category" value={value} checked={value === 'all'} disabled class="sr-only" />
+					{label}
+				</label>
+			))}
+		</fieldset>
+	)}
+	<div class="grid items-end gap-x-2 gap-y-3 text-sm font-medium text-secondary sm:gap-3 lg:gap-4 grid-cols-[minmax(0,1fr)_4.25rem_5.375rem] sm:grid-cols-[minmax(0,1fr)_9rem_5rem_6rem] lg:grid-cols-[minmax(0,21rem)_11rem_6rem_7rem_1fr]">
+		<label class="col-span-full grid min-w-0 gap-1.5 sm:col-span-1">
+			Zona del hotel
+			<span class="relative min-w-0">
+				<MapPin size={18} class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-accent-strong" aria-hidden="true" />
+				<select data-trip-zone name="zone" disabled class:list={[selectClass, 'pl-10']}>
+					{zones.map(({ id, name }) => <option value={id} selected={zone === id}>{name}</option>)}
+					{allowOwnTransport && <option value="port" selected={zone === 'port'}>Sin traslado</option>}
+				</select>
+				<ChevronDown size={16} class={arrowClass} aria-hidden="true" />
+			</span>
+		</label>
+		<label class="grid min-w-0 gap-1.5">
+			Día de salida
+			<span class="relative min-w-0">
+				<select data-trip-day name="day" disabled class={selectClass}>
+					<option value="all">Todos</option>
+					{days.map((day) => <option value={day}>{weekdayLabel(day)}</option>)}
+				</select>
+				<ChevronDown size={16} class={arrowClass} aria-hidden="true" />
+			</span>
+		</label>
+		<label class="grid min-w-0 gap-1.5">
+			Adultos
+			<span class="relative min-w-0">
+				<select data-trip-adults name="adults" disabled class={selectClass}>
+					{Array.from({ length: maxAdults }, (_, i) => <option value={i + 1} selected={i + 1 === adults}>{i + 1}</option>)}
+				</select>
+				<ChevronDown size={16} class={arrowClass} aria-hidden="true" />
+			</span>
+		</label>
+		<label class="grid min-w-0 gap-1.5">
+			{fiesta ? 'Menores' : `Niños (${minChild}–11)`}
+			<span class="relative min-w-0">
+				<select data-trip-children name="children" disabled class={selectClass}>
+					{Array.from({ length: maxChildren + 1 }, (_, count) => <option value={count}>{count}</option>)}
+				</select>
+				<ChevronDown size={16} class={arrowClass} aria-hidden="true" />
+			</span>
+		</label>
+		<p class="col-span-full text-accent-strong lg:col-span-1 lg:pb-3 lg:text-right lg:text-base" role="status" aria-atomic="true">
+			<span data-trip-label>{label}</span>
+			<span data-trip-announcement class="sr-only"></span>
+		</p>
+	</div>
+	{samana && (
+		<div class="mt-3 flex flex-wrap items-end gap-3 text-sm font-medium text-secondary">
+			{season && <label class="grid gap-1.5">
+				Temporada
+				<span class="relative">
+					<select name="season" disabled class={selectClass}>
+						<option value="regular">Tarifa habitual</option>
+						<option value="whales">{season.label}</option>
+					</select>
+					<ChevronDown size={16} class={arrowClass} aria-hidden="true" />
+				</span>
+			</label>}
+			{Array.from({ length: maxChildren }, (_, n) => (
+				<label hidden class="grid gap-1.5">
+					Edad del niño {n + 1}
+					<span class="relative">
+						<select data-trip-child-age name={`child-${n}`} disabled class={selectClass}>
+							<option value="">Elige edad</option>
+							{Array.from({ length: 12 - minChild }, (_, i) => <option value={i + minChild}>{i + minChild} años</option>)}
+						</select>
+						<ChevronDown size={16} class={arrowClass} aria-hidden="true" />
+					</span>
+				</label>
+			))}
+		</div>
+	)}
+	{needsAge && (
+		<label data-trip-age hidden class="mt-3 flex flex-wrap items-center gap-3 text-sm font-medium text-secondary">
+			Edad del niño más pequeño
+			<span class="relative">
+				<select name="youngest" disabled class={selectClass}>
+					<option value="">Elige edad</option>
+					{Array.from({ length: 12 - minChild }, (_, i) => <option value={i + minChild}>{i + minChild} años</option>)}
+				</select>
+				<ChevronDown size={16} class={arrowClass} aria-hidden="true" />
+			</span>
+		</label>
+	)}
+	<div class="mt-3 space-y-1 text-sm leading-relaxed text-secondary">
+		{fiesta && <p>En Party Boat los menores pagan la tarifa general y los bebés viajan gratis. Para Imagine y Coco Bongo hay que tener 18 años.</p>}
+		{adventure && <p>El precio del buggy y la lancha cubre dos plazas. Si necesitas varios vehículos o viajas solo, <a href={routes.contact} class="underline underline-offset-2">consulta el precio</a> antes de reservar.</p>}
+		{season && <p>En 3 Maravillas, la tarifa de temporada incluye la salida para ver ballenas.</p>}
+		{allowOwnTransport && <p data-trip-meeting hidden={zone !== 'port'}>Si vas por tu cuenta, <a href={routes.contact} class="underline underline-offset-2">confirma el punto de encuentro y la hora</a> antes de reservar.</p>}
+		<p data-trip-difference class="empty:hidden">{difference}</p>
+	</div>
+	<p data-trip-empty hidden class="mt-5 text-sm text-secondary">No hay salidas para esta combinación. Prueba otro día o elige todas las actividades.</p>
+	<ul class="mt-4 max-sm:grid max-sm:gap-4 sm:mt-6 sm:divide-y sm:divide-border sm:border-y sm:border-border">
+		{rows.map((row, i) => {
+			const rate = rates[i];
+			const description = descriptions[rate.slug] ?? row.includes;
+			const text = rate.minAge ? `${description} Desde ${rate.minAge} años.` : description;
+			return (
+				<ComparisonCard
+					row={row}
+					attributes={{ 'data-trip-rate': JSON.stringify(rate) }}
+					name={rate.name}
+					text={text}
+					amounts={offers[i].amounts}
+					unavailable={offers[i].unavailable}
+					hidePickup={zone === 'port'}
+				>
+					<Fragment slot="costs">
+						<div class="flex justify-between gap-3"><dt data-trip-field="adultLabel">{offers[i].amounts?.adultLabel}</dt><dd data-trip-field="adults">{offers[i].amounts?.adults}</dd></div>
+						<div hidden data-trip-child-line class="flex justify-between gap-3"><dt data-trip-field="childLabel"></dt><dd data-trip-field="children"></dd></div>
+					</Fragment>
+					{rate.seasonal?.childPrice && rate.childPrice ? <p class="mt-2">De {rate.childPrice.fromAge} a {rate.childPrice.toAge} años, {formatPrice(rate.childPrice.amount)} por niño o {formatPrice(rate.seasonal.childPrice)} en temporada de ballenas.</p> : row.childPrice && <p class="mt-2">{row.childPrice} antes del traslado.</p>}
+					{rate.pricePer === 'group' && <p class="mt-2">La tarifa cubre un vehículo doble, incluido el asiento del acompañante.</p>}
+				</ComparisonCard>
+			);
+		})}
+	</ul>
+	<div class="mt-5 space-y-2 text-sm leading-relaxed text-muted">
+		<p>La hora de recogida depende del hotel y la fecha. El <a href={routes.cancellations} class="underline underline-offset-2">seguro de cancelación</a> es opcional y cuesta {cancellationInsurancePriceLabel} por persona.</p>
+		<div class="flex flex-wrap gap-x-6 gap-y-2 font-medium text-accent-strong">
+			<a href={routes.pickupZones} class="underline underline-offset-2">Busca la zona de tu hotel</a>
+			{guide && <a href={guideHref(guide)} class="underline underline-offset-2">{guide.title}</a>}
+		</div>
+	</div>
+</div>
+
+<script>
+	import { initTripComparison } from './trip-controls';
+
+	for (const container of document.querySelectorAll<HTMLElement>('[data-trip-comparison]')) initTripComparison(container);
+</script>

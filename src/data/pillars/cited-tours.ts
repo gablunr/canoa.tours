@@ -1,5 +1,6 @@
 export const pillarCitedTourKeys = [
 	'aventura/buggies',
+	'aventura/buggies-bayahibe',
 	'aventura/buggies-predator',
 	'aventura/speed-boat',
 	'fiesta/party-boat',

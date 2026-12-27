@@ -5,6 +5,8 @@ import { guideCountLabel, guideHref, guides as allGuides, siloGuides, type Guide
 import { pickupZonesLink } from '../site/navigation';
 import { routes } from '../site/routes';
 import { departurePorts } from '../tours/departure-ports';
+import { formatMinutesRange, hotelMinutes } from '../tours/duration';
+import { samanaSeason } from '../tours/samana';
 import { santoDurationLabel } from '../tours/santo-domingo';
 import { destinationHref, findDestination, type Destination } from '../tours/destinations';
 import {
@@ -28,6 +30,7 @@ import {
 	type DurationCategory,
 	type TourDetails,
 } from '../tours/tours';
+import { fiestaAnswer } from './fiesta';
 import { santoDomingoAnswer } from './santo-domingo';
 import { crossSiloLinks, pillarContents } from './index';
 import type { PillarContent, PillarKeyFact, PillarNavLink } from './types';
@@ -75,8 +78,6 @@ const lowerFirst = (text: string) => text.charAt(0).toLowerCase() + text.slice(1
 
 const isPlace = (destination: Destination) => destination.kind === 'place';
 
-const hasPriceComparison = (destination: Destination) => destination.id === 'isla-saona' || destination.id === 'santo-domingo';
-
 export const orderedTours = (destination: Destination) =>
 	destinationTourDetails(destination).toSorted(
 		(a, b) =>
@@ -96,6 +97,7 @@ const highestOf = (values: number[]) => (values.length > 0 ? Math.max(...values)
 
 function hoursSpan(tours: TourDetails[]) {
 	const hours = tours.map((details) => details.durationHours);
+	if (!hours.length || hours.some((value) => !value)) return undefined;
 	const min = lowestOf(hours);
 	const max = highestOf(hours);
 	return min === max ? `${min}` : `de ${min} a ${max}`;
@@ -132,19 +134,20 @@ function pickupSentences(tours: TourDetails[]): string[] {
 		return [`La recogida se paga aparte, desde ${formatPrice(lowest)} por persona.`];
 	}
 	if (included.length < tours.length) {
-		return [`La recogida es gratis desde ${includedPickupZoneName} en ${titles(included)}; en las demás se paga aparte.`];
+		return [`La recogida es gratis desde ${includedPickupZoneName} en ${titles(included)}. En las demás se paga aparte.`];
 	}
 
 	const verb = tours.length === 1 ? 'Incluye' : 'Incluyen';
 	const short = `${verb} la recogida desde ${includedPickupZoneName}.`;
 	const full = sameFees(tours)
-		? `${verb} la recogida desde ${includedPickupZoneName}; desde otras zonas cuesta ${feeRange(extraFees(tours))}.`
+		? `${verb} la recogida desde ${includedPickupZoneName}. Desde otras zonas cuesta ${feeRange(extraFees(tours))}.`
 		: `La recogida es gratis desde ${includedPickupZoneName}, y desde otras zonas puede costar hasta ${formatPrice(highestOf(extraFees(tours)))}.`;
 	return [full, short];
 }
 
 export function destinationAnswer(destination: Destination) {
 	if (destination.id === 'santo-domingo') return santoDomingoAnswer;
+	if (destination.id === 'fiesta') return fiestaAnswer;
 	const tours = destinationTourDetails(destination);
 	const category = sharedCategory(tours);
 	const port = sharedPort(tours);
@@ -156,10 +159,33 @@ export function destinationAnswer(destination: Destination) {
 			return `Desde ${formatPrice(destination.fromPrice)} por adulto si llegas al puerto de ${port} por tu cuenta, o desde ${formatPrice(lowestOf(withPickup))} con recogida en ${includedPickupZoneName}.`;
 		}
 	}
+	if (destination.id === 'samana') {
+		const waterfall = tours.find(({ tour }) => tour.slug === 'cayo-levantado-el-limon');
+		const three = tours.find(({ tour }) => tour.slug === '3-maravillas');
+		if (waterfall && three) {
+			return `Ambas rutas llegan en barco a Cayo Levantado. La visita a El Limón cuesta ${formatPrice(waterfall.price)} más traslado. 3 Maravillas cuesta desde ${formatPrice(three.price)} con recogida en Bávaro.`;
+		}
+	}
+	if (destination.id === 'isla-catalina') {
+		const snorkel = tours.find(({ tour }) => tour.slug === 'snorkel');
+		const diving = tours.find(({ tour }) => tour.slug === 'buceo');
+		if (snorkel && diving) {
+			return `Desde el río Cumayasa, el snorkel cuesta ${formatPrice(snorkel.price)} por adulto y el buceo con certificado PADI, ${formatPrice(diving.price)}. El traslado desde el hotel se paga aparte.`;
+		}
+	}
+	if (destination.id === 'aventura') {
+		const buggy = tours.find(({ tour }) => tour.slug === 'buggies');
+		const parasailing = tours.find(({ tour }) => tour.slug === 'parasailing');
+		if (buggy && parasailing) {
+			return `Un buggy doble en Macao cuesta ${formatPrice(buggy.price)} para dos. El parasailing cuesta ${formatPrice(parasailing.price)} por plaza en vuelo doble. Para el safari, reserva el día entero.`;
+		}
+	}
+
 	const subject = isPlace(destination)
 		? `Hay ${tourCountText(tours.length)} a ${destination.name}`
 		: `Hay ${tourCountText(tours.length)} de ${destination.name.toLowerCase()} en Punta Cana`;
-	const duration = category ? answerDurations[category] : `${hoursSpan(tours)} horas`;
+	const span = hoursSpan(tours);
+	const duration = category ? answerDurations[category] : span ? `${span} horas` : 'de duración variable';
 	const first = `${subject} desde ${formatPrice(destination.fromPrice)}, ${duration} y con salida ${scheduleWhen(departureDays(tours))}${port ? ` desde ${port}` : ''}.`;
 
 	const candidates = pickupSentences(tours).map((pickup) => `${first} ${pickup}`);
@@ -177,10 +203,18 @@ function keyFacts(destination: Destination, tours: TourDetails[]): PillarKeyFact
 	const port = sharedPort(tours);
 	const included = tours.filter(pickupIncluded);
 	const span = hoursSpan(tours);
-	let duration = category ? `${durationCategoryLabels[category]}, ${span} h` : `${span.charAt(0).toUpperCase()}${span.slice(1)} h`;
+	let duration = category ? durationCategoryLabels[category] : 'Medio día o día completo';
+	if (span) duration = category ? `${duration}, ${span} h` : `${span.charAt(0).toUpperCase()}${span.slice(1)} h`;
 	if (destination.id === 'santo-domingo') {
 		const durations = tours.map((tour) => santoDurationLabel(tour));
 		duration = new Set(durations).size === 1 ? durations[0] : 'Día completo';
+	} else if (destination.id === 'fiesta') {
+		duration = 'De día o de noche';
+	} else if (destination.id !== 'isla-saona') {
+		const times = tours.map(hotelMinutes).filter((time) => time !== undefined);
+		if (times.length && times.length === tours.length) {
+			duration = formatMinutesRange(lowestOf(times.map(({ min }) => min)), highestOf(times.map(({ max }) => max)));
+		}
 	}
 
 	const pickup: PillarKeyFact =
@@ -188,14 +222,14 @@ function keyFacts(destination: Destination, tours: TourDetails[]): PillarKeyFact
 			? { label: 'Recogida', value: `Aparte, desde ${formatPrice(lowestOf(extraFees(tours)))}`, note: 'por persona' }
 			: included.length === tours.length
 				? { label: 'Recogida', value: `Incluida desde ${includedPickupZoneName}` }
-				: { label: 'Recogida', value: `Incluida en ${included.length} de ${tours.length}` };
+				: { label: 'Recogida', value: 'Según la zona y la excursión' };
 
 	return [
 		{ label: 'Precio desde', value: formatPrice(destination.fromPrice), ...(cheapest && { note: cheapest.priceUnit }) },
-		{ label: 'Duración', value: duration },
-		{ label: 'Salidas', value: scheduleLabel(departureDays(tours)), ...(hasPriceComparison(destination) && { note: 'según la modalidad' }) },
+		{ label: destination.id === 'fiesta' ? 'Cuándo' : 'Duración', value: duration },
+		{ label: 'Salidas', value: scheduleLabel(departureDays(tours)), note: 'según la modalidad' },
 		pickup,
-		...(port ? [{ label: 'Embarque', value: `Puerto de ${port}`, hiddenBelowSm: true }] : []),
+		...(port ? [{ label: 'Embarque', value: destination.id === 'isla-catalina' ? `Río ${port}` : `Puerto de ${port}`, hiddenBelowSm: true }] : []),
 	];
 }
 
@@ -242,9 +276,21 @@ function priceAnswer(destination: Destination, tours: TourDetails[]) {
 	const withChild = tours.filter((details) => details.childPrice);
 	const sentences: string[] = [];
 
-	if (destination.id === 'isla-saona' && perPerson.length > 0) {
+	if (destination.id === 'samana') {
+		const waterfall = tours.find(({ tour }) => tour.slug === 'cayo-levantado-el-limon');
+		const three = tours.find(({ tour }) => tour.slug === '3-maravillas');
+		if (waterfall && three) {
+			sentences.push(`El Limón con Cayo Levantado cuesta ${formatPrice(waterfall.price)} por adulto más traslado. En 3 Maravillas la tarifa habitual es de ${formatPrice(three.price)} por adulto con recogida en Bávaro.`);
+		}
+	} else if (['isla-saona', 'isla-catalina'].includes(destination.id) && perPerson.length > 0) {
 		const prices = perPerson.map((tour) => `${tour.shortName} cuesta ${formatPrice(tour.price)}`);
 		sentences.push(`Por adulto y sin recogida, ${listFormat.format(prices)}.`);
+	} else if (destination.id === 'aventura' || destination.id === 'fiesta') {
+		const groups = Map.groupBy(perPerson, (tour) => tour.priceUnit);
+		for (const [unit, group] of groups) {
+			const costs = group.map((tour) => `${tour.shortName} ${formatPrice(tour.price)}`);
+			sentences.push(`${listFormat.format(costs)} ${unit}.`);
+		}
 	} else if (perPerson.length === 1) {
 		sentences.push(`${perPerson[0].title} cuesta ${priceLabel(perPerson[0])}.`);
 	} else if (perPerson.length === 2) {
@@ -272,6 +318,8 @@ function priceAnswer(destination: Destination, tours: TourDetails[]) {
 		);
 	}
 
+	if (destination.id === 'samana') sentences.push(samanaSeason(tours.find((tour) => tour.tour.slug === '3-maravillas')));
+
 	for (const details of perGroup) {
 		sentences.push(`${details.title} cuesta ${priceLabel(details)}, con ${formatPrice(details.deposit)} de depósito que pagas online.`);
 	}
@@ -281,7 +329,7 @@ function priceAnswer(destination: Destination, tours: TourDetails[]) {
 		const max = highestOf(deposits);
 		const deposit = min === max ? formatPrice(min) : `${formatPrice(min)} a ${formatPrice(max)}`;
 		const subject = perGroup.length > 0 ? 'Las demás se reservan' : isPlace(destination) ? 'Se reserva' : 'Se reservan';
-		sentences.push(`${subject} online con un depósito de ${deposit} por persona, y el resto se paga el día de la excursión.`);
+		sentences.push(`${subject} online con un depósito de ${deposit} por persona, y el resto se paga el día de la excursión${destination.id === 'aventura' ? ', salvo en Seaquarium, donde se paga el día anterior' : ''}.`);
 	}
 	return sentences.join(' ');
 }
@@ -298,28 +346,28 @@ const joinWithFinalComma = (parts: string[]) =>
 	parts.length > 1 ? `${parts.slice(0, -1).join(', ')}, y ${parts.at(-1)}` : parts.join('');
 
 function pickupAnswer(tours: TourDetails[]) {
-	const included = tours.filter(pickupIncluded);
-
-	if (included.length === tours.length && !sameFees(tours)) {
-		return `Sí, sin cargo desde ${includedPickupZoneName} en todas. Desde otras zonas puede costar hasta ${formatPrice(highestOf(extraFees(tours)))} por persona según la excursión; en cada ficha está el precio para tu zona.`;
+	const destination = tours[0]?.destination.id;
+	if (destination === 'aventura') {
+		return 'Los buggies de Macao y el safari incluyen recogida en Bávaro, Arena Gorda, Macao y Uvero Alto. Los buggies de Bayahíbe la incluyen solo en Bayahíbe y Dominicus. Seaquarium incluye traslado desde Bávaro. En parasailing pagas el traslado por persona y en Speed Boat, por lancha.';
 	}
-	if (included.length > 0 && included.length < tours.length) {
-		return `${titles(included)} la ${included.length === 1 ? 'incluye' : 'incluyen'} sin cargo desde ${includedPickupZoneName}. En las demás se paga aparte; en cada ficha está el precio para tu zona.`;
+	if (destination === 'fiesta') {
+		return 'Coco Bongo incluye el transporte de ida y vuelta desde los hoteles de Punta Cana. Puedes añadir el traslado a Imagine desde Playa Bávaro o Cabeza de Toro y al party boat desde Playa Bávaro o Uvero Alto.';
 	}
-
-	const groups = feesByZone(tours);
-	if (included.length === 0) {
-		const parts = groups.map(({ fee, zones }, index) => `${formatPrice(fee)}${index === 0 ? ' por persona' : ''} desde ${zones}`);
-		return `No, se paga aparte: ${joinWithFinalComma(parts)}.`;
+	if (destination === 'samana') {
+		return '3 Maravillas incluye la recogida en Bávaro, Arena Gorda, Macao y Uvero Alto. En la excursión a El Limón pagas el traslado al muelle de Las Cañitas aparte.';
 	}
-
-	const [free, ...paid] = groups;
-	if (!free) return `Sí, sin cargo desde ${includedPickupZoneName}.`;
-	const parts = paid.map(({ fee, zones }, index) =>
-		index === 0 ? `desde ${zones} se suman ${formatPrice(fee)} por persona` : `desde ${zones}, ${formatPrice(fee)}`,
-	);
-	const rest = joinWithFinalComma(parts);
-	return `Sí, sin cargo desde ${free.zones}.${rest ? ` ${rest.charAt(0).toUpperCase()}${rest.slice(1)}.` : ''}`;
+	const rates = (group: TourDetails[]) => {
+		const parts = feesByZone(group).map(({ fee, zones }) => fee === 0 ? `sin cargo desde ${zones}` : `${formatPrice(fee)} por persona desde ${zones}`);
+		return joinWithFinalComma(parts);
+	};
+	if (!sameFees(tours)) {
+		return tours.map((tour) => `En ${tour.shortName} la recogida cuesta ${rates([tour])}.`).join(' ');
+	}
+	const fees = rates(tours);
+	if (!fees) return 'Consúltanos con el nombre de tu hotel para confirmar la recogida.';
+	return tours.every(pickupIncluded)
+		? `Sí, ${fees}.`
+		: `La recogida se paga aparte. Cuesta ${fees}.`;
 }
 
 function ageSentence(tours: TourDetails[]) {
@@ -338,7 +386,7 @@ function ageSentence(tours: TourDetails[]) {
 	const without = tours.filter((details) => !details.minAge);
 	const rest =
 		without.length === 0 ? '' : without.length === 1 ? ` ${without[0].title} no tiene edad mínima.` : ' Las demás no tienen edad mínima.';
-	return `${clauses.join('; ')}.${rest}`;
+	return `${clauses.join(', ')}.${rest}`;
 }
 
 function pregnancySentence(tours: TourDetails[]) {
@@ -357,7 +405,9 @@ function pregnancySentence(tours: TourDetails[]) {
 	const sentences = clauses.map(
 		([group, limit], index) => `${titles(group)} ${index === 0 ? '' : 'las '}${group.length === 1 ? 'admite' : 'admiten'}${index === 0 ? ' embarazadas' : ''}${limit}.`,
 	);
-	if (refused.length > 0) sentences.push(`${titles(refused)} no las ${refused.length === 1 ? 'admite' : 'admiten'}.`);
+	const discouraged = tours.filter((details) => details.pregnancy === 'not-recommended');
+	if (discouraged.length) sentences.push(`El operador desaconseja ${titles(discouraged)} durante el embarazo.`);
+	if (refused.length > 0) sentences.push(`En ${titles(refused)} no se admiten embarazadas.`);
 	return sentences.join(' ');
 }
 
@@ -376,17 +426,28 @@ function accessSentences(tours: TourDetails[]) {
 	return `${pregnancySentence(tours)} ${wheelchairSentence(tours)}`;
 }
 
+function suitabilityAnswer(destination: Destination, tours: TourDetails[]) {
+	const ages = ageSentence(tours);
+	switch (destination.id) {
+		case 'santo-domingo':
+			return `${ages} Hay escaleras en Los Tres Ojos y adoquines en la Zona Colonial. Si estás embarazada o usas silla de ruedas, escríbenos antes de reservar para revisar el recorrido y el acceso al vehículo.`;
+		case 'samana':
+			return `${ages} ${accessSentences(tours)} Si necesitas ayuda para embarcar, dínoslo antes de reservar.`;
+		case 'fiesta':
+			return 'El party boat admite niños. Para entrar en Coco Bongo e Imagine hay que tener 18 años. El operador admite embarazadas en las tres salidas. Las dos discotecas admiten sillas de ruedas, pero el barco no está adaptado.';
+		case 'isla-catalina':
+			return `Para bucear con la tarifa en línea necesitas certificado PADI y al menos 11 años. Si viajas con niños, consulta las condiciones para hacer snorkel. ${accessSentences(tours)}`;
+		default:
+			return `${ages} ${accessSentences(tours)}`;
+	}
+}
+
 export function generatedFaqs(destination: Destination, tours = orderedTours(destination)): Faq[] {
 	const questions = generatedQuestions(destination);
 	return [
 		{ question: questions.price, answer: priceAnswer(destination, tours) },
 		{ question: questions.pickup, answer: pickupAnswer(tours), link: pickupZonesLink },
-		{
-			question: questions.suitability,
-			answer: destination.id === 'santo-domingo'
-				? `${ageSentence(tours)} Hay escaleras en Los Tres Ojos y adoquines en la Zona Colonial. Si estás embarazada o usas silla de ruedas, escríbenos antes de reservar para revisar el recorrido y el acceso al vehículo.`
-				: [ageSentence(tours), accessSentences(tours)].join(' '),
-		},
+		{ question: questions.suitability, answer: suitabilityAnswer(destination, tours) },
 		{ question: questions.weather, answer: weatherFaq.answer },
 	];
 }
@@ -529,7 +590,7 @@ export function pillarPage(destination: Destination): PillarPage {
 	const updatedAt = new Date(Math.max(content.updatedAt.getTime(), ...tours.map((details) => details.updatedAt.getTime())));
 
 	const navLinks: PillarNavLink[] = [
-		{ href: '#comparar', label: hasPriceComparison(destination) ? 'Comparar precios' : 'Comparar' },
+		{ href: '#comparar', label: 'Comparar precios' },
 		{ href: '#excursiones', label: 'Excursiones', count: { value: tours.length, label: tourCountText(tours.length) } },
 		...(content.sections.length > 0 ? [{ href: '#como-es', label: isPlace(destination) ? 'Cómo es' : 'Qué esperar' }] : []),
 		...(guides.some((guide) => isGuidePublished(guide.slug))
@@ -547,7 +608,7 @@ export function pillarPage(destination: Destination): PillarPage {
 		keyFacts: keyFacts(destination, tours),
 		tours,
 		rows: tours.map(comparisonRow),
-		tableNote: tableNote(tours),
+		tableNote: destination.id === 'santo-domingo' ? undefined : tableNote(tours),
 		toursTitle: toursTitle(destination),
 		guides,
 		guidesTitle: guidesTitle(destination),

@@ -1,88 +1,80 @@
 import type { PillarContent } from './types';
-import { departureDaysOf, departurePorts, distanceLabel, fromPriceOf, guidePath, pillarPath } from './kit';
+import { samanaContentDate, samanaSeason } from '../tours/samana';
+import { samanaGuideSlug } from '../guides/samana';
+import { departureDaysOf, fromPriceOf, guidePath, link, pillarPath, tourPath, toursOf } from './kit';
+
+const routes = toursOf('samana');
+const three = routes.find((tour) => tour.productKey === 'samana/3-maravillas');
+const limon = routes.find((tour) => tour.productKey === 'samana/cayo-levantado-el-limon');
 
 export const pillar: PillarContent = {
-	seoTitle: 'Excursión a Samaná desde Punta Cana: Cayo Levantado',
-	description: `Excursión a Samaná desde Punta Cana a partir de ${fromPriceOf('samana')}: la cascada El Limón y Cayo Levantado en un día. Salen ${departureDaysOf('samana')}.`,
-	imageAlt: 'Palmeras inclinadas sobre la playa y barcas en la bahía, con montañas al fondo',
-	comparisonTitle: 'Qué excursión a Samaná elegir',
-	overviewTitle: 'Cómo es la excursión a Samaná desde Punta Cana',
+	seoTitle: 'Excursiones a Samaná desde Punta Cana y precios',
+	heading: 'Excursiones a Samaná desde Punta Cana',
+	description: `Excursiones a Samaná desde ${fromPriceOf('samana')}. Compara las rutas a El Limón y Cayo Levantado, los días de salida y el precio con recogida en tu hotel.`,
+	imageAlt: 'Palmeras junto al mar en Cayo Levantado',
+	comparisonTitle: '¿Montaña Redonda o cascada El Limón?',
+	comparisonIntro: 'Las dos rutas visitan Cayo Levantado. En 3 Maravillas vas al mirador y en la otra recorres el sendero de la cascada.',
+	overviewTitle: 'Cómo es un día en Samaná',
 	sections: [
 		{
-			title: 'Qué es Samaná',
+			title: 'Cayo Levantado, la isla Bacardí',
 			blocks: [
-				{
-					type: 'paragraph',
-					html: 'Mucha gente la busca como isla, pero Samaná es una península del noreste del país, con capital en Santa Bárbara de Samaná. En un día desde Punta Cana se pueden ver la cascada El Limón, que baja de la sierra de Samaná, y Cayo Levantado, un islote a la entrada de la bahía. Las Terrenas, Las Galeras y Los Haitises quedan fuera del recorrido.',
-				},
+				{ type: 'paragraph', html: 'Las dos excursiones cruzan la bahía de Samaná. En Cayo Levantado puedes nadar en la playa pública y recorrer los puestos de artesanía. Guarda una muda seca para la vuelta.' },
 			],
 		},
 		{
-			title: 'Cómo se llega a Samaná desde Punta Cana',
+			title: 'Montaña Redonda, Playa Esmeralda y la temporada de ballenas',
 			blocks: [
-				{
-					type: 'paragraph',
-					html: `Parte del viaje es en autobús y parte en barco. Samaná 3 Maravillas cruza la bahía en lancha desde ${departurePorts.samana.port}, a unos ${distanceLabel(departurePorts.samana)} de Punta Cana, y a Cayo Levantado solo se llega en lancha. La bahía suele estar más movida por la tarde, a la vuelta: si te mareas, toma algo antes de subir al barco.`,
-				},
+				{ type: 'paragraph', html: `En ${three ? link(tourPath(three), 'Samaná 3 Maravillas') : '3 Maravillas'} tienes unos 90 minutos en Cayo Levantado y cerca de una hora en Playa Esmeralda. El recorrido termina en los columpios del mirador de Montaña Redonda.` },
+				{ type: 'paragraph', html: samanaSeason(three) },
 			],
 		},
 		{
-			title: 'Cómo es el día',
+			title: 'A pie o a caballo hasta la cascada',
 			blocks: [
-				{
-					type: 'paragraph',
-					html: 'Sales del hotel de madrugada y vuelves cuando ya oscureció, y buena parte de esas horas se va en autobús y en lancha. Lleva calzado cerrado que se pueda mojar y manchar, y ponte el traje de baño en el hotel para no perder tiempo en Cayo Levantado.',
-				},
-			],
-		},
-		{
-			title: 'Mejor época para ir a Samaná',
-			blocks: [
-				{
-					type: 'paragraph',
-					html: 'De febrero a abril es cuando menos llueve. Octubre, noviembre y mayo son los meses más lluviosos, y la temporada de huracanes va del 1 de junio al 30 de noviembre. Antes de salir, mira el pronóstico de Samaná y no el de Punta Cana, porque puede hacer sol en tu hotel y estar lloviendo en la península.',
-				},
+				{ type: 'paragraph', html: `En ${limon ? link(tourPath(limon), 'Cayo Levantado y El Limón') : 'Cayo Levantado y El Limón'} embarcas en Las Cañitas rumbo a Santa Bárbara de Samaná. Para llegar a la cascada puedes caminar unos 40 minutos o ir a caballo con un cuidador. Lleva calzado cerrado que se pueda mojar.` },
+				{ type: 'paragraph', html: link(guidePath(samanaGuideSlug), 'Cómo organizar el día en Samaná desde Punta Cana') },
 			],
 		},
 	],
 	facts: [
-		{ label: 'Bahía de Samaná', value: 'Unos 850 km²' },
-		{ label: 'Cascada El Limón', value: 'Unos 40 m de caída' },
-		{ label: 'Cayo Levantado', value: 'A unos 5 km de la costa' },
-		{ label: 'Lluvia al año', value: 'Unos 2.200 mm, el doble que en Punta Cana' },
+		{ label: 'Salidas', value: departureDaysOf('samana') },
+		{ label: 'Playa en ambas rutas', value: 'Cayo Levantado' },
+		{ label: 'Avistamiento en 3 Maravillas', value: 'Del 15 de enero al 15 de marzo' },
+		{ label: 'Cascada El Limón', value: 'Sendero a pie o a caballo' },
 	],
 	faqs: [
 		{
-			question: '¿Hay que subir a caballo a la cascada El Limón?',
-			answer: 'No. El camino tiene unos 2,5 km y se puede hacer a pie si estás en forma, aunque hay barro y escalones. Quien sube a caballo va con un cuidador que lleva al animal.',
+			question: '¿Es obligatorio montar a caballo en El Limón?',
+			answer: 'Puedes recorrer el sendero a pie, unos 40 minutos en cada sentido. El paseo a caballo está incluido y la propina al cuidador es voluntaria.',
 		},
 		{
-			question: '¿Por qué a Cayo Levantado lo llaman isla Bacardí?',
-			answer: 'Porque allí se rodó un anuncio del ron Bacardí y el apodo se quedó. Mucha gente la busca en Punta Cana, pero está en la bahía de Samaná. Una mitad del cayo es de un hotel y la otra es playa pública, con puestos de pescado.',
+			question: '¿Cayo Levantado e isla Bacardí son el mismo lugar?',
+			answer: 'Sí. Cayo Levantado es una isla de la bahía de Samaná, a unos 5 km de la costa. Visitas la playa pública, donde hay puestos de comida y bebida. La zona privada del hotel queda fuera de la excursión.',
 		},
 		{
-			question: '¿Cuándo hay ballenas en Samaná?',
-			answer: 'La temporada oficial de avistamiento en la bahía va de mediados de enero al 31 de marzo, y febrero y marzo son los meses con más ballenas. Los barcos se quedan a 50 m de ellas, y a 80 m si hay crías. Si quieres sumar el avistamiento a tu excursión, escríbenos antes de reservar.',
+			question: '¿Se ven ballenas en estas excursiones?',
+			answer: 'Solo 3 Maravillas sale a buscar ballenas del 15 de enero al 15 de marzo. Son animales en libertad y no se puede garantizar el avistamiento.',
 		},
 		{
-			question: '¿Qué se paga aparte en la excursión a Samaná desde Punta Cana?',
-			answer: 'Además de la recogida, lo que pidas en los puestos de Cayo Levantado y la propina del cuidador si subes a caballo a la cascada. Lleva efectivo para eso.',
+			question: '¿Qué gastos tengo que prever además de la excursión?',
+			answer: '3 Maravillas incluye la recogida en Bávaro, Arena Gorda, Macao y Uvero Alto. En la excursión de El Limón se cobra aparte. Lleva efectivo si quieres comprar algo en el cayo.',
 		},
 		{
 			question: '¿Qué es mejor, Samaná o Isla Saona?',
-			answer: `Isla Saona es un día de playa y piscina natural, desde ${fromPriceOf('isla-saona')} y con salidas ${departureDaysOf('isla-saona')}. Samaná pide más horas de autobús y de barco a cambio de la cascada, la bahía y Cayo Levantado.`,
+			answer: `Si buscas un día de playa y piscina natural, Isla Saona sale ${departureDaysOf('isla-saona')} desde ${fromPriceOf('isla-saona')}. Si te apetece combinar montaña y mar, en Samaná puedes combinar el cayo con una cascada o un mirador.`,
 			link: { label: 'Excursiones a Isla Saona', href: pillarPath('isla-saona') },
 		},
 		{
 			question: '¿En qué momento del viaje conviene hacer Samaná?',
-			answer: `Al principio. Solo sale ${departureDaysOf('samana')}, y si el clima obliga a moverla, el siguiente día con salida puede quedar a varios días. Si la dejas para el final, puedes quedarte sin ella.`,
+			answer: `Reserva para los primeros días. Hay salidas ${departureDaysOf('samana')}. Si el tiempo obliga a aplazar la excursión, pueden pasar varios días hasta la siguiente salida.`,
 			link: { label: 'Cuántas excursiones hacer en una semana', href: guidePath('cuantas-excursiones-hacer-en-punta-cana') },
 		},
 	],
 	cta: {
-		title: '¿Dudas con Samaná?',
-		text: 'El precio exacto con la recogida lo ves al reservar. Si no sabes qué excursión elegir o van en grupo grande, escríbenos y te ayudamos.',
-		whatsappMessage: 'Hola, quiero ir a Samaná el [fecha]. Somos [personas] y nos hospedamos en [hotel]',
+		title: '¿Quieres unirte al grupo por tu cuenta?',
+		text: 'Dinos dónde te alojas y qué ruta te interesa para confirmar el punto de encuentro y la hora de llegada.',
+		whatsappMessage: 'Hola, quiero ir a Samaná el [fecha]. Somos [personas] y nos hospedamos en [hotel]. ¿Dónde podemos unirnos al grupo?',
 	},
-	updatedAt: new Date('2026-09-27'),
+	updatedAt: samanaContentDate,
 };

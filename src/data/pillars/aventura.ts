@@ -1,53 +1,65 @@
+import { adventureContentDate } from '../tours/aventura';
 import type { PillarContent } from './types';
-import { clockLabel, departurePorts, distanceLabel, formatPrice, fromPriceOf, guidePath, link, pillarPath, tourOf, toursOf } from './kit';
+import { formatPrice, fromPriceOf, guidePath, link, pillarPath, tourOf, tourPath, toursOf } from './kit';
 
 const buggies = tourOf('aventura/buggies');
 const predator = tourOf('aventura/buggies-predator');
 const speedBoat = tourOf('aventura/speed-boat');
-const partyBoat = tourOf('fiesta/party-boat');
+const local = toursOf('aventura').find(({ tour }) => tour.slug === 'buggies-bayahibe');
 
 const whereRows = toursOf('aventura').map((details) => [
-	details.title,
-	details.tour.slug === 'safari' ? 'Por el campo, en camión desde tu hotel' : details.meetingPoint,
+	link(tourPath(details), details.title),
+	details.tour.slug === 'safari' ? 'En camión por Higüey y Anamuya' : details.meetingPoint,
 ]);
 
 export const pillar: PillarContent = {
-	seoTitle: 'Excursiones de aventura en Punta Cana: precios',
-	description: `Excursiones de aventura en Punta Cana desde ${fromPriceOf('aventura')}: buggies en Macao, safari, parasailing, speed boat y Seaquarium. Cuál elegir y qué llevar.`,
+	seoTitle: 'Buggies, safari y aventuras en Punta Cana',
+	description: `Excursiones de aventura en Punta Cana desde ${fromPriceOf('aventura')} por plaza en vuelo doble. Buggies en Macao, safari, parasailing, speed boat y Seaquarium.`,
 	heading: 'Excursiones de aventura en Punta Cana',
-	imageAlt: 'Buggy levantando barro en un camino de tierra',
+	imageAlt: 'Cuatrimoto levantando barro en un camino de tierra',
 	comparisonTitle: 'Qué excursión de aventura elegir',
-	overviewTitle: 'Qué esperar de las excursiones de aventura en Punta Cana',
+	overviewTitle: '¿Prefieres conducir, recorrer el campo o salir al mar?',
 	sections: [
 		{
 			title: 'Dónde se hace cada una',
 			blocks: [
-				{
-					type: 'paragraph',
-					html: `Las rutas de buggies de Macao salen de ranchos del extremo norte de la costa, entre Bávaro y Uvero Alto. La de Bayahibe va por campo abierto, tiene menos barro y queda a unos ${distanceLabel(departurePorts.saona)} de Bávaro por carretera.`,
-				},
+				{ type: 'paragraph', html: `Si te gusta conducir, elige entre la ruta en buggy por tierra y la ${link(tourPath(speedBoat), 'lancha rápida en Bávaro')}. Si prefieres ir de pasajero, el safari te lleva en camión hasta una plantación de café y cacao. El parasailing y Seaquarium se hacen en el mar.` },
 				{ type: 'table', head: ['Excursión', 'Dónde se hace'], rows: whereRows },
 			],
 		},
 		{
-			title: 'Buggies en Macao: 4x4 o Predator',
+			title: 'Macao o Bayahíbe',
 			blocks: [
 				{
 					type: 'paragraph',
-					html: `El 4x4 y el Predator hacen la misma ruta y lo que cambia es el buggy. El Predator tiene más motor y la suspensión reforzada, así que los baches se notan menos, y cuesta ${formatPrice(predator.price - buggies.price)} más por persona.`,
+					html: `Desde Bávaro, Arena Gorda, Macao o Uvero Alto, el 4×4 y el Predator incluyen recogida para ir a Macao. Hay tiempo para bañarse en la playa y en un cenote.`,
 				},
 				{
 					type: 'paragraph',
-					html: 'A diferencia de una cuatrimoto, el buggy se maneja con volante y cinturón, dentro de una jaula que protege si vuelca. Es doble: uno maneja y el otro va de copiloto.',
+					html: `Si duermes en Bayahíbe o Dominicus, la ${local ? link(tourPath(local), 'ruta de Benerito') : 'ruta de Benerito'} incluye el traslado desde tu hotel. Allí eliges buggy o quad para recorrer los cañaverales. Solo el quad llega al río Chavón.`,
+				},
+			],
+		},
+		{
+			title: '¿Buggy 4×4 o Predator en Macao?',
+			blocks: [
+				{
+					type: 'paragraph',
+					html: `El ${link(tourPath(buggies), '4×4')} y el ${link(tourPath(predator), 'Predator')} paran en playa Macao y en un rancho. El Predator tiene más potencia y cuesta ${formatPrice(predator.price - buggies.price)} más por vehículo.`,
+				},
+				{
+					type: 'paragraph',
+					html: 'El precio en línea es por buggy doble. Los familiares de cuatro plazas se reservan por consulta. Si viajas solo o el grupo es impar, pregunta si puedes compartir o cuánto cuesta ir en uno individual.',
 				},
 			],
 		},
 		{
 			title: 'Qué ropa llevar',
 			blocks: [
+				{ type: 'paragraph', html: link(guidePath('que-ropa-llevar-a-los-buggies'), 'Lista para preparar la mochila antes de subir al buggy') },
 				{
 					type: 'paragraph',
-					html: 'A los buggies ve con ropa que no te importe manchar y calzado cerrado, porque vuelves lleno de barro. Lleva el traje de baño puesto para la cueva, una muda limpia en una bolsa y gafas de sol. El pañuelo para el polvo no va incluido; en el rancho lo venden.',
+					html: 'A los buggies ve con ropa que no te importe manchar y calzado cerrado, porque vuelves lleno de barro. Lleva el traje de baño puesto para la cueva, una muda limpia en una bolsa y gafas de sol. Lleva tu propio pañuelo para el polvo, especialmente en Bayahíbe.',
 				},
 				{
 					type: 'paragraph',
@@ -70,19 +82,19 @@ export const pillar: PillarContent = {
 		},
 	],
 	facts: [
-		{ label: 'Dónde se hacen', value: 'Macao, Bávaro y Bayahibe' },
-		{ label: 'Buggy', value: 'Doble, con volante, cinturón y jaula' },
+		{ label: 'Dónde se hacen', value: 'Macao, Bávaro, Higüey y Bayahíbe' },
+		{ label: 'Buggy', value: 'Precio por vehículo de dos plazas' },
 		{ label: 'Meses más secos', value: 'De diciembre a abril' },
 		{ label: 'Temporada de huracanes', value: 'De junio a noviembre' },
 	],
 	faqs: [
 		{
 			question: '¿Hace falta licencia para conducir el buggy o la lancha?',
-			answer: `${buggies.ageNote ?? ''} En la speed boat no piden licencia ni experiencia. ${speedBoat.ageNote ?? ''}`.trim(),
+			answer: 'Para la lancha puedes salir con las instrucciones del guía sin licencia náutica. Para el buggy, confirma los requisitos del conductor antes de reservar.',
 		},
 		{
 			question: '¿Puedo hacer dos excursiones de aventura en Punta Cana el mismo día?',
-			answer: `Dos de aventura seguidas no caben, porque salen por la mañana y vuelven a la hora de comer. Una por la mañana sí encaja con un plan de tarde, como el party boat, que recoge desde las ${clockLabel(partyBoat.pickupFrom)}.`,
+			answer: 'El safari ocupa unas ocho horas. Para combinar una ruta corta en buggy con el party boat, necesitamos comprobar los dos turnos y los traslados desde tu hotel antes de reservar.',
 			link: { label: 'Excursiones de fiesta', href: pillarPath('fiesta') },
 		},
 		{
@@ -91,11 +103,11 @@ export const pillar: PillarContent = {
 		},
 		{
 			question: '¿Hay que saber nadar para el Seaquarium?',
-			answer: 'No. Caminas por el fondo, a unos 5 metros, con un casco que recibe aire desde la superficie y respiras como en tierra. Puedes bajar con tus lentes, y un instructor va contigo en el agua.',
+			answer: 'La caminata se hace con casco y un instructor. Hay que bajar por una escalera. Si no sabes nadar, confirma con el equipo las condiciones para participar en la caminata y el snorkel antes de reservar.',
 		},
 		{
 			question: '¿Salen los buggies si llueve?',
-			answer: 'Sí, salen con lluvia, y solo una tormenta fuerte suspende la ruta. En las de mar manda el viento: con rachas fuertes, el parasailing se retrasa o se cancela.',
+			answer: 'Una lluvia ligera no suele impedir la ruta. El operador confirma si puede salir según el estado de los caminos. En el mar, el viento puede retrasar o suspender el vuelo.',
 		},
 		{
 			question: '¿Qué excursión de aventura va mejor con niños pequeños?',
@@ -104,9 +116,9 @@ export const pillar: PillarContent = {
 	],
 	faqTitle: 'Preguntas frecuentes sobre excursiones de aventura',
 	cta: {
-		title: 'Arma tu mañana de aventura',
+		title: '¿Qué día tienes libre?',
 		text: 'Pásanos cuántos van y la edad de los niños, si los hay, y te proponemos la que mejor les encaja.',
 		whatsappMessage: 'Hola, quiero hacer una excursión de aventura el [fecha] y no sé cuál elegir',
 	},
-	updatedAt: new Date('2026-09-27'),
+	updatedAt: adventureContentDate,
 };

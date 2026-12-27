@@ -1,89 +1,91 @@
 import type { PillarContent } from './types';
-import { departureDaysOf, departurePorts, fromPriceOf, pillarPath } from './kit';
+import { catalinaContentDate, catalinaFlightNote } from '../tours/catalina';
+import { departureDaysOf, departurePorts, fromPriceOf, guidePath, link, pillarPath, routes, tourPath, toursOf } from './kit';
 
 const port = departurePorts.catalina.port;
+const tours = toursOf('isla-catalina');
+const snorkel = tours.find((tour) => tour.productKey === 'isla-catalina/snorkel');
+const dive = tours.find((tour) => tour.productKey === 'isla-catalina/buceo');
 
 export const pillar: PillarContent = {
 	seoTitle: 'Excursión a Isla Catalina desde Punta Cana: precios',
-	description: `Excursión a Isla Catalina desde Punta Cana: snorkel desde ${fromPriceOf('isla-catalina')} o buceo con instructor, con salida de ${port} ${departureDaysOf('isla-catalina')}.`,
+	heading: 'Excursiones a Isla Catalina desde Punta Cana',
+	description: `Excursión a Isla Catalina desde Punta Cana. Snorkel desde ${fromPriceOf('isla-catalina')} o buceo con instructor. Salidas de ${port} ${departureDaysOf('isla-catalina')}.`,
 	imageAlt: 'Persona haciendo snorkel bajo el agua azul',
 	comparisonTitle: 'Snorkel o buceo en Isla Catalina',
+	comparisonIntro: 'Elige la zona de tu hotel para comparar los precios con traslado al río Cumayasa.',
 	overviewTitle: 'Cómo es la excursión a Isla Catalina',
 	sections: [
 		{
-			title: 'Qué es Isla Catalina',
+			title: 'Qué se ve en El Acuario y La Pared',
 			blocks: [
 				{
 					type: 'paragraph',
-					html: 'Isla Catalina es un monumento natural frente a la costa de La Romana, en el sureste del país. No tiene hoteles, así que se va solo a pasar el día. Es de roca coralina, con dunas y manglares, y la rodean arrecifes de coral. Muchas webs la meten en el Parque Nacional Cotubanamá, el de Saona, pero es un área protegida aparte. Colón la llamó Santa Catalina en 1494.',
+					html: `En El Acuario el fondo está a entre 3 y 6 metros de profundidad. Con ${snorkel ? link(tourPath(snorkel), 'snorkel') : 'snorkel'} puedes ver los corales y los bancos de peces desde la superficie.`,
+				},
+				{
+					type: 'paragraph',
+					html: `Si eliges ${dive ? link(tourPath(dive), 'buceo con instructor') : 'buceo con instructor'}, haces dos inmersiones. Una en El Muro, también llamado La Pared, donde el fondo cae hacia aguas profundas, y otra en El Acuario. El instructor adapta la profundidad a tu experiencia.`,
+				},
+				{ type: 'paragraph', html: link(guidePath('snorkel-o-buceo-en-isla-catalina'), 'Qué actividad elegir si es tu primera vez o viajas con niños') },
+			],
+		},
+		{
+			title: 'Cuándo tienes tiempo para la playa',
+			blocks: [
+				{
+					type: 'paragraph',
+					html: 'Al terminar el snorkel o las dos inmersiones desembarcas en la playa de Isla Catalina. Allí te espera un buffet dominicano y tienes tiempo para nadar o descansar en una tumbona.',
 				},
 			],
 		},
 		{
-			title: 'Cómo llegar a Isla Catalina desde Punta Cana',
+			title: 'Del hotel al barco en La Romana',
 			blocks: [
 				{
 					type: 'paragraph',
-					html: `Sales temprano del hotel y en hora y media de carretera llegas a ${port}, donde te subes al barco para cruzar a la isla en unos 40 minutos. Con snorkel, el agua va por la mañana y después de comer queda tiempo en la playa; con buceo, el almuerzo en la isla va entre una inmersión y otra. Por la tarde haces el camino de vuelta en barco y autobús.`,
-				},
-			],
-		},
-		{
-			title: 'Qué se ve en La Pared y El Acuario',
-			blocks: [
-				{
-					type: 'paragraph',
-					html: 'Los puntos más conocidos son La Pared, un muro de coral que cae a mucha profundidad, y El Acuario, un arrecife poco profundo. Haciendo snorkel en La Pared se ve el borde, a unos 5 metros, y buceando lo mejor está entre 12 y 18 metros. Es normal ver peces loro, peces trompeta, morenas, langostas y rayas, y con suerte alguna tortuga. El agua suele dejar ver de 10 a 30 metros.',
-				},
-			],
-		},
-		{
-			title: 'Cuándo hacer la excursión a Isla Catalina',
-			blocks: [
-				{
-					type: 'paragraph',
-					html: 'Si puedes elegir, de enero a abril es cuando menos llueve en La Romana, entre 28 y 45 mm al mes según los registros de la NOAA; octubre es el mes más lluvioso. La temporada de huracanes va del 1 de junio al 30 de noviembre y tiene más actividad de agosto a octubre. El sargazo, además, suele llegar mucho menos a esta costa que a las playas de Punta Cana.',
+					html: `Desde Punta Cana vas en autobús hasta el río ${port}, donde embarcas rumbo a la isla. El precio del traslado depende de tu ${link(routes.pickupZones, 'zona de recogida')}. Si vas por tu cuenta, confirma el muelle y la hora límite antes de reservar.`,
 				},
 			],
 		},
 	],
 	facts: [
-		{ label: 'Distancia a la costa', value: '2,4 km' },
-		{ label: 'Área protegida', value: '16,23 km²' },
-		{ label: 'Habitantes', value: 'Ninguno' },
-		{ label: 'Temperatura del agua', value: 'De 27 a 30 °C' },
+		{ label: 'Embarque', value: port },
+		{ label: 'Snorkel', value: 'El Acuario' },
+		{ label: 'Buceo', value: 'Dos inmersiones en El Muro y El Acuario' },
+		{ label: 'Almuerzo', value: 'Buffet en la isla' },
 	],
 	faqs: [
 		{
-			question: '¿Se puede bucear en Isla Catalina sin certificación?',
-			answer: 'Sí, con un bautismo: antes de entrar al agua te dan una clase y abajo el instructor va a tu lado. En un bautismo no se pasa de 12 metros, el límite que marca PADI; con certificado puedes bajar más en La Pared.',
+			question: '¿Puedo hacer un bautismo sin certificado?',
+			answer: 'Sí. Solicita el bautismo y su tarifa por WhatsApp. La tarifa de buceo que puedes reservar online es para personas con certificado PADI.',
 		},
 		{
-			question: '¿Hace falta saber nadar para el snorkel?',
-			answer: 'Conviene saber lo básico, aunque vas con chaleco y el guía nada con el grupo. Si prefieres no meterte, puedes esperar en el barco.',
+			question: '¿Hace falta saber nadar para hacer snorkel?',
+			answer: 'Antes de reservar, consulta con el guía el nivel de natación que pide para entrar al agua. El equipo incluye chaleco. Si prefieres quedarte en el barco, consulta si es posible para tu fecha.',
 		},
 		{
-			question: '¿Cuánto hay que esperar para volar después de bucear?',
-			answer: 'Tras varias inmersiones el mismo día, como en esta excursión, la Divers Alert Network (DAN) recomienda esperar 18 horas, y tras una sola, 12. Nosotros aconsejamos 24, así que mejor no dejes el buceo para el último día del viaje.',
+			question: '¿Podemos combinar snorkel y buceo en el mismo grupo?',
+			answer: 'Las dos excursiones salen de La Romana, pero las actividades en el agua siguen recorridos distintos. Escríbenos con tu fecha y cuántos quieren hacer cada actividad para confirmar si pueden compartir traslado y embarcación.',
 		},
 		{
-			question: '¿Qué no se puede hacer en Isla Catalina?',
-			answer: 'Desde 2023, una resolución del Ministerio de Medio Ambiente (la 0024-2023) prohíbe entrar con foam o plásticos de un solo uso. En el agua no se toca ni se pisa el coral, y a los peces no se les da de comer.',
+			question: '¿Cuánto margen dejo entre el buceo y mi vuelo?',
+			answer: catalinaFlightNote,
 		},
 		{
-			question: '¿Qué llevar a la excursión a Isla Catalina?',
-			answer: 'Traje de baño, toalla, una camiseta para el agua, protector solar biodegradable y algo de efectivo para extras. Si vas a bucear, suma tu certificado si lo tienes y algo de abrigo para el barco.',
+			question: '¿Qué llevo a Isla Catalina?',
+			answer: 'Traje de baño, toalla, una camiseta para el agua, protector solar y algo de efectivo para extras. Si vas a bucear, lleva tu certificado si lo tienes y algo de abrigo para el barco.',
 		},
 		{
 			question: '¿Isla Catalina o Isla Saona?',
-			answer: `En Catalina lo mejor está bajo el agua, así que conviene si quieres hacer snorkel o bucear. Saona es mucho más grande, con playas largas y la piscina natural; sus excursiones salen de ${departurePorts.saona.port} y cuestan desde ${fromPriceOf('isla-saona')}.`,
+			answer: `Elige Catalina si quieres dedicar la mañana al snorkel o bucear con instructor. Si prefieres un día de playa y piscina natural, las excursiones a Saona salen de ${departurePorts.saona.port} desde ${fromPriceOf('isla-saona')}.`,
 			link: { label: 'Excursiones a Isla Saona', href: pillarPath('isla-saona') },
 		},
 	],
 	cta: {
-		title: '¿Primera vez bajo el agua?',
-		text: 'Dinos cuántos son y si alguien ha buceado antes. Te decimos si les conviene más el snorkel o el bautismo.',
-		whatsappMessage: 'Hola, quiero ir a Isla Catalina el [fecha] y no sé si hacer snorkel o buceo',
+		title: '¿Vas por tu cuenta a La Romana?',
+		text: 'Dinos tu fecha y si quieres hacer snorkel o buceo. Te confirmamos dónde embarcar y a qué hora llegar.',
+		whatsappMessage: 'Hola, quiero ir a Isla Catalina el [fecha] sin traslado desde el hotel. ¿Dónde y a qué hora tengo que presentarme?',
 	},
-	updatedAt: new Date('2026-09-27'),
+	updatedAt: catalinaContentDate,
 };

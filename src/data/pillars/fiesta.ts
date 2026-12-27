@@ -1,122 +1,116 @@
-import type { Faq } from '../booking/faq';
+import { fiestaContentDate } from '../tours/fiesta';
 import type { PillarContent } from './types';
 import {
-	clockLabel,
 	fromPriceOf,
 	guidePath,
 	link,
 	pillarPath,
-	returnLabel,
-	scheduleSentence,
+	routes,
 	scheduleWhen,
 	tourOf,
+	tourPath,
 	weekdayRows,
 } from './kit';
 
-const cocoBongo = tourOf('fiesta/coco-bongo');
+const coco = tourOf('fiesta/coco-bongo');
 const imagine = tourOf('fiesta/imagine-cave');
-const partyBoat = tourOf('fiesta/party-boat');
+const boat = tourOf('fiesta/party-boat');
+const sameNight = coco.days.filter((day) => boat.days.includes(day));
 
-const lower = (label: string) => label.toLowerCase();
-const lowerFirst = (label: string) => `${label.charAt(0).toLowerCase()}${label.slice(1)}`;
-
-const nightReturn =
-	cocoBongo.returnAt === imagine.returnAt
-		? `De Coco Bongo y de Imagine vuelves ${lower(returnLabel(cocoBongo))}`
-		: `De Coco Bongo vuelves ${lower(returnLabel(cocoBongo))} y de Imagine, ${lower(returnLabel(imagine))}`;
-
-const boatAndCocoBongoDays = cocoBongo.days.filter((day) => partyBoat.days.includes(day));
-const sameNightFaq: Faq[] =
-	boatAndCocoBongoDays.length > 0
-		? [
-				{
-					question: '¿Puedo hacer el party boat y Coco Bongo la misma noche?',
-					answer: `Sí, ${scheduleWhen(boatAndCocoBongoDays)}, que es cuando coinciden, pero va justo: la recogida de Coco Bongo empieza a las ${clockLabel(cocoBongo.pickupFrom)}, poco después de que el barco te deje en el hotel. Da para bañarte y cambiarte, y poco más.`,
-				},
-			]
-		: [];
+export const fiestaAnswer = `Desde ${fromPriceOf('fiesta')} por persona. Elige el barco de día, el espectáculo de Coco Bongo o una noche de baile en la cueva de Imagine.`;
 
 export const pillar: PillarContent = {
-	seoTitle: 'Fiesta en Punta Cana: Coco Bongo, Imagine y más',
-	description: `Fiesta en Punta Cana desde ${fromPriceOf('fiesta')}: Coco Bongo, Imagine y party boat con traslado desde tu hotel. Qué noche sale cada uno y qué ponerte.`,
-	heading: 'Fiesta en Punta Cana',
+	seoTitle: 'Fiesta en Punta Cana, Coco Bongo, Imagine y barco',
+	description: `Fiesta en Punta Cana desde ${fromPriceOf('fiesta')} por persona. Compara entradas, bebidas, recogida y regreso al hotel en Coco Bongo, Imagine Cave y el party boat.`,
+	heading: 'Dónde salir de fiesta en Punta Cana',
 	imageAlt: 'Público bailando en una discoteca con luces moradas y bolas de espejos',
-	comparisonTitle: 'Coco Bongo, Imagine o party boat',
-	overviewTitle: 'Qué esperar de una noche de fiesta en Punta Cana',
+	comparisonTitle: 'Coco Bongo, Imagine o fiesta en barco',
+	comparisonIntro: 'Elige la zona de tu hotel para comparar precios con transporte y ver qué bebidas incluye cada entrada.',
+	overviewTitle: 'Dónde bailar de día y de noche en Bávaro',
 	sections: [
 		{
-			title: 'Qué noche hay fiesta en Punta Cana',
+			title: 'Qué días sale cada excursión con Canoa',
 			blocks: [
 				{
 					type: 'paragraph',
-					html: 'Cada excursión nocturna sale sus propios días, así que lo más práctico es partir de la noche que tienes libre.',
+					html: 'Estos son los días habituales de cada actividad. Consulta la fecha en cada excursión para ver si quedan plazas.',
 				},
-				{ type: 'table', head: ['Día', 'Qué hay esa noche'], rows: weekdayRows('fiesta') },
+				{ type: 'table', head: ['Día', 'Salidas de Canoa'], rows: weekdayRows('fiesta') },
 			],
 		},
 		{
-			title: 'Dónde están las discotecas y el barco',
+			title: 'Qué incluye cada entrada',
 			blocks: [
 				{
-					type: 'paragraph',
-					html: `Coco Bongo está en Downtown Punta Cana, el centro comercial de la carretera Barceló, en Bávaro. Imagine es una discoteca dentro de una cueva natural, a unos 15 o 20 minutos de los hoteles de Bávaro, con varias salas y una música distinta en cada una. La fiesta en barco sale de la ${lowerFirst(partyBoat.meetingPoint)}, así que desde los hoteles de esa zona el traslado es corto.`,
-				},
-			],
-		},
-		{
-			title: 'Qué ponerse y qué documento llevar',
-			blocks: [
-				{
-					type: 'paragraph',
-					html: 'En Coco Bongo no hace falta ir de gala, pero no dejan pasar con chanclas, ropa de playa ni camiseta sin mangas. Imagine pide ropa arreglada sin llegar a formal, lo que allí llaman «smart casual». Para las dos noches de discoteca, zapato cerrado. Al barco se va en traje de baño, con algo de abrigo para la vuelta, que ya es de noche.',
+					type: 'list',
+					items: [
+						`${link(tourPath(coco), 'Coco Bongo en Downtown Punta Cana')}. Con la entrada Open Bar ves el espectáculo desde la pista. Incluye barra libre nacional y traslado de ida y vuelta desde los hoteles de Punta Cana.`,
+						`${link(tourPath(imagine), 'Imagine Cave')}. Discoteca en una cueva con barra libre nacional. Puedes ir por tu cuenta o pagar el traslado desde Playa Bávaro o Cabeza de Toro.`,
+						`${link(tourPath(boat), 'Party boat en Bávaro')}. Tres horas de música, barra libre, snorkel y baño en la piscina natural. El precio base es desde el embarque en Playa Bávaro. Puedes añadir transporte desde Playa Bávaro o Uvero Alto.`,
+					],
 				},
 				{
 					type: 'paragraph',
-					html: 'En la entrada comprueban la edad, así que lleva el pasaporte o tu documento de identidad.',
+					html: `Si necesitas transporte, ${link(routes.pickupZones, 'busca la zona de tu hotel')} antes de comparar los precios.`,
 				},
 			],
 		},
 		{
-			title: 'Salir de noche en Bávaro sin perder la mañana',
+			title: 'Qué ropa llevar según el plan',
 			blocks: [
 				{
 					type: 'paragraph',
-					html: `Coco Bongo e Imagine te devuelven al hotel de madrugada, y las excursiones en barco a las islas recogen muy temprano, así que mejor no poner una a la mañana siguiente de la otra. Con el party boat pasa lo contrario: recoge por la tarde y te deja la mañana para una ${link(pillarPath('aventura'), 'excursión de aventura')} de medio día. Si estás armando la semana entera, mira ${link(guidePath('cuantas-excursiones-hacer-en-punta-cana'), 'cuántas excursiones caben en una semana')}.`,
+					html: `Para las discotecas, lleva ropa seca y calzado cómodo para bailar. Si eliges el espectáculo, revisa ${link(guidePath('que-saber-antes-de-ir-a-coco-bongo'), 'qué llevar a Coco Bongo y cómo volver al hotel')}.`,
+				},
+				{
+					type: 'paragraph',
+					html: 'Para el barco, ponte el traje de baño debajo de la ropa y lleva una toalla y una camiseta seca para la vuelta. Guarda el móvil en una funda impermeable.',
+				},
+			],
+		},
+		{
+			title: 'Si tienes una excursión a primera hora',
+			blocks: [
+				{
+					type: 'paragraph',
+					html: `Si madrugas al día siguiente, elige el barco de día o una ${link(pillarPath('aventura'), 'excursión de aventura')} de medio día. De las discotecas vuelves de madrugada, así que evita reservar una salida temprana para el día siguiente. Aquí tienes ${link(guidePath('cuantas-excursiones-hacer-en-punta-cana'), 'planes para 5, 7 y 10 días en Punta Cana')}.`,
 				},
 			],
 		},
 	],
 	facts: [
-		{ label: 'Coco Bongo', value: 'Downtown Punta Cana, en Bávaro' },
-		{ label: 'Imagine', value: 'En una cueva, a 15 o 20 minutos de Bávaro' },
-		{ label: 'Recogida del party boat', value: `Desde las ${clockLabel(partyBoat.pickupFrom)}` },
-		{ label: 'Qué ponerse', value: 'Zapato cerrado, nada de ropa de playa' },
-		{ label: 'Documento', value: 'Pasaporte o documento de identidad' },
+		{ label: 'Coco Bongo', value: 'Espectáculo en Downtown Punta Cana' },
+		{ label: 'Imagine', value: 'Discoteca en una cueva natural' },
+		{ label: 'Party boat', value: 'Fiesta de día con snorkel en Bávaro' },
+		{ label: 'Edad mínima', value: 'Discotecas desde 18 años. Barco para todas las edades' },
+		{ label: 'Documento', value: 'Documento oficial vigente con foto en las discotecas' },
 	],
 	faqs: [
 		{
-			question: '¿Coco Bongo o Imagine: cuál elijo?',
-			answer: 'Depende de si quieres ver algo o solo bailar. Coco Bongo empieza con un espectáculo de unas tres horas, con acróbatas, música en vivo y personajes de cine, y después sigue como discoteca. Imagine es solo discoteca: se baila desde que entras hasta la vuelta.',
+			question: '¿Qué diferencia hay entre Coco Bongo e Imagine?',
+			answer: 'En Coco Bongo ves números de acrobacia y música en directo entre los ratos de baile. En Imagine vas a bailar en la cueva. Si quieres ver a un DJ concreto, pregunta por la fecha del evento antes de comprar la entrada.',
 		},
 		{
-			question: '¿Cuál es el mejor día para salir de fiesta en Punta Cana?',
-			answer: 'En Coco Bongo suele haber más ambiente los viernes y sábados, y menos gente a mitad de semana. En el party boat importa más el mes que el día: de noviembre a marzo el sol se pone en la primera mitad del paseo, y hacia junio, ya en la segunda.',
+			question: '¿A qué hora estoy de vuelta en el hotel?',
+			answer: 'La hora depende de tu hotel y del día. Si contratas el traslado, comprueba cuándo sale el transporte de vuelta. En las discotecas puede salir antes del cierre.',
 		},
 		{
-			question: '¿A qué hora y cómo vuelvo al hotel?',
-			answer: `En el mismo traslado de la ida. ${nightReturn}, con un asistente que viaja con el grupo. En el party boat, el traslado te espera en la playa al desembarcar y llegas al hotel ${lower(returnLabel(partyBoat))}.`,
+			question: '¿Puedo ir al party boat y a Coco Bongo el mismo día?',
+			answer: sameNight.length
+				? `Ambas salidas coinciden ${scheduleWhen(sameNight)}. Deja tiempo para volver de la playa, cambiarte y llegar a la recogida de Coco Bongo. Antes de reservar, consúltanos los horarios de tu hotel para esa fecha.`
+				: 'Las salidas de Canoa para estas dos actividades son en días distintos.',
 		},
-		...sameNightFaq,
 		{
-			question: '¿Qué pasa si llueve la noche del party boat?',
-			answer: `Coco Bongo e Imagine están a cubierto y la lluvia no las cambia. El barco sí depende del mar, y como ${scheduleSentence(partyBoat.days)}, resérvalo para las primeras noches del viaje: si no puede salir, te quedan otras para moverlo.`,
+			question: '¿Qué ocurre si el barco no puede salir por el estado del mar?',
+			answer: 'La reserva se mueve a la siguiente salida disponible. Si te quedan pocos días en Punta Cana, comprueba cuándo vuelve a salir el barco y qué cubre tu seguro de cancelación.',
+			link: { href: routes.cancellations, label: 'Cambios por mal tiempo y cancelaciones' },
 		},
 	],
 	faqTitle: 'Preguntas frecuentes sobre la fiesta en Punta Cana',
 	cta: {
-		title: '¿Qué noche te va mejor?',
-		text: 'Si nos pasas las noches que tienes libres y dónde te hospedas, te decimos qué fiesta cae en cada una.',
-		whatsappMessage: 'Hola, quiero salir de fiesta el [fecha] y no sé qué elegir',
+		title: '¿Qué día tienes libre?',
+		text: 'Dinos dónde te hospedas y qué fechas te vienen bien. Te ayudamos a cuadrar la salida y el regreso al hotel.',
+		whatsappMessage: 'Hola, quiero salir de fiesta en Punta Cana el [fecha]. ¿Qué opciones tengo desde mi hotel?',
 	},
-	updatedAt: new Date('2026-09-27'),
+	updatedAt: fiestaContentDate,
 };

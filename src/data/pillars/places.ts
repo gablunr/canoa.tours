@@ -102,10 +102,13 @@ export const pillarPlaces: Record<DestinationId, PillarPlace> = {
 	},
 	'isla-catalina': {
 		name: 'Isla Catalina',
-		description: `Isla pequeña frente a ${departurePorts.catalina.port}, en el sureste de República Dominicana. Se va en barco a hacer snorkel y a bucear en sus arrecifes.`,
+		description: `Isla frente a La Romana, en el sureste de República Dominicana. Los barcos salen del río ${departurePorts.catalina.port} para visitar sus arrecifes.`,
 		geo: { latitude: 18.36, longitude: -69.0047 },
 		sameAs: [wikidata('Q477915'), wikipedia('Isla_Catalina_(República_Dominicana)')],
-		attractions: [],
+		attractions: [
+			{ name: 'El Muro', aliases: ['La Pared'] },
+			{ name: 'El Acuario', aliases: [] },
+		],
 	},
 	aventura: { ...puntaCana, touristType: ['Turismo de aventura'] },
 	fiesta: { ...puntaCana, touristType: ['Vida nocturna'] },
