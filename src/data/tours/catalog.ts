@@ -97,13 +97,14 @@ const cheapestFullDay = toursByDuration['full-day']
 
 const cheapestFullDaySentence = cheapestFullDay ? ` El día completo más barato es ${cheapestFullDay.title}, desde ${priceLabel(cheapestFullDay)}.` : '';
 
-const pregnancyAllowed = tourDetails.filter((details) => details.pregnancy === 'allowed');
+const confirmedAccess = tourDetails.filter((details) => details.destination.id !== 'santo-domingo');
+const pregnancyAllowed = confirmedAccess.filter((details) => details.pregnancy === 'allowed');
 
-const pregnancyLimitedMonths = [...new Set(tourDetails.flatMap((details) => (details.pregnancy === 'limited' && details.pregnancyMaxMonths ? [details.pregnancyMaxMonths] : [])))];
+const pregnancyLimitedMonths = [...new Set(confirmedAccess.flatMap((details) => (details.pregnancy === 'limited' && details.pregnancyMaxMonths ? [details.pregnancyMaxMonths] : [])))];
 
 const pregnancyLimitedSentences = pregnancyLimitedMonths.map(
 	(months) =>
-		`Hasta los ${months} meses de embarazo se admiten en ${titles(tourDetails.filter((details) => details.pregnancy === 'limited' && details.pregnancyMaxMonths === months))}.`,
+		`Hasta los ${months} meses de embarazo se admiten en ${titles(confirmedAccess.filter((details) => details.pregnancy === 'limited' && details.pregnancyMaxMonths === months))}.`,
 );
 
 const dailyTours = tourDetails.filter((details) => new Set(details.days).size === weekdays.length);
@@ -124,11 +125,11 @@ export const catalogFaqs: Faq[] = [
 	},
 	{
 		question: '¿Qué excursiones pueden hacer embarazadas?',
-		answer: [`Son aptas para embarazadas ${titles(pregnancyAllowed)}.`, ...pregnancyLimitedSentences, 'Las demás no las admiten.'].join(' '),
+		answer: [`Son aptas para embarazadas ${titles(pregnancyAllowed)}.`, ...pregnancyLimitedSentences, 'Para Santo Domingo, consúltanos antes de reservar.'].join(' '),
 	},
 	{
 		question: '¿Qué excursiones son accesibles en silla de ruedas?',
-		answer: `Se pueden hacer en silla de ruedas ${titles(tourDetails.filter((details) => details.wheelchair))}. Las demás no están adaptadas.`,
+		answer: `Se pueden hacer en silla de ruedas ${titles(confirmedAccess.filter((details) => details.wheelchair))}. Para Santo Domingo, consulta el acceso al vehículo y a Los Tres Ojos antes de reservar.`,
 	},
 	{
 		question: '¿Qué excursiones salen todos los días?',

@@ -138,7 +138,8 @@ const mobileHidden = 'max-lg:hidden';
 				</thead>
 				<tbody data-comparison-body class="max-lg:grid max-lg:gap-3 md:max-lg:grid-cols-2">
 					{rows.map((details) => {
-						const suitable = suitability(details);
+						const consult = details.destination.id === 'santo-domingo';
+						const suitable = consult ? ['Consultar antes de reservar'] : suitability(details);
 						return (
 							<tr
 								data-duration={durationCategorySlugs[details.durationCategory]}
@@ -146,8 +147,8 @@ const mobileHidden = 'max-lg:hidden';
 								data-price={details.price}
 								data-hours={details.durationHours}
 								data-days={details.days.join(' ')}
-								data-pregnancy={details.pregnancy}
-								data-wheelchair={String(details.wheelchair)}
+								data-pregnancy={consult ? 'consult' : details.pregnancy}
+								data-wheelchair={consult ? 'consult' : String(details.wheelchair)}
 								data-pickup={pickupByZone(details)}
 								class="data-collapsed:hidden! data-excluded:hidden! max-lg:grid max-lg:grid-cols-2 max-lg:content-start max-lg:gap-x-4 max-lg:gap-y-4 max-lg:rounded-3xl max-lg:border max-lg:border-border/60 max-lg:p-5"
 							>

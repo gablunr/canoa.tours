@@ -12,7 +12,9 @@ const { details } = Astro.props;
 <TourSection
 	id="tour-itinerary-title"
 	title="Cómo es el día"
-	intro={details.destination.id === 'isla-saona'
+	intro={details.destination.id === 'santo-domingo'
+		? 'Las horas son aproximadas. El tráfico y el orden de recogida en los hoteles pueden cambiar la hora de regreso.'
+		: details.destination.id === 'isla-saona'
 		? 'Si sales de tu hotel, reserva el día completo. La hora de regreso puede variar según la ruta de recogida, el tráfico y el estado del mar.'
 		: 'Horarios aproximados: pueden cambiar según el tráfico, el mar y la hora de recogida de tu hotel.'}
 >

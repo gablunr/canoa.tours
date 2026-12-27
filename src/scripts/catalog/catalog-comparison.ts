@@ -33,7 +33,7 @@ export function initCatalogComparison(root: HTMLElement) {
 	const matches = (row: HTMLTableRowElement) => {
 		const day = selectedDay();
 		if (day && !row.dataset.days?.split(' ').includes(day)) return false;
-		if (pregnancy?.checked && row.dataset.pregnancy === 'not-allowed') return false;
+		if (pregnancy?.checked && row.dataset.pregnancy !== 'allowed' && row.dataset.pregnancy !== 'limited') return false;
 		if (wheelchair?.checked && row.dataset.wheelchair !== 'true') return false;
 		return true;
 	};

@@ -5,6 +5,7 @@ import { tourRowToDetails, type TourRow } from '../../lib/tours/tour-rows';
 import { fitsPageTitle } from '../../lib/seo/seo';
 import type { OfferOptions, QuestionAndAnswer } from '../../lib/seo/structured-data';
 import { cancellationInsurancePriceLabel, cancellationNoticeLabel } from '../booking/booking-policy';
+import { santoDetails, santoDurationLabel } from './santo-domingo';
 import { saonaDetails } from './saona';
 import { departurePorts } from './departure-ports';
 import { destinationImage, destinations, tourHref, type Destination, type Tour } from './destinations';
@@ -107,7 +108,8 @@ export interface TourDetails {
 
 function detailsFromRow(row: TourRow): TourDetails[] {
 	try {
-		return [saonaDetails(tourRowToDetails(row, { destinations }))];
+		const details = tourRowToDetails(row, { destinations });
+		return [details.destination.id === 'santo-domingo' ? santoDetails(details) : saonaDetails(details)];
 	} catch (error) {
 		console.warn(`La excursión ${row.key} no sale en la web: ${error instanceof Error ? error.message : String(error)}`);
 		return [];
@@ -127,6 +129,8 @@ export const siblingTourDetails = (details: TourDetails) => destinationTourDetai
 export const tourDetailsHref = (details: TourDetails) => tourHref(details.destination, details.tour);
 
 export const tourProductKey = (details: TourDetails) => details.productKey;
+
+
 
 export const tourPhoto = (details: TourDetails): SiteImage | undefined => details.images[0]?.image ?? destinationImage(details.destination);
 
@@ -170,7 +174,9 @@ export const childPriceLabel = (details: TourDetails): string | undefined =>
 export const depositLabel = (details: TourDetails) =>
 	`${formatPrice(details.deposit)} ${details.pricePer === 'group' ? 'por grupo' : 'por persona'}`;
 
-export const durationLabel = (details: TourDetails) => `${durationCategoryLabels[details.durationCategory]} (${details.durationHours} h)`;
+export const durationLabel = (details: TourDetails) => details.destination.id === 'santo-domingo'
+	? santoDurationLabel(details)
+	: `${durationCategoryLabels[details.durationCategory]} (${details.durationHours} h)`;
 
 export const clockLabel = (time: string) => time.replace(/^0/, '');
 
@@ -189,6 +195,7 @@ export const wheelchairLabel = (details: TourDetails) => (details.wheelchair ? '
 const placeNames = ['Punta Cana', 'Bávaro', 'Bayahibe'];
 
 export const tourHeading = (details: TourDetails) => {
+	if (details.destination.id === 'santo-domingo' && !details.title.includes('Punta Cana')) return `${details.title} desde Punta Cana`;
 	const needsPlace = details.destination.kind !== 'place' && !placeNames.some((place) => details.title.includes(place));
 	return needsPlace ? `${details.title} en Punta Cana` : details.title;
 };
@@ -197,6 +204,11 @@ const tourSeoTitleEndings = [': precio y qué incluye', ': precio y reserva', ':
 
 export const tourSeoTitle = (details: TourDetails) => {
 	const heading = tourHeading(details);
+	if (details.destination.id === 'santo-domingo') {
+		const feature = details.tour.slug === 'vip' ? 'Grupo reducido' : formatPrice(details.price);
+		const title = `${heading} · ${feature}`;
+		return fitsPageTitle(title) ? title : heading;
+	}
 	return tourSeoTitleEndings.map((ending) => `${heading}${ending}`).find(fitsPageTitle) ?? heading;
 };
 
@@ -218,6 +230,13 @@ export const tourSeoDescription = (details: TourDetails) => {
 		const text = `${details.title}. ${feature} ${prices}`;
 		if (feature && text.length <= descriptionMaxLength) return text;
 	}
+	if (details.destination.id === 'santo-domingo') {
+		const features = details.tour.slug === 'vip'
+			? 'Minibús compartido, visitas al interior del Alcázar y la Catedral y almuerzo con una bebida.'
+			: 'Los Tres Ojos, paseo por la Zona Colonial con vistas exteriores del Alcázar y la Catedral, y buffet dominicano.';
+		const description = `${features} Desde ${priceLabel(details)}.`;
+		if (description.length <= descriptionMaxLength) return description;
+	}
 	const withPrice = `${details.summary} Desde ${priceLabel(details)}.`;
 	return withPrice.length <= descriptionMaxLength ? withPrice : details.summary;
 };
@@ -231,6 +250,7 @@ export const siblingToursTitle = (destination: Destination) =>
 const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 export function tourNotes(details: TourDetails): string[] {
+	if (details.destination.id === 'santo-domingo') return [];
 	return [
 		...(details.pregnancy === 'allowed'
 			? ['Apta para embarazadas']
@@ -249,19 +269,20 @@ export interface TourFact {
 
 export function tourFacts(details: TourDetails): TourFact[] {
 	const childPrice = childPriceLabel(details);
+	const santo = details.destination.id === 'santo-domingo';
 
 	return [
 		{ label: 'Precio', value: childPrice ? `${priceLabel(details)}. ${childPrice}` : priceLabel(details) },
 		{ label: 'Anticipo', value: `${depositLabel(details)}. El resto, el día de la excursión` },
-		{ label: 'Duración', value: `${durationCategoryLabels[details.durationCategory]} de unas ${details.durationHours} horas` },
+		{ label: 'Duración', value: santo ? santoDurationLabel(details) : `${durationCategoryLabels[details.durationCategory]} de unas ${details.durationHours} horas` },
 		{ label: 'Días de salida', value: scheduleLabel(details.days) },
 		{ label: 'Recogida aproximada', value: pickupWindowLabel(details) },
 		{ label: 'Regreso aproximado', value: returnLabel(details) },
 		{ label: meetingPointTitle(details), value: details.meetingPoint },
 		{ label: 'Recogida en el hotel', value: pickupLabel(details) },
 		{ label: 'Edad mínima', value: details.ageNote ? `${minAgeLabel(details)}. ${details.ageNote}` : minAgeLabel(details) },
-		{ label: 'Embarazadas', value: pregnancyLabel(details) },
-		{ label: 'Silla de ruedas', value: wheelchairLabel(details) },
+		{ label: 'Embarazadas', value: santo ? 'Consulta con el operador antes de reservar' : pregnancyLabel(details) },
+		{ label: 'Silla de ruedas', value: santo ? 'Confirma el acceso al vehículo. Hay escaleras para bajar a los lagos de Los Tres Ojos.' : wheelchairLabel(details) },
 	];
 }
 

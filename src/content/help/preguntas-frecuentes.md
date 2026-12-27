@@ -44,11 +44,11 @@ Depende del tour y de dónde esté tu hotel. Te confirmamos la hora exacta despu
 
 ### ¿Puedo ir si estoy embarazada?
 
-Depende del tour, y cada ficha lo indica. La excursión a Isla Saona en catamarán y los tours a Santo Domingo son aptos para embarazadas. La Saona VIP 4 Playas admite embarazadas hasta los 6 meses. El buceo en Isla Catalina y la excursión por tierra a Samaná con la cascada El Limón no las admiten.
+Depende del tour, y cada ficha lo indica. La excursión a Isla Saona en catamarán admite embarazadas. Para Santo Domingo, consúltanos antes de reservar. La Saona VIP 4 Playas admite embarazadas hasta los 6 meses. El buceo en Isla Catalina y la excursión por tierra a Samaná con la cascada El Limón no las admiten.
 
 ### ¿Hay excursiones accesibles en silla de ruedas?
 
-Sí: los dos tours a Santo Domingo, Samaná 3 Maravillas, la Saona VIP 4 Playas y la Saona privada. Los demás no lo son. Cada ficha lo indica.
+Samaná 3 Maravillas, la Saona VIP 4 Playas y la Saona privada admiten sillas de ruedas. Para Santo Domingo, escríbenos antes de reservar para confirmar el acceso al vehículo y las alternativas en Los Tres Ojos. Hay escaleras para bajar a los lagos.
 
 ## Clima y cancelaciones
 
