@@ -50,7 +50,11 @@ const allToursLabel = `Ver todas las ${toursTitle.charAt(0).toLowerCase()}${tour
 			))}
 		</ul>
 		<p data-reveal class="mt-10 text-center lg:mt-14">
-			<UnderlineLink href={destinationHref(destination)} tone="accent">{allToursLabel}</UnderlineLink>
+			{destination.id === 'isla-saona' ? (
+				<UnderlineLink href={`${destinationHref(destination)}#comparar`} tone="accent">Comparar precios y traslados a Isla Saona</UnderlineLink>
+			) : (
+				<UnderlineLink href={destinationHref(destination)} tone="accent">{allToursLabel}</UnderlineLink>
+			)}
 		</p>
 	</PageSection>
 )}

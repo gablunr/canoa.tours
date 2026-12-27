@@ -91,7 +91,11 @@ const tourDestination = guideTour && findDestination(guideTour.destinationId);
 						<h2 id="guide-tour-title" class="text-2xl leading-[1.1] font-semibold tracking-[-0.03em] text-primary">La excursión de esta guía</h2>
 						<p class="mt-3 text-[15px] leading-relaxed text-pretty text-secondary">{content.tour.note}</p>
 						<p class="mt-5">
-							<UnderlineLink href={destinationHref(tourDestination)} tone="accent">{`Ver todas las ${lowerFirst(destinationToursTitle(tourDestination))}`}</UnderlineLink>
+							{tourDestination.id === 'isla-saona' ? (
+								<UnderlineLink href={`${destinationHref(tourDestination)}#comparar`} tone="accent">Comparar excursiones a Isla Saona con recogida</UnderlineLink>
+							) : (
+								<UnderlineLink href={destinationHref(tourDestination)} tone="accent">{`Ver todas las ${lowerFirst(destinationToursTitle(tourDestination))}`}</UnderlineLink>
+							)}
 						</p>
 					</div>
 					{tour && (

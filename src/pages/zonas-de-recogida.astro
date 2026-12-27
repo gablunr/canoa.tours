@@ -6,7 +6,8 @@ import WhatsAppClosing from '../components/sections/document/WhatsAppClosing.ast
 import { documentHref } from '../data/pages/documents';
 import { getHelpDocument } from '../data/pages/help';
 import { helpLinks } from '../data/site/navigation';
-import { destinations } from '../data/tours/destinations';
+import { destinationHref, destinations, findDestination } from '../data/tours/destinations';
+import { formatPrice } from '../lib/format';
 import { destinationTourDetails, tourDetails, type TourDetails } from '../data/tours/tours';
 import { publishedPickupZones, type PublishedPickupZone } from '../lib/tours/published-tours';
 
@@ -16,11 +17,9 @@ const listFormat = new Intl.ListFormat('es', { type: 'conjunction' });
 
 const shortNames = (tours: TourDetails[]) => listFormat.format(tours.map((details) => details.shortName));
 
-const lowestFee = (details: TourDetails) => Math.min(...Object.values(details.pickupFees));
-
 function extraChargeText(zone: PublishedPickupZone) {
 	const served = tourDetails.filter((details) => details.pickupFees[zone.slug] !== undefined);
-	const charged = served.filter((details) => details.pickupFees[zone.slug] > lowestFee(details));
+	const charged = served.filter((details) => details.pickupFees[zone.slug] > 0);
 	const free = served.filter((details) => !charged.includes(details));
 
 	if (served.length === 0) return 'No hay recogida en ninguna excursión';
@@ -39,10 +38,24 @@ const paidEverywhereSentence =
 		? ` En ${listFormat.format(paidEverywhere.map((destination) => destination.name))} el transporte se cobra aparte en todas las zonas, porque hay clientes que se hospedan cerca del embarque y no lo necesitan.`
 		: '';
 
-const zones = publishedPickupZones.map((zone) => ({ zone, extraCharge: extraChargeText(zone) }));
+const saona = findDestination('isla-saona');
+const saonaTours = destinationTourDetails(saona);
+const saonaLinkText = 'Calcula el total para Isla Saona con recogida en tu hotel';
+
+function saonaFee(zone: PublishedPickupZone) {
+	const fees = saonaTours.map((tour) => tour.pickupFees[zone.slug]).filter((fee) => fee !== undefined);
+	if (fees.length === 0) return 'Sin recogida para Isla Saona.';
+	const min = Math.min(...fees);
+	const max = Math.max(...fees);
+	if (max === 0) return 'La recogida para Isla Saona está incluida.';
+	const amount = min === max ? formatPrice(min) : `de ${formatPrice(min)} a ${formatPrice(max)}`;
+	return `Para Isla Saona, ${amount} por persona.`;
+}
+
+const zones = publishedPickupZones.map((zone) => ({ zone, extraCharge: extraChargeText(zone), saonaFee: saonaFee(zone) }));
 const zoneSections = publishedPickupZones.map((zone) => ({ slug: zone.slug, text: zone.name }));
 
-const tableHeadings = ['Zona', '¿Hay cargo extra?'];
+const tableHeadings = ['Zona', '¿Se paga aparte la recogida?'];
 const exactPriceSentence = 'El precio exacto de la recogida desde tu zona está en la ficha de cada tour.';
 const hotelListLabel = 'Hoteles de la zona:';
 const onlyHotelSentence = (hotelName: string) => `El único hotel de la zona es el ${hotelName}.`;
@@ -55,7 +68,8 @@ const hotelsText = (zone: PublishedPickupZone) => {
 
 const composedText = [
 	...tableHeadings,
-	...zones.flatMap(({ zone, extraCharge }) => [zone.name, extraCharge]),
+	...zones.flatMap(({ zone, extraCharge, saonaFee }) => [zone.name, extraCharge, saonaFee]),
+	saonaLinkText,
 	exactPriceSentence,
 	paidEverywhereSentence,
 	...publishedPickupZones.flatMap((zone) => [zone.name, zone.description ?? '', ...hotelsText(zone)]),
@@ -81,15 +95,16 @@ const composedText = [
 						</tr>
 					</thead>
 					<tbody>
-						{zones.map(({ zone, extraCharge }) => (
+						{zones.map(({ zone, extraCharge, saonaFee }) => (
 							<tr>
 								<td>{zone.name}</td>
-								<td>{extraCharge}</td>
+								<td>{extraCharge}. <span class="block text-primary">{saonaFee}</span></td>
 							</tr>
 						))}
 					</tbody>
 				</table>
 				<p>{exactPriceSentence}{paidEverywhereSentence}</p>
+				<p><a href={`${destinationHref(saona)}#comparar`}>{saonaLinkText}</a></p>
 
 				{publishedPickupZones.map((zone) => (
 					<>

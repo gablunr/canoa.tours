@@ -143,6 +143,14 @@ export function destinationAnswer(destination: Destination) {
 	const tours = destinationTourDetails(destination);
 	const category = sharedCategory(tours);
 	const port = sharedPort(tours);
+	if (destination.id === 'isla-saona' && port && includedPickupZoneName) {
+		const withPickup = tours
+			.filter((tour) => tour.pricePer === 'person' && tour.pickupFees.bavaro !== undefined)
+			.map((tour) => tour.price + tour.pickupFees.bavaro);
+		if (withPickup.length > 0) {
+			return `Desde ${formatPrice(destination.fromPrice)} por adulto si llegas al puerto de ${port} por tu cuenta, o desde ${formatPrice(lowestOf(withPickup))} con recogida en ${includedPickupZoneName}.`;
+		}
+	}
 	const subject = isPlace(destination)
 		? `Hay ${tourCountText(tours.length)} a ${destination.name}`
 		: `Hay ${tourCountText(tours.length)} de ${destination.name.toLowerCase()} en Punta Cana`;
@@ -175,7 +183,7 @@ function keyFacts(destination: Destination, tours: TourDetails[]): PillarKeyFact
 	return [
 		{ label: 'Precio desde', value: formatPrice(destination.fromPrice), ...(cheapest && { note: cheapest.priceUnit }) },
 		{ label: 'Duración', value: category ? `${durationCategoryLabels[category]}, ${span} h` : `${span.charAt(0).toUpperCase()}${span.slice(1)} h` },
-		{ label: 'Salidas', value: scheduleLabel(departureDays(tours)) },
+		{ label: 'Salidas', value: scheduleLabel(departureDays(tours)), ...(destination.id === 'isla-saona' && { note: 'según la modalidad' }) },
 		pickup,
 		...(port ? [{ label: 'Embarque', value: `Puerto de ${port}`, hiddenBelowSm: true }] : []),
 	];
@@ -191,7 +199,9 @@ function comparisonRow(details: TourDetails): ComparisonRow {
 		childPrice: childPriceLabel(details),
 		duration: durationLabel(details),
 		days: scheduleLabel(details.days),
-		includes: details.includesSummary,
+		includes: details.productKey === 'isla-saona/first-class'
+			? 'Zona reservada en el catamarán, tumbona, bebidas premium y almuerzo en mesa'
+			: details.includesSummary,
 		bestFor: details.bestFor,
 		notes: [...(details.minAge ? [minAgeLabel(details)] : []), ...tourNotes(details)],
 	};
@@ -222,12 +232,15 @@ function priceAnswer(destination: Destination, tours: TourDetails[]) {
 	const withChild = tours.filter((details) => details.childPrice);
 	const sentences: string[] = [];
 
-	if (perPerson.length === 1) sentences.push(`${perPerson[0].title} cuesta ${priceLabel(perPerson[0])}.`);
-	if (perPerson.length === 2) {
+	if (destination.id === 'isla-saona' && perPerson.length > 0) {
+		const prices = perPerson.map((tour) => `${tour.shortName} cuesta ${formatPrice(tour.price)}`);
+		sentences.push(`Por adulto y sin recogida, ${listFormat.format(prices)}.`);
+	} else if (perPerson.length === 1) {
+		sentences.push(`${perPerson[0].title} cuesta ${priceLabel(perPerson[0])}.`);
+	} else if (perPerson.length === 2) {
 		const [low, high] = perPerson;
 		sentences.push(`${low.title} cuesta ${formatPrice(low.price)} y ${high.title}, ${formatPrice(high.price)}.`);
-	}
-	if (perPerson.length > 2) {
+	} else if (perPerson.length > 2) {
 		const low = perPerson[0];
 		const high = perPerson.reduce((max, details) => (details.price > max.price ? details : max));
 		sentences.push(`La más barata es ${low.title}, por ${formatPrice(low.price)}, y la más cara, ${high.title}, por ${formatPrice(high.price)}.`);
@@ -504,7 +517,7 @@ export function pillarPage(destination: Destination): PillarPage {
 	const updatedAt = new Date(Math.max(content.updatedAt.getTime(), ...tours.map((details) => details.updatedAt.getTime())));
 
 	const navLinks: PillarNavLink[] = [
-		{ href: '#comparar', label: 'Comparar' },
+		{ href: '#comparar', label: destination.id === 'isla-saona' ? 'Comparar precios' : 'Comparar' },
 		{ href: '#excursiones', label: 'Excursiones', count: { value: tours.length, label: tourCountText(tours.length) } },
 		...(content.sections.length > 0 ? [{ href: '#como-es', label: isPlace(destination) ? 'Cómo es' : 'Qué esperar' }] : []),
 		...(guides.some((guide) => isGuidePublished(guide.slug))

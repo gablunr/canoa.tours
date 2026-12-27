@@ -43,7 +43,7 @@ export const destinationDefinitions: readonly DestinationDefinition[] = [
 		kind: 'place',
 		name: 'Isla Saona',
 		slug: 'isla-saona',
-		details: 'Día completo con embarque en el puerto de Bayahibe.',
+		details: 'Día completo con embarque en el puerto de Bayahíbe.',
 	},
 	{
 		id: 'samana',
