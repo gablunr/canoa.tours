@@ -7,6 +7,10 @@ export const planningSlug = 'cuantas-excursiones-hacer-en-punta-cana';
 export const buggyGuideSlug = 'que-ropa-llevar-a-los-buggies';
 const paragraph = (text: string): GuideBlock => ({ type: 'paragraph', html: inlineMarkdown(text) });
 const list = (items: string[]): GuideBlock => ({ type: 'list', items: items.map(inlineMarkdown) });
+const itinerary = (entries: [string, string][]): GuideBlock => ({
+	type: 'list',
+	items: entries.map(([label, text]) => '<strong>' + inlineMarkdown(label) + '</strong><br>' + inlineMarkdown(text)),
+});
 const tourLink = (tour: TourDetails) => inlineMarkdown(`[${tour.title}](${tourDetailsHref(tour)})`);
 
 export function revisePlanning(content: GuideContent): GuideContent {
@@ -30,10 +34,10 @@ export function revisePlanning(content: GuideContent): GuideContent {
 				title: 'Planes para 5, 7 o 10 días en Punta Cana',
 				blocks: [
 					paragraph('Deja libres la llegada y la salida. Si llegas el miércoles y vuelves el martes, tienes cinco días enteros para repartir entre excursiones y descanso.'),
-					list([
-						'**5 días.** Dedica uno a [Isla Saona en catamarán](/isla-saona/catamaran), descansa al siguiente y reserva medio día para los [buggies de Macao](/aventura-punta-cana/buggies).',
-						'**7 días.** Elige dos salidas largas. Si te interesa la historia, cambia una de las islas por [Santo Domingo](/santo-domingo#comparar). Añade una salida en buggy o en barco.',
-						'**10 días.** Puedes combinar [Samaná](/samana#comparar), Santo Domingo y [snorkel en Isla Catalina](/isla-catalina/snorkel) con días de descanso entre las tres. Reserva primero las que tengan menos días de salida.',
+					itinerary([
+						['5 días', 'Dedica uno a [Isla Saona en catamarán](/isla-saona/catamaran), descansa al siguiente y reserva medio día para los [buggies de Macao](/aventura-punta-cana/buggies).'],
+						['7 días', 'Elige dos salidas largas. Si te interesa la historia, cambia una de las islas por [Santo Domingo](/santo-domingo#comparar). Añade una salida en buggy o en barco.'],
+						['10 días', 'Puedes combinar [Samaná](/samana#comparar), Santo Domingo y [snorkel en Isla Catalina](/isla-catalina/snorkel) con días de descanso entre las tres. Reserva primero las que tengan menos días de salida.'],
 					]),
 					paragraph('Antes de elegir, [compara los precios desde tu hotel](/excursiones). La recogida puede cambiar el presupuesto de toda la semana.'),
 				],
@@ -41,14 +45,14 @@ export function revisePlanning(content: GuideContent): GuideContent {
 			{
 				title: 'Una semana de miércoles a martes',
 				blocks: [
-					list([
-						'Miércoles · Llegada y descanso.',
-						'Jueves · [Cruce en barco a Samaná](/samana/cayo-levantado-el-limon) para visitar la cascada El Limón y Cayo Levantado.',
-						'Viernes · Día de hotel después del madrugón.',
-						'Sábado · [Buggies en Macao](/aventura-punta-cana/buggies) o [fiesta en barco](/fiesta-punta-cana/party-boat) con snorkel en Bávaro.',
-						'Domingo · Isla Saona en catamarán.',
-						'Lunes · Día libre. Si hay que mover una salida, pregunta qué fechas tienen plazas.',
-						'Martes · Vuelo de vuelta.',
+					itinerary([
+						['Miércoles', 'Llegada y descanso.'],
+						['Jueves', '[Cruce en barco a Samaná](/samana/cayo-levantado-el-limon) para visitar la cascada El Limón y Cayo Levantado.'],
+						['Viernes', 'Día de hotel después del madrugón.'],
+						['Sábado', '[Buggies en Macao](/aventura-punta-cana/buggies) o [fiesta en barco](/fiesta-punta-cana/party-boat) con snorkel en Bávaro.'],
+						['Domingo', 'Isla Saona en catamarán.'],
+						['Lunes', 'Día libre. Si hay que mover una salida, pregunta qué fechas tienen plazas.'],
+						['Martes', 'Vuelo de vuelta.'],
 					]),
 				],
 			},

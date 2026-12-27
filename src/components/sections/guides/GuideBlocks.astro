@@ -10,9 +10,9 @@ const { blocks } = Astro.props;
 
 {blocks.map((block) => {
 	if (block.type === 'paragraph') return <p set:html={block.html} />;
-	if (block.type === 'list') return <ul>{block.items.map((item) => <li set:html={item} />)}</ul>;
+	if (block.type === 'list') return <ul role="list" class="list-none pl-0">{block.items.map((item) => <li set:html={item} />)}</ul>;
 	return (
-		<div class="max-w-full overflow-x-auto" tabindex="0" role="region" aria-label={block.head.join(' · ')}>
+		<div class="max-w-full overflow-x-auto" tabindex="0" role="region" aria-label={block.head.join(', ')}>
 			<table class:list={[block.head.length >= 5 && 'min-w-[39rem]']}>
 				<thead>
 					<tr>{block.head.map((cell) => <th scope="col">{cell}</th>)}</tr>
