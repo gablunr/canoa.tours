@@ -1,4 +1,5 @@
 ---
+import SantoDomingoComparison from './SantoDomingoComparison.astro';
 import SaonaComparison from './SaonaComparison.astro';
 import PageSection from '../page/PageSection.astro';
 import type { PillarPage } from '../../../data/pillars/pillar-page';
@@ -19,6 +20,8 @@ const headCell = 'pr-4 pb-3 pl-4 text-left text-xs font-medium whitespace-nowrap
 <PageSection id="comparar" title={content.comparisonTitle} intro={content.comparisonIntro}>
 	{destination.id === 'isla-saona' ? (
 		<SaonaComparison rows={page.rows} />
+	) : destination.id === 'santo-domingo' ? (
+		<SantoDomingoComparison rows={page.rows} />
 	) : (
 		<div data-reveal class="lg:overflow-x-auto">
 			<table class="w-full border-separate border-spacing-0 text-left text-sm max-lg:block lg:min-w-[56rem]">

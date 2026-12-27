@@ -1,0 +1,151 @@
+---
+import { ChevronDown, MapPin } from '@lucide/astro';
+import { cancellationInsurancePriceLabel } from '../../../data/booking/booking-policy';
+import type { ComparisonRow } from '../../../data/pillars/pillar-page';
+import { routes } from '../../../data/site/routes';
+import { santoFamilyFare, santoVipPassengers } from '../../../data/tours/santo-domingo';
+import { pickupZones, weekdays } from '../../../data/tours/tours';
+import ComparisonCard from './ComparisonCard.astro';
+import { compareSanto, maxAdults, maxChildren, santoDepartures, type SantoRate } from './santo-domingo-comparison';
+
+interface Props {
+	rows: ComparisonRow[];
+}
+
+const { rows } = Astro.props;
+const trips: Record<string, { name: string; text: string }> = {
+	clasica: { name: 'Clásica', text: 'Viajas en autobús, ves el Alcázar y la Catedral por fuera y almuerzas en un buffet. Las bebidas del almuerzo se pagan aparte.' },
+	vip: { name: 'VIP', text: `Minibús compartido de hasta ${santoVipPassengers} personas. Incluye la visita al interior del Alcázar y la Catedral, y almuerzo en restaurante con una bebida.` },
+};
+const rates: SantoRate[] = rows.map(({ details }) => ({
+	slug: details.tour.slug,
+	name: trips[details.tour.slug]?.name ?? details.shortName,
+	price: details.price,
+	deposit: details.deposit,
+	pickupFees: details.pickupFees,
+	days: details.days.map((day) => weekdays.indexOf(day) + 1),
+	maxPassengers: details.tour.slug === 'vip' ? santoVipPassengers : null,
+}));
+const zones = pickupZones.filter(({ id }) => rates.some((rate) => Number.isFinite(rate.pickupFees[id])));
+const zone = zones.find(({ id }) => id === 'bavaro')?.id ?? zones[0]?.id ?? '';
+const adults = 2;
+const { offers, label, difference, schedule } = compareSanto(rates, zone, adults, 'all');
+const selectClass = 'h-12 w-full min-w-0 cursor-pointer appearance-none rounded-xl border border-border bg-background pr-8 text-base font-medium text-primary outline-none hover:border-accent focus-visible:ring-2 focus-visible:ring-accent';
+const arrowClass = 'pointer-events-none absolute top-1/2 right-3 -translate-y-1/2';
+---
+
+<div data-santo-comparison class="w-full max-sm:-mt-4">
+	<div class="grid grid-cols-[minmax(0,1fr)_4.25rem_5.375rem] items-end gap-x-2 gap-y-3 text-sm font-medium text-secondary sm:grid-cols-[minmax(0,1fr)_9rem_5rem_6rem] sm:gap-3 lg:grid-cols-[minmax(0,21rem)_11rem_6rem_7rem_1fr] lg:gap-4">
+		<label class="col-span-full grid min-w-0 gap-1.5 sm:col-span-1">
+			Zona del hotel
+			<span class="relative min-w-0">
+				<MapPin size={18} class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-accent-strong" aria-hidden="true" />
+				<select data-santo-zone disabled class:list={[selectClass, 'pl-10']}>
+					{zones.map(({ id, name }) => <option value={id} selected={zone === id}>{name}</option>)}
+				</select>
+				<ChevronDown size={16} class={arrowClass} aria-hidden="true" />
+			</span>
+		</label>
+		<label class="grid min-w-0 gap-1.5">
+			Día de salida
+			<span class="relative min-w-0">
+				<select data-santo-day disabled class:list={[selectClass, 'pl-2 sm:pl-3']}>
+					<option value="all">Todos</option>
+					{santoDepartures(rates).map(({ id, name }) => <option value={id}>{name}</option>)}
+				</select>
+				<ChevronDown size={16} class={arrowClass} aria-hidden="true" />
+			</span>
+		</label>
+		<label class="grid min-w-0 gap-1.5">
+			Adultos
+			<span class="relative min-w-0">
+				<select data-santo-adults disabled class:list={[selectClass, 'pl-2 sm:pl-3']}>
+					{Array.from({ length: maxAdults }, (_, i) => <option value={i + 1} selected={i + 1 === adults}>{i + 1}</option>)}
+				</select>
+				<ChevronDown size={16} class={arrowClass} aria-hidden="true" />
+			</span>
+		</label>
+		<label class="grid min-w-0 gap-1.5">
+			Niños (3–11)
+			<span class="relative min-w-0">
+				<select data-santo-children disabled class:list={[selectClass, 'pl-3']}>
+					{Array.from({ length: maxChildren + 1 }, (_, count) => <option value={count}>{count}</option>)}
+				</select>
+				<ChevronDown size={16} class={arrowClass} aria-hidden="true" />
+			</span>
+		</label>
+		<p class="col-span-full text-accent-strong lg:col-span-1 lg:pb-3 lg:text-right lg:text-base" role="status" aria-atomic="true">
+			<span data-santo-label>{label}</span>
+			<span data-santo-announcement class="sr-only"></span>
+		</p>
+	</div>
+	<p class="mt-2 text-sm leading-relaxed text-secondary">{santoFamilyFare}</p>
+	<p class="mt-2 text-sm leading-relaxed text-secondary">
+		<span data-santo-schedule>{schedule}</span>{' '}<span data-santo-difference>{difference}</span>
+	</p>
+	<ul class="mt-4 max-sm:grid max-sm:gap-4 sm:mt-6 sm:divide-y sm:divide-border sm:border-y sm:border-border">
+		{rows.map((row, i) => {
+			const rate = rates[i];
+			return (
+				<ComparisonCard
+					row={row}
+					attributes={{ 'data-santo-rate': JSON.stringify(rate), 'data-santo-tour': rate.slug }}
+					name={rate.name}
+					text={trips[rate.slug]?.text ?? row.includes}
+					amounts={offers[i].amounts}
+					unavailable={offers[i].unavailable}
+				>
+					<Fragment slot="costs">
+						<div class="flex justify-between gap-3"><dt data-santo-field="adultLabel">{offers[i].amounts?.adultLabel}</dt><dd data-santo-field="adults">{offers[i].amounts?.adults}</dd></div>
+						<div hidden data-santo-child-line class="flex justify-between gap-3"><dt data-santo-field="childLabel"></dt><dd data-santo-field="children"></dd></div>
+					</Fragment>
+				</ComparisonCard>
+			);
+		})}
+	</ul>
+	<p class="mt-5 text-sm leading-relaxed text-muted">
+		Consulta las fechas con plazas en cada excursión. El <a href={routes.cancellations} class="underline underline-offset-2">seguro de cancelación</a> es opcional y cuesta {cancellationInsurancePriceLabel} por persona.
+	</p>
+</div>
+
+<script>
+	import { compareSanto, type SantoRate } from './santo-domingo-comparison';
+
+	for (const container of document.querySelectorAll<HTMLElement>('[data-santo-comparison]')) {
+		const zone = container.querySelector<HTMLSelectElement>('[data-santo-zone]')!;
+		const day = container.querySelector<HTMLSelectElement>('[data-santo-day]')!;
+		const adults = container.querySelector<HTMLSelectElement>('[data-santo-adults]')!;
+		const children = container.querySelector<HTMLSelectElement>('[data-santo-children]')!;
+		const cards = Array.from(container.querySelectorAll<HTMLElement>('[data-santo-rate]'));
+		const rates: SantoRate[] = cards.map((card) => JSON.parse(card.dataset.santoRate!));
+
+		function refresh() {
+			const { offers, label, schedule, difference } = compareSanto(rates, zone.value, Number(adults.value), day.value, Number(children.value));
+			container.querySelector('[data-santo-label]')!.textContent = label;
+			container.querySelector('[data-santo-schedule]')!.textContent = schedule;
+			container.querySelector('[data-santo-difference]')!.textContent = difference;
+			const totals = cards.map((card, i) => {
+				const { amounts, unavailable, scheduled } = offers[i];
+				card.hidden = !scheduled;
+				const total = amounts?.total ?? unavailable ?? 'Sin tarifa';
+				card.querySelector('[data-santo-total]')!.textContent = total;
+				card.querySelector<HTMLElement>('[data-quoted]')!.dataset.quoted = String(!!amounts);
+				card.querySelector<HTMLElement>('[data-santo-child-line]')!.hidden = Number(children.value) === 0;
+				const breakdown = card.querySelector<HTMLDetailsElement>('[data-santo-breakdown]')!;
+				breakdown.hidden = !amounts;
+				if (!amounts) breakdown.open = false;
+				for (const field of card.querySelectorAll<HTMLElement>('[data-santo-field]')) {
+					field.textContent = amounts?.[field.dataset.santoField as keyof NonNullable<typeof amounts>] ?? '';
+				}
+				return scheduled ? `${rates[i].name} ${total}` : '';
+			});
+			container.querySelector('[data-santo-announcement]')!.textContent = [schedule, ...totals, difference].filter(Boolean).join(' ');
+		}
+
+		for (const select of [zone, day, adults, children]) {
+			select.disabled = false;
+			select.addEventListener('change', refresh);
+		}
+		refresh();
+	}
+</script>
