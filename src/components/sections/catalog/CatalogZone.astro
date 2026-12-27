@@ -1,0 +1,27 @@
+---
+import { ChevronDown, MapPin } from '@lucide/astro';
+import { pickupZones } from '../../../data/tours/tours';
+
+interface Props {
+	comparison?: boolean;
+}
+const { comparison = false } = Astro.props;
+---
+
+<label class="grid min-w-0 gap-1.5 text-sm font-medium text-secondary">
+	Zona del hotel
+	<span class="relative min-w-0">
+		<MapPin size={18} class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-accent-strong" aria-hidden="true" />
+		<select
+			id={comparison ? 'comparison-zone' : 'catalog-zone'}
+			data-catalog-zone
+			data-comparison-zone={comparison ? '' : undefined}
+			disabled
+			class="h-12 w-full min-w-0 cursor-pointer appearance-none rounded-xl border border-border bg-background pr-9 pl-10 text-base font-medium text-primary outline-none hover:border-accent focus-visible:ring-2 focus-visible:ring-accent"
+		>
+			<option value="">Aún no sé el hotel</option>
+			{pickupZones.map(({ id, name }) => <option value={id}>{name}</option>)}
+		</select>
+		<ChevronDown size={16} class="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2" aria-hidden="true" />
+	</span>
+</label>

@@ -1,3 +1,6 @@
+import { formatPrice } from '../../lib/format';
+import { catalogPrice, type CatalogRate } from './catalog-pricing';
+
 type SortKey = 'price' | 'hours';
 type SortDirection = 'ascending' | 'descending';
 
@@ -17,6 +20,20 @@ export function initCatalogComparison(root: HTMLElement) {
 	const count = root.querySelector<HTMLElement>('[data-comparison-count]');
 	const reset = root.querySelector<HTMLButtonElement>('[data-comparison-reset]');
 	if (!body || rows.length === 0 || !zoneSelect || !toggle) return;
+
+	const catalog = root.closest<HTMLElement>('[data-catalog]')!;
+	const upperZone = catalog.querySelector<HTMLSelectElement>('#catalog-zone')!;
+	const groupSize = root.querySelector<HTMLSelectElement>('[data-key="isla-saona/privada"] [data-group-size]');
+	const notice = catalog.querySelector<HTMLElement>('[data-catalog-notice]');
+	const groups = catalog.querySelectorAll<HTMLElement>('[data-catalog-group]');
+	const products = rows.map((row) => {
+		const card = catalog.querySelector<HTMLElement>(`[data-catalog-key="${CSS.escape(row.dataset.key!)}"]`)!;
+		const departure = card.querySelector<HTMLElement>('[data-tour-departure]')!;
+		return {
+			row, card, departure, originalDeparture: departure.textContent,
+			rate: JSON.parse(row.dataset.rate!) as CatalogRate,
+		};
+	});
 
 	const collapsedRowsBySize = JSON.parse(root.dataset.collapsedRows ?? '{}') as Partial<Record<'phone' | 'tablet' | 'desktop', number>>;
 	const tabletQuery = matchMedia('(min-width: 48rem)');
@@ -42,10 +59,11 @@ export function initCatalogComparison(root: HTMLElement) {
 		const factor = sortDirection === 'ascending' ? 1 : -1;
 		const value = (row: HTMLTableRowElement, key: SortKey) => Number(row.dataset[key]);
 		const other: SortKey = sortKey === 'price' ? 'hours' : 'price';
+		const missing = (row: HTMLTableRowElement) => !Number.isFinite(value(row, 'price')) || (sortKey === 'hours' && !(value(row, 'hours') > 0));
 		const sorted = [...rows].sort(
-			(a, b) => factor * (value(a, sortKey) - value(b, sortKey)) || value(a, other) - value(b, other),
+			(a, b) => Number(missing(a)) - Number(missing(b)) || factor * (value(a, sortKey) - value(b, sortKey)) || value(a, other) - value(b, other),
 		);
-		body.append(...sorted);
+		if (sorted.some((row, index) => body.children[index] !== row)) body.append(...sorted);
 
 		for (const button of sortButtons) {
 			const column = button.closest('th');
@@ -55,19 +73,53 @@ export function initCatalogComparison(root: HTMLElement) {
 		}
 	};
 
+	const updatePrices = (zone: string) => {
+		upperZone.value = zoneSelect.value = zone;
+		const zoneLabel = zoneSelect.selectedOptions[0]?.textContent ?? '';
+		if (zoneName) zoneName.textContent = zone ? zoneLabel : '';
+		const size = Number(groupSize?.value ?? 2);
+		const showGroup = groupSize && products.some(({ row, rate }) => row.dataset.key === 'isla-saona/privada' && Number.isFinite(rate.pickupFees[zone]));
+		const groupNotice = showGroup ? ` La lancha privada se calcula para ${size} ${size === 1 ? 'adulto' : 'adultos'}.` : '';
+		if (notice) notice.textContent = zone
+			? `Precios con recogida en ${zoneLabel}.${groupNotice}`
+			: 'Mostramos el precio base. Elige la zona para sumar el traslado.';
+		for (const { row, card, departure, originalDeparture, rate } of products) {
+			const vehicle = rate.pricePer === 'group' && row.dataset.key?.startsWith('aventura/');
+			const { amount, unit, pickup, child } = catalogPrice(rate, zone, size, vehicle);
+			row.dataset.price = String(amount ?? Infinity);
+			card.dataset.price = String(amount ?? Infinity);
+			for (const item of [row, card]) {
+				item.querySelector<HTMLElement>('[data-tour-price]')!.textContent = amount === null ? 'Sin recogida' : formatPrice(amount);
+				item.querySelector<HTMLElement>('[data-tour-unit]')!.textContent = unit;
+			}
+			departure.textContent = zone ? (amount === null ? pickup : `Recogida en ${zoneLabel}`) : originalDeparture;
+			row.querySelector<HTMLElement>('[data-comparison-pickup]')!.textContent = pickup;
+			const childLine = row.querySelector<HTMLElement>('[data-child-price]');
+			if (childLine) {
+				childLine.hidden = child === undefined;
+				if (child !== undefined) childLine.querySelector('strong')!.textContent = formatPrice(child);
+			}
+			const groupField = row.querySelector<HTMLElement>('[data-group-size-field]');
+			if (groupField) groupField.hidden = !!vehicle || !zone || amount === null;
+		}
+		sortRows();
+	};
+
 	const update = () => {
-		const zone = zoneSelect.value;
+		for (const group of groups) {
+			const cards = Array.from(group.querySelectorAll<HTMLElement>('[data-catalog-key]:not([hidden])'));
+			if (!cards.length) continue;
+			const minimum = Math.min(...cards.map((card) => Number(card.dataset.price)));
+			const from = group.querySelector<HTMLElement>('[data-catalog-from]')!;
+			from.textContent = countText(cards.length) + (Number.isFinite(minimum) ? `, desde ${formatPrice(minimum)}` : '');
+		}
 		const day = selectedDay();
 		for (const row of rows) {
 			row.toggleAttribute('data-excluded', !matches(row));
-			const pickup = row.querySelector<HTMLElement>('[data-comparison-pickup]');
-			const labels = JSON.parse(row.dataset.pickup ?? '{}') as Record<string, string>;
-			if (pickup && labels[zone]) pickup.textContent = labels[zone];
 			for (const dot of row.querySelectorAll<HTMLElement>('[data-weekday]')) {
 				dot.toggleAttribute('data-selected', dot.dataset.weekday === day);
 			}
 		}
-		if (zoneName) zoneName.textContent = zoneSelect.selectedOptions[0]?.textContent ?? '';
 
 		const visible = Array.from(body.querySelectorAll<HTMLTableRowElement>('[data-comparison-row]')).filter(
 			(row) => !row.hidden && !row.hasAttribute('data-excluded'),
@@ -111,15 +163,34 @@ export function initCatalogComparison(root: HTMLElement) {
 		update();
 	});
 
-	root.addEventListener('change', update);
+	for (const select of [upperZone, zoneSelect]) {
+		select.disabled = false;
+		select.addEventListener('change', () => {
+			updatePrices(select.value);
+			update();
+			history.replaceState({ ...history.state, catalogZone: select.value }, '');
+		});
+	}
+	groupSize?.addEventListener('change', () => {
+		updatePrices(zoneSelect.value);
+		history.replaceState({ ...history.state, catalogSize: groupSize.value }, '');
+	});
+	root.addEventListener('change', (event) => {
+		if (event.target !== zoneSelect) update();
+	});
 	tabletQuery.addEventListener('change', update);
 	desktopQuery.addEventListener('change', update);
 
-	document.addEventListener('change', (event) => {
-		if ((event.target as HTMLInputElement).name === 'duracion') setTimeout(update);
-	});
+	catalog.addEventListener('catalog:filter', update);
 
-	sortRows();
-	update();
-	setTimeout(update);
+	const restore = () => {
+		const savedZone = history.state?.catalogZone;
+		const savedSize = history.state?.catalogSize;
+		if (groupSize && Array.from(groupSize.options).some(({ value }) => value === savedSize)) groupSize.value = savedSize;
+		const validZone = Array.from(zoneSelect.options).some(({ value }) => value === savedZone);
+		updatePrices(validZone ? savedZone : zoneSelect.value);
+		update();
+	};
+	restore();
+	window.addEventListener('pageshow', restore);
 }

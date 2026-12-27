@@ -1,10 +1,10 @@
 import { formatPrice } from '../../lib/format';
 import type { Faq } from '../booking/faq';
 import { pickupZonesLink } from '../site/navigation';
+import { samanaSeason } from './samana';
 import { destinations, lowestFromPrice, type Destination } from './destinations';
 import {
 	destinationTourDetails,
-	pickupIncluded,
 	priceLabel,
 	scheduleLabel,
 	tourCountText,
@@ -19,20 +19,11 @@ const listFormat = new Intl.ListFormat('es', { type: 'conjunction' });
 
 const titles = (items: TourDetails[]) => listFormat.format(items.map((details) => details.title));
 
-const destinationNames = (items: Destination[]) =>
-	listFormat.format(items.map((destination) => (destination.kind === 'place' ? destination.name : destination.name.toLowerCase())));
-
-const separatePickupDestinations = destinations.filter((destination) => destinationTourDetails(destination).every((details) => !pickupIncluded(details)));
-
-const includedPickupDestinations = destinations.filter((destination) => destinationTourDetails(destination).every(pickupIncluded));
-
-export const catalogTitle = 'Excursiones en Punta Cana';
+export const catalogTitle = 'Precios y días de salida de las excursiones en Punta Cana';
 
 export const catalogSeoTitle = 'Excursiones en Punta Cana: precios y días de salida';
 
-const pickupIncludedCount = tourDetails.filter(pickupIncluded).length;
-
-export const catalogIntro = `De Isla Saona a Coco Bongo, las ${tourCountText(tourDetails.length)} que hacemos desde Punta Cana. Desde ${formatPrice(lowestFromPrice)} por persona, ${pickupIncludedCount > tourDetails.length / 2 ? 'la mayoría' : 'algunas'} con recogida en el hotel.`;
+export const catalogIntro = `Compara ${tourCountText(tourDetails.length)} desde ${formatPrice(lowestFromPrice)} por persona. Elige la zona de tu hotel para ver cuánto pagas con la recogida.`;
 
 export const catalogDescription = `${tourCountText(tourDetails.length)} desde Punta Cana a Isla Saona, Samaná, Santo Domingo y más, desde ${formatPrice(lowestFromPrice)}. Compara precios, duración y días de salida.`;
 
@@ -59,12 +50,12 @@ const withSentence = (text: string, sentence: string) => (sentence ? `${text} ${
 type GroupIntro = string | ((tours: TourDetails[]) => string);
 
 const groupIntros: Partial<Record<string, GroupIntro>> = {
-	'isla-saona': 'Día entero saliendo de Bayahibe, en catamarán, lancha VIP o lancha privada.',
-	samana: (tours) => withSentence('Cascada El Limón y Cayo Levantado en un día.', departureDaysSentence(tours)),
+	'isla-saona': 'Día entero saliendo de Bayahíbe, en catamarán, lancha VIP o lancha privada.',
+	samana: (tours) => withSentence(`Combina Cayo Levantado con El Limón o elige 3 Maravillas para visitar Montaña Redonda y Playa Esmeralda. ${samanaSeason(tours.find((tour) => tour.tour.slug === '3-maravillas'))}`, departureDaysSentence(tours)),
 	'santo-domingo': 'La Zona Colonial y Los Tres Ojos, a dos horas y media por autopista.',
-	'isla-catalina': 'Snorkel o buceo en el arrecife, saliendo de La Romana.',
+	'isla-catalina': 'Snorkel o buceo en el arrecife, con salida desde Cumayasa.',
 	'aventura-punta-cana': (tours) => withSentence('Buggies, safari, parasailing o speed boat.', sharedDurationSentence(tours)),
-	'fiesta-punta-cana': 'Coco Bongo, el Imagine (una discoteca dentro de una cueva) y el party boat.',
+	'fiesta-punta-cana': 'De día, fiesta en barco con snorkel. De noche, Coco Bongo o Imagine Cave.',
 };
 
 function groupIntro(destination: Destination, tours: TourDetails[]) {
@@ -112,7 +103,7 @@ const dailyTours = tourDetails.filter((details) => new Set(details.days).size ==
 export const catalogFaqs: Faq[] = [
 	{
 		question: '¿Cuál es la excursión más barata en Punta Cana?',
-		answer: `Las más baratas cuestan ${formatPrice(lowestPersonPrice)} por persona: ${titles(cheapestTours)}.${cheapestFullDaySentence}`,
+		answer: `Antes de sumar el traslado, ${titles(cheapestTours)} ${cheapestTours.length === 1 ? 'cuesta' : 'cuestan'} ${formatPrice(lowestPersonPrice)} por persona.${cheapestFullDaySentence}`,
 	},
 	{
 		question: '¿Qué excursiones son de medio día?',
@@ -120,16 +111,16 @@ export const catalogFaqs: Faq[] = [
 	},
 	{
 		question: '¿Qué excursiones incluyen la recogida en el hotel?',
-		answer: `Las de ${destinationNames(includedPickupDestinations)} incluyen la recogida si te alojas en Bávaro o Arena Gorda; desde otras zonas puede costar algo más. En ${destinationNames(separatePickupDestinations)} el transporte hasta el puerto se paga aparte. En la comparativa de esta página eliges tu zona y ves el precio de la recogida en cada excursión.`,
+		answer: 'La entrada de Coco Bongo incluye el transporte de ida y vuelta desde los hoteles de Punta Cana. En Imagine Cave y el party boat es opcional y depende de la zona. Selecciona dónde te alojas en la comparativa para ver qué excursiones te recogen en el hotel y cuánto cuesta el traslado.',
 		link: pickupZonesLink,
 	},
 	{
 		question: '¿Qué excursiones pueden hacer embarazadas?',
-		answer: [`Son aptas para embarazadas ${titles(pregnancyAllowed)}.`, ...pregnancyLimitedSentences, 'Para Santo Domingo, consúltanos antes de reservar.'].join(' '),
+		answer: [`En ${titles(pregnancyAllowed)} el operador admite embarazadas.`, ...pregnancyLimitedSentences, 'Para las demás excursiones, consulta las condiciones de admisión antes de reservar.'].join(' '),
 	},
 	{
 		question: '¿Qué excursiones son accesibles en silla de ruedas?',
-		answer: `Se pueden hacer en silla de ruedas ${titles(confirmedAccess.filter((details) => details.wheelchair))}. Para Santo Domingo, consulta el acceso al vehículo y a Los Tres Ojos antes de reservar.`,
+		answer: `En ${titles(confirmedAccess.filter((details) => details.wheelchair))} se admite silla de ruedas. En la ruta a El Limón hay embarques y escalones. En Santo Domingo hay escaleras en Los Tres Ojos. Consúltanos antes de reservar para confirmar qué tramos puedes hacer y cómo se accede al vehículo.`,
 	},
 	{
 		question: '¿Qué excursiones salen todos los días?',

@@ -1,10 +1,13 @@
 ---
 import { ArrowDown, ArrowUp, ArrowUpDown } from '@lucide/astro';
+import CatalogZone from './CatalogZone.astro';
+import { samanaSeason } from '../../../data/tours/samana';
+import { hotelMinutes } from '../../../data/tours/duration';
+import { adultCounts } from '../destination/saona-comparison';
 import PageSection from '../page/PageSection.astro';
 import {
 	durationCategorySlugs,
 	durationLabel,
-	pickupZones,
 	scheduleLabel,
 	tourCountText,
 	tourDetails,
@@ -29,21 +32,21 @@ const weekdayLetters: Record<Weekday, { letter: string; name: string }> = {
 	sunday: { letter: 'D', name: 'Domingo' },
 };
 
-const [defaultZone] = pickupZones;
-const pickupText = (fee: number | undefined) =>
-	fee === undefined ? 'Sin recogida' : fee === 0 ? 'Incluida' : `+${formatPrice(fee)} por persona`;
-const zoneFee = (details: TourDetails, zoneId: string | undefined) => (zoneId === undefined ? undefined : details.pickupFees[zoneId]);
-const pickupByZone = (details: TourDetails) =>
-	JSON.stringify(Object.fromEntries(pickupZones.map((zone) => [zone.id, pickupText(zoneFee(details, zone.id))])));
+const hours = (details: TourDetails) => details.destination.id === 'isla-saona'
+	? details.durationHours
+	: (hotelMinutes(details)?.max ?? details.durationHours * 60) / 60;
+const rateFor = ({ price, priceUnit, pricePer, pickupFees, childPrice }: TourDetails) =>
+	JSON.stringify({ price, priceUnit, pricePer, pickupFees, childPrice });
 
 const suitability = (details: TourDetails) => [
 	...(details.pregnancy === 'allowed' ? ['Embarazadas'] : []),
 	...(details.pregnancy === 'limited' ? [`Embarazadas hasta ${details.pregnancyMaxMonths} meses`] : []),
+	...(details.pregnancy === 'not-recommended' ? ['El operador desaconseja la actividad durante el embarazo'] : []),
 	...(details.wheelchair ? ['Silla de ruedas'] : []),
 ];
 
-const rows = [...tours].sort((a, b) => a.price - b.price || a.durationHours - b.durationHours);
-const longestHours = Math.max(...tours.map((details) => details.durationHours));
+const rows = [...tours].sort((a, b) => a.price - b.price || hours(a) - hours(b));
+const longestHours = Math.max(...tours.map(hours));
 
 const chip =
 	'inline-flex h-8 cursor-pointer items-center rounded-full border border-border/70 bg-background px-3 text-[13px] font-medium text-secondary transition-colors duration-300 ease-smooth hover:border-primary hover:text-primary has-checked:border-primary has-checked:bg-primary has-checked:text-white has-focus-visible:ring-2 has-focus-visible:ring-accent has-focus-visible:ring-offset-2';
@@ -61,16 +64,7 @@ const mobileHidden = 'max-lg:hidden';
 >
 	<div data-catalog-comparison data-collapsed-rows={JSON.stringify(collapsedRows)}>
 		<div data-reveal class="flex flex-col gap-4 lg:flex-row lg:flex-wrap lg:items-end lg:justify-between lg:gap-x-10">
-			<label class="flex flex-col gap-1.5 text-xs font-medium text-muted max-lg:items-center">
-				Te alojas en
-				<select
-					id="comparison-zone"
-					data-comparison-zone
-					class="h-9 cursor-pointer rounded-full border border-border/70 bg-background pr-8 pl-3.5 text-[13px] font-medium text-primary outline-none transition-colors duration-300 ease-smooth hover:border-primary focus-visible:ring-2 focus-visible:ring-accent"
-				>
-					{pickupZones.map((zone) => <option value={zone.id}>{zone.name}</option>)}
-				</select>
-			</label>
+			<CatalogZone comparison />
 
 			<fieldset data-comparison-day class="flex flex-col gap-1.5 max-lg:items-center">
 				<legend class="mb-1.5 text-xs font-medium text-muted max-lg:mx-auto">Día que tienes libre</legend>
@@ -90,7 +84,7 @@ const mobileHidden = 'max-lg:hidden';
 			</fieldset>
 
 			<fieldset class="flex flex-col gap-1.5 max-lg:items-center">
-				<legend class="mb-1.5 text-xs font-medium text-muted max-lg:mx-auto">Apta para</legend>
+				<legend class="mb-1.5 text-xs font-medium text-muted max-lg:mx-auto">Acceso</legend>
 				<div class="flex flex-wrap justify-center gap-1">
 					<label class={chip}>
 						<input type="checkbox" data-comparison-pregnancy class="sr-only" />
@@ -104,7 +98,10 @@ const mobileHidden = 'max-lg:hidden';
 			</fieldset>
 		</div>
 
-		<div data-reveal class="mt-8 lg:overflow-x-auto">
+		<p class="mt-4 text-sm leading-relaxed text-muted">
+			Los buggies y las lanchas dobles se cobran por vehículo. El parasailing se cobra por plaza en vuelo doble. Si viajas solo o tu grupo es impar, consulta las opciones antes de reservar. Confirma también las condiciones de acceso si estás embarazada o usas silla de ruedas.
+		</p>
+		<div data-reveal class="mt-6 lg:overflow-x-auto">
 			<table class="w-full border-separate border-spacing-0 text-left text-sm max-lg:block lg:min-w-[52rem]">
 				<caption class="sr-only">Excursiones en Punta Cana comparadas por precio, duración, días de salida, recogida y accesibilidad</caption>
 				<thead class="max-lg:block">
@@ -115,7 +112,7 @@ const mobileHidden = 'max-lg:hidden';
 						</th>
 						<th scope="col" data-sort-column="price" aria-sort="ascending" class="group/sort pr-4 pb-3 pl-4 text-left max-lg:p-0">
 							<button type="button" data-sort="price" class={sortButton}>
-								Precio desde
+								Precio
 								<ArrowUpDown size={13} class="group-aria-[sort]/sort:hidden" aria-hidden="true" />
 								<ArrowUp size={13} class="hidden group-aria-[sort=ascending]/sort:block" aria-hidden="true" />
 								<ArrowDown size={13} class="hidden group-aria-[sort=descending]/sort:block" aria-hidden="true" />
@@ -131,9 +128,9 @@ const mobileHidden = 'max-lg:hidden';
 						</th>
 						<th scope="col" class:list={[mobileHidden, 'pr-4 pb-3 pl-4 text-left text-xs font-medium whitespace-nowrap text-muted']}>Días de salida</th>
 						<th scope="col" class:list={[mobileHidden, 'pr-4 pb-3 pl-4 text-left text-xs font-medium whitespace-nowrap text-muted']}>
-							Recogida desde <span data-comparison-zone-name>{defaultZone?.name}</span>
+							Recogida<span data-comparison-zone-name class="block font-normal"></span>
 						</th>
-						<th scope="col" class:list={[mobileHidden, 'pr-4 pb-3 pl-4 text-left text-xs font-medium whitespace-nowrap text-muted']}>Apta para</th>
+						<th scope="col" class:list={[mobileHidden, 'pr-4 pb-3 pl-4 text-left text-xs font-medium whitespace-nowrap text-muted']}>Acceso</th>
 					</tr>
 				</thead>
 				<tbody data-comparison-body class="max-lg:grid max-lg:gap-3 md:max-lg:grid-cols-2">
@@ -145,11 +142,12 @@ const mobileHidden = 'max-lg:hidden';
 								data-duration={durationCategorySlugs[details.durationCategory]}
 								data-comparison-row
 								data-price={details.price}
-								data-hours={details.durationHours}
+								data-hours={hours(details)}
 								data-days={details.days.join(' ')}
 								data-pregnancy={consult ? 'consult' : details.pregnancy}
 								data-wheelchair={consult ? 'consult' : String(details.wheelchair)}
-								data-pickup={pickupByZone(details)}
+								data-rate={rateFor(details)}
+								data-key={details.productKey}
 								class="data-collapsed:hidden! data-excluded:hidden! max-lg:grid max-lg:grid-cols-2 max-lg:content-start max-lg:gap-x-4 max-lg:gap-y-4 max-lg:rounded-3xl max-lg:border max-lg:border-border/60 max-lg:p-5"
 							>
 								<th scope="row" class="sticky left-0 z-10 w-60 min-w-48 border-t border-border/60 bg-background py-3 pr-4 pl-4 text-left align-middle font-normal max-lg:static max-lg:col-span-2 max-lg:w-auto max-lg:min-w-0 max-lg:border-0 max-lg:bg-transparent max-lg:p-0">
@@ -161,15 +159,31 @@ const mobileHidden = 'max-lg:hidden';
 									</a>
 									<span class="mt-0.5 block text-xs text-muted">{details.destination.name}</span>
 								</th>
-								<td class:list={[cell, 'lg:whitespace-nowrap']} data-label="Precio desde">
-									<span class="font-medium text-primary">{formatPrice(details.price)}</span>
-									<span class="block text-xs text-muted">{details.priceUnit}</span>
+								<td class={cell} data-label="Precio">
+									<span data-tour-price class="font-medium text-primary">{formatPrice(details.price)}</span>
+									<span data-tour-unit class="block text-xs text-muted">{details.priceUnit}</span>
+									{details.childPrice && (
+										<span data-child-price class="mt-1 block text-xs text-muted">
+											{details.childPrice.fromAge}–{details.childPrice.toAge} años <strong>{formatPrice(details.childPrice.amount)}</strong>
+										</span>
+									)}
+									{details.productKey === 'samana/3-maravillas' && (
+										<span class="mt-1 block max-w-56 text-xs text-muted">{samanaSeason(details)}</span>
+									)}
+									{details.pricePer === 'group' && details.destination.id === 'isla-saona' && (
+										<label data-group-size-field hidden class="mt-1 flex items-center gap-2 text-xs">
+											Adultos
+											<select data-group-size class="h-9 rounded-lg border border-border bg-background px-2 text-base">
+												{adultCounts.map((n) => <option value={n} selected={n === 2}>{n}</option>)}
+											</select>
+										</label>
+									)}
 								</td>
 								<td class={cell} data-label="Duración">
-									<span class="whitespace-nowrap">{durationLabel(details)}</span>
-									<span class="mt-1.5 block h-1 w-24 overflow-hidden rounded-full bg-surface" aria-hidden="true">
-										<span class="block h-full rounded-full bg-accent/70" style={`width: ${(details.durationHours / longestHours) * 100}%`}></span>
-									</span>
+									<span>{durationLabel(details)}</span>
+									{hours(details) > 0 && <span class="mt-1.5 block h-1 w-24 overflow-hidden rounded-full bg-surface" aria-hidden="true">
+										<span class="block h-full rounded-full bg-accent/70" style={`width: ${(hours(details) / longestHours) * 100}%`}></span>
+									</span>}
 								</td>
 								<td class:list={[cell, 'max-lg:col-span-2']} data-label="Días de salida">
 									<span class="flex gap-1" aria-hidden="true">
@@ -187,10 +201,10 @@ const mobileHidden = 'max-lg:hidden';
 									</span>
 									<span class="sr-only">{scheduleLabel(details.days)}</span>
 								</td>
-								<td class:list={[cell, 'max-lg:whitespace-normal lg:whitespace-nowrap']} data-label="Recogida" data-comparison-pickup>
-									{pickupText(zoneFee(details, defaultZone?.id))}
+								<td class={cell} data-label="Recogida" data-comparison-pickup>
+									Depende del hotel
 								</td>
-								<td class={cell} data-label="Apta para">
+								<td class={cell} data-label="Acceso">
 									{suitable.length > 0 ? (
 										<span class="flex flex-col gap-0.5 text-xs">{suitable.map((item) => <span>{item}</span>)}</span>
 									) : (

@@ -29,6 +29,11 @@ export function initCatalogFilter(root: HTMLElement | null) {
 			const link = navLinks.find((candidate) => candidate.hash === `#${group.dataset.catalogGroup}`);
 			const listItem = link?.closest('li');
 			if (listItem) listItem.hidden = group.hidden;
+			const groupCount = group.querySelectorAll('[data-duration]:not([hidden])').length;
+			const badge = link?.querySelector<HTMLElement>('span[aria-hidden]');
+			const description = link?.querySelector<HTMLElement>('span.sr-only');
+			if (badge) badge.textContent = String(groupCount);
+			if (description) description.textContent = `(${countText(groupCount)})`;
 		}
 		if (count) count.textContent = countText(items.filter((item) => item.tagName === 'LI' && !item.hidden).length);
 
@@ -36,6 +41,7 @@ export function initCatalogFilter(root: HTMLElement | null) {
 		if (value === allValue) url.searchParams.delete(param);
 		else url.searchParams.set(param, value);
 		history.replaceState(history.state, '', url);
+		root.dispatchEvent(new Event('catalog:filter'));
 	};
 
 	const select = (value: string) => {

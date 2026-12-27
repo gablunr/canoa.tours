@@ -1,10 +1,20 @@
 ---
+import CatalogZone from './CatalogZone.astro';
+import { routes } from '../../../data/site/routes';
 import CatalogGroup from './CatalogGroup.astro';
 import { catalogGroups } from '../../../data/tours/catalog';
 ---
 
 <div class="px-4 sm:px-6 md:px-12 lg:px-6">
 	<div class="mx-auto max-w-6xl">
+		<div class="mt-4 grid items-end gap-4 rounded-3xl bg-surface p-5 sm:grid-cols-[minmax(0,18rem)_1fr] sm:p-6 lg:grid-cols-[minmax(0,20rem)_1fr_auto] lg:gap-8">
+			<CatalogZone />
+			<div class="text-sm leading-relaxed text-secondary">
+				<p data-catalog-notice role="status">Mostramos el precio base. Elige la zona para sumar el traslado.</p>
+				<a href={routes.pickupZones} class="font-medium text-accent-strong underline underline-offset-2">Busca tu hotel por nombre</a>
+			</div>
+			<a href="#catalog-comparison-title" class="inline-flex min-h-11 items-center justify-center rounded-full bg-primary px-5 text-sm font-medium text-white hover:bg-accent-strong sm:max-lg:col-span-full">Comparar por día y precio</a>
+		</div>
 		{catalogGroups.map((group) => <CatalogGroup group={group} />)}
 	</div>
 </div>
