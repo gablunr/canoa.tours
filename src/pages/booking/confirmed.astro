@@ -34,7 +34,7 @@ const manageHref = isSettled ? ticketUrl(origin, details.code) : undefined;
 	<script is:inline>
 		window.webAnalyticsBeforeSend = (event) => ({ ...event, url: window.location.origin + window.location.pathname });
 	</script>
-	{state === 'confirmed' && details.tourPath.startsWith('/isla-saona/') && <span hidden data-saona-confirmed={details.tourPath}></span>}
+	{state === 'confirmed' && <span hidden data-tour-confirmed={details.tourPath}></span>}
 	<BookingHero details={details} showBackLink={false} />
 
 	<CheckoutReturnNotice
@@ -72,10 +72,10 @@ const manageHref = isSettled ? ticketUrl(origin, details.code) : undefined;
 </Layout>
 
 <script>
-	import { trackSaonaConfirmation } from '../../scripts/tour/saona-analytics';
+	import { trackTourConfirmation } from '../../scripts/tour/destination-analytics';
 	import { initProcessingReload } from '../../scripts/booking/checkout-return';
 
 	document.querySelectorAll<HTMLElement>('[data-checkout-state]').forEach(initProcessingReload);
-	const confirmedTour = document.querySelector<HTMLElement>('[data-saona-confirmed]')?.dataset.saonaConfirmed;
-	if (confirmedTour) trackSaonaConfirmation(confirmedTour);
+	const confirmedTour = document.querySelector<HTMLElement>('[data-tour-confirmed]')?.dataset.tourConfirmed;
+	if (confirmedTour) trackTourConfirmation(confirmedTour);
 </script>

@@ -22,10 +22,10 @@ const { footerOverlapsPhoto, ...seo } = Astro.props;
 </BaseLayout>
 
 <script>
-	import { initSaonaAnalytics } from '../scripts/tour/saona-analytics';
+	import { initDestinationAnalytics } from '../scripts/tour/destination-analytics';
 	import { captureUtm } from '../scripts/ui/utm';
 	import { initCookieNotice } from '../scripts/ui/cookie-notice';
 	captureUtm();
 	initCookieNotice();
-	initSaonaAnalytics();
+	initDestinationAnalytics();
 </script>
