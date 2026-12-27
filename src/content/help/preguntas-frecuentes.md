@@ -1,7 +1,7 @@
 ---
 title: 'Preguntas frecuentes: excursiones en Punta Cana'
 description: Respuestas sobre pagos, recogida en el hotel, mal tiempo y cancelaciones. También qué excursiones pueden hacer embarazadas o personas en silla de ruedas.
-updatedAt: 2026-09-27
+updatedAt: 2026-12-27
 ---
 
 ## Reservas y pagos
@@ -30,7 +30,7 @@ En la mayoría de los tours, sí. En las excursiones a Isla Saona, Isla Catalina
 
 ### ¿Tengo que pagar extra por la recogida en mi hotel?
 
-Desde Bávaro y Arena Gorda no hay cargo extra en ninguna excursión. Desde Uvero Alto, Cap Cana, Cabeza de Toro y Macao casi siempre lo hay, porque quedan lejos de la ruta. En actividades como el speed boat, el parasailing o la fiesta en barco suele rondar los {{beachActivityPickupFee}} por persona. Busca tu hotel en [zonas de recogida](<{{pickupZonesHref}}>).
+En Bávaro y Arena Gorda la recogida está incluida en muchas excursiones. Para Isla Saona, Isla Catalina y Samaná se paga aparte también en esa zona. Desde Uvero Alto, Cap Cana, Cabeza de Toro y Macao el precio depende del tour. En actividades como el speed boat, el parasailing o la fiesta en barco suele rondar los {{beachActivityPickupFee}} por persona. Busca tu hotel en [zonas de recogida](<{{pickupZonesHref}}>) o [calcula el precio de Isla Saona con transporte](/isla-saona#comparar).
 
 ### ¿Desde dónde salen los barcos a Saona, Catalina y Samaná?
 

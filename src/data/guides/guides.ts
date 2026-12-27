@@ -2,6 +2,7 @@ import type { SiteImage } from '../../lib/images';
 import { latestDate } from '../../lib/format';
 import { publishedGuideRows } from '../../lib/guides/published-guides';
 import { destinationHref, destinations, findDestination, type DestinationId } from '../tours/destinations';
+import { saonaContentDate } from '../tours/saona';
 import { routes } from '../site/routes';
 
 export type GuideSilo = DestinationId | 'general';
@@ -44,7 +45,7 @@ export const guides: Guide[] = publishedGuideRows.flatMap((row) =>
 					imageAlt: row.imageAlt,
 					readingMinutes: row.readingMinutes,
 					publishedAt: row.publishedAt,
-					updatedAt: row.updatedAt,
+					updatedAt: row.slug === 'que-llevar-a-isla-saona' ? latestDate([row.updatedAt, saonaContentDate]) : row.updatedAt,
 					featured: row.featured,
 				},
 			]

@@ -1,6 +1,7 @@
 import type { QuestionAndAnswer } from '../../lib/seo/structured-data';
 import { publishedGuideRows } from '../../lib/guides/published-guides';
 import { renderGuideContent } from '../../lib/guides/render-guide-content';
+import { vipPassengers } from '../tours/saona';
 import type { DestinationId } from '../tours/destinations';
 
 export type GuideBlock =
@@ -26,7 +27,20 @@ export interface GuideContent {
 	tour?: GuideTour;
 }
 
-export const guideContents: Record<string, GuideContent> = Object.fromEntries(publishedGuideRows.map((row) => [row.slug, renderGuideContent(row)]));
+export const guideContents: Record<string, GuideContent> = Object.fromEntries(publishedGuideRows.map((row) => {
+	const content = renderGuideContent(row);
+	if (row.slug === 'que-llevar-a-isla-saona') {
+		for (const section of content.sections) {
+			for (const block of section.blocks) {
+				if (block.type !== 'table') continue;
+				block.rows = block.rows.map((cells) => cells.map((cell) =>
+					cell.replace('en grupo de unas 20 personas como máximo', `con un máximo de ${vipPassengers} pasajeros`),
+				));
+			}
+		}
+	}
+	return [row.slug, content];
+}));
 
 export const guideContent = (slug: string): GuideContent | undefined => guideContents[slug];
 

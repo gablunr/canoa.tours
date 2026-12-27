@@ -1,3 +1,4 @@
+import { saonaDetails } from '../../data/tours/saona';
 import { createClient, type QueryData } from '@supabase/supabase-js';
 import { describe, expect, expectTypeOf, it, vi } from 'vitest';
 import type { Destination } from '../../data/tours/destinations';
@@ -195,5 +196,33 @@ describe('santoDomingoToday', () => {
 	it('uses the Santo Domingo calendar day', () => {
 		expect(santoDomingoToday(new Date('2026-09-29T03:00:00Z'))).toBe('2026-09-28');
 		expect(santoDomingoToday(new Date('2026-09-29T04:00:00Z'))).toBe('2026-09-29');
+	});
+});
+
+describe('información de embarque en Saona', () => {
+	const standard = tourRowToDetails(row, context);
+
+	it('distingue la llegada al puerto del horario de recogida y de la salida privada', () => {
+		const shared = saonaDetails(standard);
+		expect(shared.meetingPoint).toContain('7:30');
+		expect(shared.pickupFrom).toBe(standard.pickupFrom);
+		expect(saonaDetails({ ...standard, pricePer: 'group' }).meetingPoint).not.toContain('7:30');
+		expect(shared.summary).toBe(standard.summary);
+	});
+
+	it('mantiene los datos confirmados de VIP sin cambiar precios, cupos diarios ni otros servicios', () => {
+		const vip = saonaDetails({
+			...standard,
+			tour: { slug: 'vip-4-playas', name: 'VIP' },
+			includes: ['Cuatro paradas de playa', 'Parada en la piscina natural', 'Entrada al parque nacional'],
+			faqs: [{ question: '¿Cuántas personas van en la lancha?', answer: '20 personas' }],
+		});
+		expect(vip.price).toBe(standard.price);
+		expect(vip.summary).toContain('más de seis horas');
+		expect(vip.includes).toContain('Entrada al parque nacional');
+		expect(vip.includes.filter((line) => /piscina natural/.test(line))).toHaveLength(1);
+		expect(vip.faqs[0].answer).toContain('40 pasajeros');
+		expect(JSON.stringify(vip.faqs)).not.toContain('20 personas');
+		expect(vip.itinerary.some((step) => step.text.includes('arroz con pollo'))).toBe(true);
 	});
 });

@@ -5,6 +5,7 @@ import { tourRowToDetails, type TourRow } from '../../lib/tours/tour-rows';
 import { fitsPageTitle } from '../../lib/seo/seo';
 import type { OfferOptions, QuestionAndAnswer } from '../../lib/seo/structured-data';
 import { cancellationInsurancePriceLabel, cancellationNoticeLabel } from '../booking/booking-policy';
+import { saonaDetails } from './saona';
 import { departurePorts } from './departure-ports';
 import { destinationImage, destinations, tourHref, type Destination, type Tour } from './destinations';
 import { scheduleLabel, scheduleSentence, type Weekday } from './schedule-text';
@@ -106,7 +107,7 @@ export interface TourDetails {
 
 function detailsFromRow(row: TourRow): TourDetails[] {
 	try {
-		return [tourRowToDetails(row, { destinations })];
+		return [saonaDetails(tourRowToDetails(row, { destinations }))];
 	} catch (error) {
 		console.warn(`La excursión ${row.key} no sale en la web: ${error instanceof Error ? error.message : String(error)}`);
 		return [];
@@ -202,6 +203,21 @@ export const tourSeoTitle = (details: TourDetails) => {
 const descriptionMaxLength = 160;
 
 export const tourSeoDescription = (details: TourDetails) => {
+	if (details.destination.id === 'isla-saona' && details.pricePer === 'group') {
+		const privateTrip = `Lancha privada a Isla Saona desde Bayahíbe. ${priceLabel(details)} con capitán, guía y almuerzo. Traslado del hotel aparte.`;
+		if (privateTrip.length <= descriptionMaxLength) return privateTrip;
+	}
+	if (details.destination.id === 'isla-saona' && details.pricePer === 'person' && details.pickupFees.bavaro !== undefined) {
+		const prices = `${formatPrice(details.price)} por adulto en Bayahíbe o ${formatPrice(details.price + details.pickupFees.bavaro)} con recogida en Bávaro.`;
+		const features: Record<string, string> = {
+			catamaran: 'Ida en catamarán, buffet y vuelta en lancha.',
+			'vip-4-playas': 'Cuatro paradas, incluida la piscina natural.',
+			'first-class': 'Tumbona reservada y almuerzo en mesa.',
+		};
+		const feature = features[details.tour.slug];
+		const text = `${details.title}. ${feature} ${prices}`;
+		if (feature && text.length <= descriptionMaxLength) return text;
+	}
 	const withPrice = `${details.summary} Desde ${priceLabel(details)}.`;
 	return withPrice.length <= descriptionMaxLength ? withPrice : details.summary;
 };
@@ -288,7 +304,7 @@ export function tourOffers(details: TourDetails, url: string): OfferOptions[] {
 			url,
 			price: details.price,
 			name: details.title,
-			description: `${priceLabel(details)}. ${capitalize(scheduleSentence(details.days))}.`,
+			description: `${priceLabel(details)}. ${capitalize(scheduleSentence(details.days))}.${details.destination.id === 'isla-saona' ? ' Embarque en Bayahíbe. Traslado opcional aparte.' : ''}`,
 			unitText: details.priceUnit,
 		},
 		...(child
