@@ -7,8 +7,9 @@ import { routes } from '../../../data/site/routes';
 import { pickupZones, weekdayLabel, weekdays } from '../../../data/tours/tours';
 import { formatPrice } from '../../../lib/format';
 import { publishedTourRows } from '../../../lib/tours/published-tours';
+import TravelerPicker from './TravelerPicker.astro';
 import ComparisonCard from './ComparisonCard.astro';
-import { adventureCategories, compareTrips, maxAdults, maxChildren, type TripRate } from './trip-comparison';
+import { adventureCategories, childBands, compareTrips, maxAdults, maxChildren, type TripRate } from './trip-comparison';
 
 interface Props {
 	page: PillarPage;
@@ -20,8 +21,8 @@ const fiesta = destination.id === 'fiesta';
 const samana = destination.id === 'samana';
 const minChild = samana || fiesta ? 3 : 4;
 const descriptions: Record<string, string> = {
-	'cayo-levantado-el-limon': 'Cruzas en barco desde Las Cañitas para conocer la cascada El Limón y la playa de Cayo Levantado.',
-	'3-maravillas': 'Montaña Redonda, Cayo Levantado y playa Esmeralda. En temporada, la salida para ver ballenas sustituye a la playa Esmeralda.',
+	'cayo-levantado-el-limon': 'Sendero a la cascada a pie o a caballo y playa en Cayo Levantado.',
+	'3-maravillas': 'Montaña Redonda, Cayo Levantado y Playa Esmeralda o ballenas según la fecha.',
 	'party-boat': 'Paseo de día desde playa Bávaro con snorkel, baño en la piscina natural y barra libre. Para todas las edades.',
 	'imagine-cave': 'Discoteca en una cueva con barra libre nacional. Abre los sábados.',
 	'coco-bongo': 'Entrada Open Bar con espectáculo y barra libre de bebidas nacionales.',
@@ -54,7 +55,11 @@ const zones = pickupZones.filter(({ id }) => rates.some((rate) => Number.isFinit
 const zone = zones.find(({ id }) => id === 'bavaro')?.id ?? zones[0]?.id ?? (allowOwnTransport ? 'port' : '');
 const days = weekdays.filter((day) => rates.some((rate) => rate.days.includes(day)));
 const season = rows.find(({ details }) => details.seasonal)?.details.seasonal;
-const needsAge = !samana && !fiesta && rates.some((rate) => (rate.minAge ?? 0) > minChild);
+const seasonDates = season && new Intl.DateTimeFormat('es', {
+	day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
+}).formatRange(new Date(season.from), new Date(season.to));
+const bands = childBands(rates, minChild);
+const showDay = !samana || rates.some((rate) => rate.days.length !== days.length);
 const adults = 2;
 const { offers, label, difference } = compareTrips(rates, { zone, adults, children: 0, day: 'all', category: 'all' });
 const selectClass = 'h-12 w-full min-w-0 cursor-pointer appearance-none rounded-xl border border-border bg-background pl-3 pr-7 text-base font-medium text-primary outline-none hover:border-accent focus-visible:ring-2 focus-visible:ring-accent';
@@ -62,19 +67,21 @@ const arrowClass = 'pointer-events-none absolute top-1/2 right-3 -translate-y-1/
 const guide = guides[0];
 ---
 
-<div data-trip-comparison class="w-full max-sm:-mt-4">
+<div data-trip-comparison class="w-full">
 	{adventure && (
-		<fieldset class="mb-5 flex flex-wrap gap-1.5 sm:gap-2">
+		<fieldset class="mb-3 flex flex-wrap gap-1.5 sm:gap-2">
 			<legend class="sr-only">Tipo de aventura</legend>
 			{adventureCategories.map(({ value, label }) => (
-				<label class="relative flex min-h-11 cursor-pointer items-center justify-center rounded-full border border-border px-3 text-sm font-medium text-primary hover:border-accent has-checked:border-primary has-checked:bg-primary has-checked:text-white has-focus-visible:ring-2 has-focus-visible:ring-accent has-focus-visible:ring-offset-2 sm:px-5">
+				<label class="relative flex min-h-11 cursor-pointer items-center justify-center rounded-full border border-border px-2.5 text-sm font-medium text-primary hover:border-accent has-checked:border-primary has-checked:bg-primary has-checked:text-white has-focus-visible:ring-2 has-focus-visible:ring-accent has-focus-visible:ring-offset-2 sm:px-5">
 					<input type="radio" name="category" value={value} checked={value === 'all'} disabled class="sr-only" />
 					{label}
 				</label>
 			))}
 		</fieldset>
 	)}
-	<div class="grid items-end gap-x-2 gap-y-3 text-sm font-medium text-secondary sm:gap-3 lg:gap-4 grid-cols-[minmax(0,1fr)_4.25rem_5.375rem] sm:grid-cols-[minmax(0,1fr)_9rem_5rem_6rem] lg:grid-cols-[minmax(0,21rem)_11rem_6rem_7rem_1fr]">
+	<div class:list={['relative grid grid-cols-2 items-end gap-2 text-sm font-medium text-secondary sm:gap-3',
+		showDay || season ? 'sm:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)]' : 'sm:grid-cols-2',
+	]}>
 		<label class="col-span-full grid min-w-0 gap-1.5 sm:col-span-1">
 			Zona del hotel
 			<span class="relative min-w-0">
@@ -86,7 +93,7 @@ const guide = guides[0];
 				<ChevronDown size={16} class={arrowClass} aria-hidden="true" />
 			</span>
 		</label>
-		<label class="grid min-w-0 gap-1.5">
+		{showDay && <label class="grid min-w-0 gap-1.5">
 			Día de salida
 			<span class="relative min-w-0">
 				<select data-trip-day name="day" disabled class={selectClass}>
@@ -95,74 +102,32 @@ const guide = guides[0];
 				</select>
 				<ChevronDown size={16} class={arrowClass} aria-hidden="true" />
 			</span>
-		</label>
-		<label class="grid min-w-0 gap-1.5">
-			Adultos
+		</label>}
+		{season && <label class="grid min-w-0 gap-1.5">
+			Temporada
 			<span class="relative min-w-0">
-				<select data-trip-adults name="adults" disabled class={selectClass}>
-					{Array.from({ length: maxAdults }, (_, i) => <option value={i + 1} selected={i + 1 === adults}>{i + 1}</option>)}
+				<select name="season" disabled class={selectClass}>
+					<option value="regular">Habitual</option>
+					<option value="whales">Ballenas</option>
 				</select>
 				<ChevronDown size={16} class={arrowClass} aria-hidden="true" />
 			</span>
-		</label>
-		<label class="grid min-w-0 gap-1.5">
-			{fiesta ? 'Menores' : `Niños (${minChild}–11)`}
-			<span class="relative min-w-0">
-				<select data-trip-children name="children" disabled class={selectClass}>
-					{Array.from({ length: maxChildren + 1 }, (_, count) => <option value={count}>{count}</option>)}
-				</select>
-				<ChevronDown size={16} class={arrowClass} aria-hidden="true" />
-			</span>
-		</label>
-		<p class="col-span-full text-accent-strong lg:col-span-1 lg:pb-3 lg:text-right lg:text-base" role="status" aria-atomic="true">
+		</label>}
+		<div class="grid min-w-0 gap-1.5">
+			<span>Viajeros</span>
+			<TravelerPicker scope="trip" {adults} {maxAdults} {maxChildren} {bands} minors={fiesta} />
+		</div>
+	</div>
+	<div class="mt-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-sm leading-snug">
+		<p class="font-medium text-accent-strong" role="status" aria-atomic="true">
 			<span data-trip-label>{label}</span>
 			<span data-trip-announcement class="sr-only"></span>
 		</p>
+		<p data-trip-difference class="text-secondary empty:hidden">{difference}</p>
 	</div>
-	{samana && (
-		<div class="mt-3 flex flex-wrap items-end gap-3 text-sm font-medium text-secondary">
-			{season && <label class="grid gap-1.5">
-				Temporada
-				<span class="relative">
-					<select name="season" disabled class={selectClass}>
-						<option value="regular">Tarifa habitual</option>
-						<option value="whales">{season.label}</option>
-					</select>
-					<ChevronDown size={16} class={arrowClass} aria-hidden="true" />
-				</span>
-			</label>}
-			{Array.from({ length: maxChildren }, (_, n) => (
-				<label hidden class="grid gap-1.5">
-					Edad del niño {n + 1}
-					<span class="relative">
-						<select data-trip-child-age name={`child-${n}`} disabled class={selectClass}>
-							<option value="">Elige edad</option>
-							{Array.from({ length: 12 - minChild }, (_, i) => <option value={i + minChild}>{i + minChild} años</option>)}
-						</select>
-						<ChevronDown size={16} class={arrowClass} aria-hidden="true" />
-					</span>
-				</label>
-			))}
-		</div>
-	)}
-	{needsAge && (
-		<label data-trip-age hidden class="mt-3 flex flex-wrap items-center gap-3 text-sm font-medium text-secondary">
-			Edad del niño más pequeño
-			<span class="relative">
-				<select name="youngest" disabled class={selectClass}>
-					<option value="">Elige edad</option>
-					{Array.from({ length: 12 - minChild }, (_, i) => <option value={i + minChild}>{i + minChild} años</option>)}
-				</select>
-				<ChevronDown size={16} class={arrowClass} aria-hidden="true" />
-			</span>
-		</label>
-	)}
-	<div class="mt-3 space-y-1 text-sm leading-relaxed text-secondary">
-		{fiesta && <p>En Party Boat los menores pagan la tarifa general y los bebés viajan gratis. Para Imagine y Coco Bongo hay que tener 18 años.</p>}
-		{adventure && <p>El precio del buggy y la lancha cubre dos plazas. Si necesitas varios vehículos o viajas solo, <a href={routes.contact} class="underline underline-offset-2">consulta el precio</a> antes de reservar.</p>}
-		{season && <p>En 3 Maravillas, la tarifa de temporada incluye la salida para ver ballenas.</p>}
+	<div class="mt-1 text-sm leading-snug text-muted">
+		{season && <p>Ballenas en 3 Maravillas · {seasonDates}</p>}
 		{allowOwnTransport && <p data-trip-meeting hidden={zone !== 'port'}>Si vas por tu cuenta, <a href={routes.contact} class="underline underline-offset-2">confirma el punto de encuentro y la hora</a> antes de reservar.</p>}
-		<p data-trip-difference class="empty:hidden">{difference}</p>
 	</div>
 	<p data-trip-empty hidden class="mt-5 text-sm text-secondary">No hay salidas para esta combinación. Prueba otro día o elige todas las actividades.</p>
 	<ul class="mt-4 max-sm:grid max-sm:gap-4 sm:mt-6 sm:divide-y sm:divide-border sm:border-y sm:border-border">
@@ -191,6 +156,8 @@ const guide = guides[0];
 		})}
 	</ul>
 	<div class="mt-5 space-y-2 text-sm leading-relaxed text-muted">
+		{fiesta && <p>Los menores pueden ir al Party Boat. Para Imagine y Coco Bongo hay que tener 18 años.</p>}
+		{adventure && <p>El buggy y la lancha se reservan para dos. <a href={routes.contact} class="underline underline-offset-2">Consulta otras combinaciones</a>.</p>}
 		<p>La hora de recogida depende del hotel y la fecha. El <a href={routes.cancellations} class="underline underline-offset-2">seguro de cancelación</a> es opcional y cuesta {cancellationInsurancePriceLabel} por persona.</p>
 		<div class="flex flex-wrap gap-x-6 gap-y-2 font-medium text-accent-strong">
 			<a href={routes.pickupZones} class="underline underline-offset-2">Busca la zona de tu hotel</a>

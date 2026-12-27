@@ -17,13 +17,31 @@ export interface Selection {
 	category: string;
 	adults: number;
 	children: number;
-	youngest?: number;
 	ages?: number[];
 	whales?: boolean;
 }
 
 export const maxAdults = 30;
 export const maxChildren = 20;
+const firstChildAge = 3;
+const lastChildAge = 11;
+
+// Any age in a band has the same eligibility and fare on every trip.
+export function childBands(rates: TripRate[], minAge: number): { from: number; to: number }[] {
+	if (!Number.isInteger(minAge) || minAge < firstChildAge || minAge > lastChildAge) return [];
+	const starts = new Set([minAge]);
+	for (const { minAge: minimum = 0, childPrice } of rates) {
+		if (minimum > lastChildAge) continue;
+		if (minimum > minAge) starts.add(minimum);
+		if (!childPrice) continue;
+		for (const age of [childPrice.fromAge, childPrice.toAge + 1]) {
+			if (age > Math.max(minAge, minimum) && age <= lastChildAge) starts.add(age);
+		}
+	}
+	const ordered = [...starts].sort((a, b) => a - b);
+	return ordered.map((from, i) => ({ from, to: (ordered[i + 1] ?? lastChildAge + 1) - 1 }));
+}
+
 export const adventureCategories = [
 	{ value: 'all', label: 'Todas' },
 	{ value: 'buggies', label: 'Buggies' },
@@ -55,7 +73,7 @@ function breakdown(quote: Quote, adults: number, children: number, vehicle: stri
 	};
 }
 
-function tripOffer(rate: TripRate, { zone, adults, children, youngest, ages, whales, day, category }: Selection) {
+function tripOffer(rate: TripRate, { zone, adults, children, ages = [], whales, day, category }: Selection) {
 	const blocked = (unavailable: string, visible = true) => ({ visible, amounts: null, unavailable, cents: undefined });
 	if (day !== 'all' && !rate.days.includes(day)) return blocked('Sin salida', false);
 	if (category !== 'all' && category !== categoryOf(rate.slug)) return blocked('', false);
@@ -67,22 +85,20 @@ function tripOffer(rate: TripRate, { zone, adults, children, youngest, ages, wha
 
 	const passengers = adults + children;
 	if (rate.maxPassengers !== null && passengers > rate.maxPassengers) return blocked(`Máximo ${rate.maxPassengers} personas`);
+	if (ages.length !== children) return blocked('Revisa el número de niños');
+	for (const age of ages) {
+		if (!Number.isInteger(age) || age < firstChildAge || age > lastChildAge) return blocked('Revisa la edad');
+	}
 	let fullFareChildren = 0;
 	if (children > 0) {
 		const minimum = rate.minAge ?? 0;
-		if (minimum > 11) return blocked(`Desde ${minimum} años`);
+		const youngest = Math.min(...ages);
+		if (youngest < minimum) return blocked(`Desde ${minimum} años`);
 		if (!rate.childPrice && passengers > maxAdults) return blocked(`Máximo ${maxAdults} personas`);
-		if (ages && (ages.length !== children || ages.some((age) => !age))) return blocked('Indica las edades');
-		if (ages?.some((age) => !Number.isInteger(age) || age < 3 || age > 11)) return blocked('Revisa la edad');
-		const age = ages ? Math.min(...ages) : youngest;
-		if (age !== undefined && (!Number.isInteger(age) || age < 3 || age > 11)) return blocked('Revisa la edad');
-		if (minimum > 3 && !age) return blocked('Indica la edad');
-		if (age !== undefined && age < minimum) return blocked(`Desde ${minimum} años`);
 		if (rate.childPrice) {
 			const { fromAge, toAge } = rate.childPrice;
-			if ((age ?? 3) < fromAge) return blocked('Consultar tarifa infantil');
-			if (toAge < 11 && !ages) return blocked('Indica las edades');
-			fullFareChildren = ages?.filter((age) => age > toAge).length ?? 0;
+			if (youngest < fromAge) return blocked('Consultar tarifa infantil');
+			fullFareChildren = ages.filter((age) => age > toAge).length;
 			if (adults + fullFareChildren > maxAdults) return blocked('Consultar grupo');
 		}
 	}

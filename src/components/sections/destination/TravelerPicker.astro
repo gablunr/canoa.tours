@@ -1,0 +1,53 @@
+---
+import { ChevronDown, Minus, Plus, Users } from '@lucide/astro';
+
+interface Props {
+	scope: 'trip' | 'santo';
+	adults: number;
+	maxAdults: number;
+	maxChildren: number;
+	bands: { from: number; to: number }[];
+	minors?: boolean;
+}
+
+const { scope, adults, maxAdults, maxChildren, bands, minors } = Astro.props;
+const controls = [
+	{ label: 'Adultos', name: 'adults', min: 1, max: maxAdults, value: adults, age: undefined },
+	...bands.map(({ from, to }) => ({
+		label: minors ? 'Menores' : from === to ? 'Niños de ' + from + ' años' : 'Niños de ' + from + ' a ' + to + ' años',
+		name: 'age-' + from, min: 0, max: maxChildren, value: 0, age: from,
+	})),
+];
+const step = 'grid size-10 shrink-0 cursor-pointer place-items-center rounded-full border border-border bg-background text-accent-strong hover:border-accent disabled:cursor-default disabled:opacity-35';
+---
+
+<details data-travelers class="group/people min-w-0">
+	<summary class="cursor-pointer list-none rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-accent [&::-webkit-details-marker]:hidden">
+		<span class="flex h-12 items-center gap-2 rounded-xl border border-border bg-background px-3 text-primary group-open/people:border-accent hover:border-accent">
+			<Users size={17} class="shrink-0 text-accent-strong max-[360px]:hidden" aria-hidden="true" />
+			<span class="sr-only">Viajeros, </span>
+			<span data-people-summary class="min-w-0 flex-1 whitespace-nowrap text-[15px]">{adults} adultos</span>
+			<ChevronDown size={16} class="shrink-0 group-open/people:rotate-180" aria-hidden="true" />
+		</span>
+	</summary>
+	<div class="absolute inset-x-0 top-full z-20 mt-2 rounded-2xl border border-border bg-background px-3 py-3 shadow-xl min-[360px]:px-4 sm:right-0 sm:left-auto sm:w-[22rem]">
+		{controls.map(({ label, name, min, max, value, age }) => (
+			<div class="flex items-center justify-between gap-1 py-1 text-primary">
+				<span>{label}</span>
+				<div class="flex shrink-0 items-center">
+					<button type="button" class={step} data-step="-1" disabled aria-label={'Quitar ' + label.toLowerCase()}><Minus size={16} /></button>
+					<select {...(age === undefined ? { ['data-' + scope + '-adults']: '' } : {})} data-band={age} disabled name={name} aria-label={label}
+						class="h-11 w-10 cursor-pointer appearance-none bg-transparent text-center text-base font-semibold tabular-nums">
+						{Array.from({ length: max - min + 1 }, (_, i) => <option value={min + i} selected={value === min + i}>{min + i}</option>)}
+					</select>
+					<button type="button" class={step} data-step="1" disabled aria-label={'Añadir ' + label.toLowerCase()}><Plus size={16} /></button>
+				</div>
+			</div>
+		))}
+		<input type="hidden" {...{ ['data-' + scope + '-children']: '' }} value="0" />
+		<div class="mt-2 flex items-center justify-between gap-2 border-t border-border pt-3">
+			<span data-people-detail class="text-sm text-secondary"></span>
+			<button type="button" data-done class="scroll-mb-6 min-h-11 cursor-pointer rounded-full bg-primary px-5 text-sm font-medium text-white">Listo</button>
+		</div>
+	</div>
+</details>

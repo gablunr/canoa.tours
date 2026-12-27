@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { compareTrips, type Selection, type TripRate } from './trip-comparison';
+import { childBands, compareTrips, type Selection, type TripRate } from './trip-comparison';
 
 const two: Selection = { zone: 'bavaro', day: 'all', category: 'all', adults: 2, children: 0 };
 function rate(slug: string, price: number, deposit: number, fee: number, options: Partial<TripRate> = {}): TripRate {
@@ -22,7 +22,50 @@ const predator = rate('buggies-predator', 90, 40, 0, double);
 const safari = rate('safari', 75, 25, 0, { childPrice: child(50), days: ['thursday'] });
 const speed = rate('speed-boat', 80, 30, 10, { ...double, days: ['sunday'] });
 const sea = rate('seaquarium', 125, 31.25, 0, { minAge: 5 });
-const flight = rate('parasailing', 45, 30, 10);
+const flight = rate('parasailing', 45, 30, 10, { minAge: 5 });
+const disco = rate('imagine-cave', 40, 5, 15, { minAge: 18 });
+
+describe('Tramos infantiles del comparador', () => {
+	it.each([
+		{ name: 'Samaná', rates: [limon, crossing], min: 3, expected: [[3, 3], [4, 10], [11, 11]] },
+		{ name: 'Catalina', rates: [snorkel, diving], min: 4, expected: [[4, 10], [11, 11]] },
+		{ name: 'Aventura', rates: [buggies, predator, safari, speed, sea, flight], min: 4, expected: [[4, 4], [5, 11]] },
+		{ name: 'Fiesta', rates: [boat, disco], min: 3, expected: [[3, 11]] },
+	])('mantiene precios y restricciones de $name al sustituir cada edad por el inicio del tramo', ({ rates, min, expected }) => {
+		const bands = childBands(rates, min);
+		expect(bands).toEqual(expected.map(([from, to]) => ({ from, to })));
+		for (const { from, to } of bands) {
+			const selection = { ...two, adults: 1, children: 1 };
+			const base = compareTrips(rates, { ...selection, ages: [from] });
+			for (let age = from; age <= to; age++) {
+				expect(compareTrips(rates, { ...selection, ages: [age] })).toEqual(base);
+			}
+		}
+	});
+
+	it('omite límites de tarifa por debajo de la edad de acceso y detecta cambios de tarifa sin edad mínima', () => {
+		expect(childBands([{ ...safari, minAge: 5 }], 3)).toEqual([{ from: 3, to: 4 }, { from: 5, to: 11 }]);
+		expect(childBands([safari], 3)).toEqual([{ from: 3, to: 3 }, { from: 4, to: 11 }]);
+		expect(childBands([disco], 12)).toEqual([]);
+	});
+
+	it('rechaza cantidades y edades incompatibles, incluso cuando la tarifa es única', () => {
+		for (const ages of [[], [3], [3, 4, 5], [3, 2], [4, 12], [4, 5.5], [4, NaN]]) {
+			expect(compareTrips([boat], { ...two, children: 2, ages }).offers[0].amounts).toBeNull();
+		}
+		expect(compareTrips([boat], { ...two, ages: [3] }).offers[0].amounts).toBeNull();
+	});
+
+	it('calcula el total de hermanos de 4, 10 y 11 años al seleccionar dos plazas de 4–10 y una de 11', () => {
+		const family = { ...two, children: 3, ages: [4, 4, 11] };
+		const results = compareTrips([limon, crossing], family);
+		expect(results).toEqual(compareTrips([limon, crossing], { ...family, ages: [11, 10, 4] }));
+		expect(results.offers[0].amounts).toMatchObject({ total: 'US$425', deposit: 'US$195', pickup: 'US$50' });
+		expect(results.offers[1].amounts).toMatchObject({ total: 'US$527', deposit: 'US$125', children: 'US$170' });
+		expect(compareTrips([crossing], { ...family, whales: true }).offers[0].amounts?.total).toBe('US$595');
+		expect(compareTrips([limon], { ...family, ages: [11, 4, 3] }).offers[0].unavailable).toBe('Desde 4 años');
+	});
+});
 
 describe('Comparación por zona y grupo', () => {
 	it('incluye el traslado y desglosa anticipo y saldo desde Bávaro', () => {
@@ -50,7 +93,7 @@ describe('Comparación por zona y grupo', () => {
 	it('respeta la edad para bucear y diferencia las tarifas a los once años', () => {
 		expect(compareTrips([snorkel, diving], two).offers.map(({ amounts }) => amounts?.total)).toEqual(['US$150', 'US$260']);
 		const family = { ...two, children: 1 };
-		const offers = (youngest?: number) => compareTrips([snorkel, diving], { ...family, youngest }).offers;
+		const offers = (...ages: number[]) => compareTrips([snorkel, diving], { ...family, ages }).offers;
 		expect(offers()[1].amounts).toBeNull();
 		expect(offers(8)[0].amounts).toMatchObject({ total: 'US$205', deposit: 'US$90', balance: 'US$115' });
 		expect(offers(8)[1].unavailable).toBe('Desde 11 años');
@@ -69,12 +112,12 @@ describe('Comparación por zona y grupo', () => {
 		expect(compareTrips([buggies, predator], two).offers.map(({ amounts }) => amounts?.total)).toEqual(['US$80', 'US$90']);
 		expect(compareTrips([buggies], { ...two, adults: 1 }).offers[0].amounts).toBeNull();
 		expect(compareTrips([speed], { ...two, adults: 3 }).offers[0].amounts).toBeNull();
-		expect(compareTrips([buggies], { ...two, adults: 1, children: 3, youngest: 7 }).offers[0].amounts).toBeNull();
-		expect(compareTrips([safari], { ...two, children: 1, youngest: 4 }).offers[0].amounts?.total).toBe('US$200');
+		expect(compareTrips([buggies], { ...two, adults: 1, children: 3, ages: [7, 7, 7] }).offers[0].amounts).toBeNull();
+		expect(compareTrips([safari], { ...two, children: 1, ages: [4] }).offers[0].amounts?.total).toBe('US$200');
 	});
 
 	it('cobra una sola lancha y un traslado por vehículo cuando viaja un niño', () => {
-		const family = { ...two, adults: 1, children: 1, youngest: 6 };
+		const family = { ...two, adults: 1, children: 1, ages: [6] };
 		expect(compareTrips([speed], family).offers[0].amounts).toMatchObject({
 			total: 'US$90', deposit: 'US$30', balance: 'US$60', pickup: 'US$10', adultLabel: 'Lancha doble', childLabel: '',
 		});
@@ -89,8 +132,7 @@ describe('Comparación por zona y grupo', () => {
 		expect(compareTrips([crossing], { ...family, ages: [3, 0] }).offers[0].amounts).toBeNull();
 	});
 	it('restringe las discotecas a adultos y admite niños en Party Boat', () => {
-		const family = { ...two, children: 1 };
-		const disco = rate('imagine-cave', 40, 5, 15, { minAge: 18 });
+		const family = { ...two, children: 1, ages: [3] };
 		const prices = compareTrips([disco, boat], family).offers;
 		expect(prices[0].unavailable).toBe('Desde 18 años');
 		expect(prices[1].amounts?.total).toBe('US$177');
@@ -101,16 +143,16 @@ describe('Comparación por zona y grupo', () => {
 		expect(prices[1].amounts).toBeNull();
 	});
 	it('respeta cupos y no calcula diferencias para opciones sin precio', () => {
-		const full = compareTrips([limon, { ...crossing, maxPassengers: 2 }], { ...two, children: 1 });
+		const full = compareTrips([limon, { ...crossing, maxPassengers: 2 }], { ...two, children: 1, ages: [4] });
 		expect(full.offers[1].amounts).toBeNull();
 		expect(full.difference).toBe('');
 		expect(compareTrips([limon], { ...two, adults: 0 }).offers[0].amounts).toBeNull();
 	});
 	it('calcula la tarifa por participante desde la edad mínima y no promete superar el límite del formulario', () => {
-		const family = { ...two, children: 1, youngest: 4 };
+		const family = { ...two, children: 1, ages: [4] };
 		expect(compareTrips([sea], family).offers[0].amounts).toBeNull();
-		expect(compareTrips([sea], { ...family, youngest: 5 }).offers[0].amounts?.total).toBe('US$375');
-		expect(compareTrips([buggies], { ...family, adults: 1, youngest: 5 }).offers[0].amounts?.total).toBe('US$80');
-		expect(compareTrips([buggies], { ...family, adults: 30, children: 2 }).offers[0].amounts).toBeNull();
+		expect(compareTrips([sea], { ...family, ages: [5] }).offers[0].amounts?.total).toBe('US$375');
+		expect(compareTrips([buggies], { ...family, adults: 1, ages: [5] }).offers[0].amounts?.total).toBe('US$80');
+		expect(compareTrips([buggies], { ...family, adults: 30, children: 2, ages: [5, 5] }).offers[0].amounts).toBeNull();
 	});
 });

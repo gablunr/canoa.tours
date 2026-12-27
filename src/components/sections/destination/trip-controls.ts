@@ -1,15 +1,12 @@
-import { compareTrips, type Selection, type TripRate } from './trip-comparison';
+import { initTravelers } from './traveler-picker';
+import { compareTrips, maxChildren, type Selection, type TripRate } from './trip-comparison';
 
 export function initTripComparison(container: HTMLElement) {
 	const select = (name: string) => container.querySelector<HTMLSelectElement>(`select[name="${name}"]`);
-	const day = select('day')!;
+	const day = select('day');
 	const zone = select('zone')!;
-	const adults = select('adults')!;
-	const children = select('children');
-	const youngest = select('youngest');
+	const travelers = initTravelers(container, maxChildren);
 	const season = select('season');
-	const ages = Array.from(container.querySelectorAll<HTMLSelectElement>('[data-trip-child-age]'));
-	const ageField = container.querySelector<HTMLElement>('[data-trip-age]');
 	const meeting = container.querySelector<HTMLElement>('[data-trip-meeting]');
 	const cards = Array.from(container.querySelectorAll<HTMLElement>('[data-trip-rate]'));
 	const rates: TripRate[] = cards.map((card) => JSON.parse(card.dataset.tripRate!));
@@ -28,21 +25,15 @@ export function initTripComparison(container: HTMLElement) {
 	}
 
 	function refresh() {
-		const childCount = Number(children?.value ?? 0);
-		ages.forEach((field, index) => { field.closest('label')!.hidden = index >= childCount; });
 		const selection: Selection = {
-			ages: ages.length ? ages.slice(0, childCount).map((field) => Number(field.value)) : undefined,
+			...travelers(),
 			whales: season?.value === 'whales',
-			day: day.value as Selection['day'],
+			day: (day?.value ?? 'all') as Selection['day'],
 			zone: zone.value,
-			adults: Number(adults.value),
-			children: childCount,
-			youngest: youngest?.value ? Number(youngest.value) : undefined,
 			category: container.querySelector<HTMLInputElement>('input[name="category"]:checked')?.value ?? 'all',
 		};
 		const { offers, label, difference } = compareTrips(rates, selection);
 		const ownTransport = selection.zone === 'port';
-		if (ageField) ageField.hidden = !selection.children;
 		if (meeting) meeting.hidden = !ownTransport;
 		container.querySelector('[data-trip-label]')!.textContent = label;
 		container.querySelector('[data-trip-difference]')!.textContent = difference;
