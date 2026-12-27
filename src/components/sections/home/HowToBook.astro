@@ -9,7 +9,7 @@ import chat from '../../../assets/images/icons-3d/chat.png';
 import sun from '../../../assets/images/icons-3d/sun.png';
 import coconutPalms from '../../../assets/images/home/coconut-palms.png';
 import { bookingSteps, type BookingStepId } from '../../../data/booking/booking-steps';
-import { howToBookLink } from '../../../data/site/navigation';
+import { aboutLink, howToBookLink } from '../../../data/site/navigation';
 
 const stepImages: Record<BookingStepId, ImageMetadata> = {
 	'choose-tour': magnifyingGlass,
@@ -50,8 +50,9 @@ const palmCorners = ['-left-52 lg:-left-32', '-right-52 -scale-x-100 lg:-right-3
 			))}
 		</ol>
 
-		<p data-reveal class="mt-10 text-center lg:mt-14">
-			<UnderlineLink href={howToBookLink.href} tone="accent">Todo sobre reservas, pagos y cancelaciones</UnderlineLink>
+		<p data-reveal class="mt-10 flex flex-wrap justify-center gap-x-6 gap-y-3 text-center lg:mt-14">
+			<UnderlineLink href={howToBookLink.href} tone="accent">Reservas, pagos y cancelaciones</UnderlineLink>
+			<UnderlineLink href={aboutLink.href} tone="accent">{aboutLink.label}</UnderlineLink>
 		</p>
 	</div>
 </section>

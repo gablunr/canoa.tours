@@ -82,7 +82,7 @@ export const company: Company = {
 	headquarters: { locality: 'Madrid', country: 'España', countryCode: 'ES' },
 	schemaType: 'TravelAgency',
 	description:
-		'Canoa Tours es una agencia de excursiones en Punta Cana. Seleccionamos excursiones por la zona y las reservas online, con recogida en tu hotel.',
+		'Canoa Tours es una agencia con sede en Madrid. Gestiona reservas de excursiones desde Punta Cana y Bayahíbe con operadores de República Dominicana.',
 	email: 'hola@canoa.tours',
 	whatsapp: whatsappFrom('+44 7366 329699', '+447366329699'),
 	serviceAreas: [{ name: 'Punta Cana', kind: 'City' }],

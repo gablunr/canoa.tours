@@ -1,4 +1,6 @@
 ---
+import UnderlineLink from '../../ui/UnderlineLink.astro';
+import { guideHref, siloGuides } from '../../../data/guides/guides';
 import DestinationCard from '../../ui/cards/DestinationCard.astro';
 import {
 	destinationHref,
@@ -8,6 +10,8 @@ import {
 	tourHref,
 } from '../../../data/tours/destinations';
 import { formatPrice } from '../../../lib/format';
+
+const planningGuide = siloGuides('general').find((guide) => guide.slug === 'cuantas-excursiones-hacer-en-punta-cana');
 ---
 
 <section aria-labelledby="destinations-title" class="px-4 pt-20 sm:px-6 lg:pt-28">
@@ -36,5 +40,10 @@ import { formatPrice } from '../../../lib/format';
 				</li>
 			))}
 		</ul>
+		{planningGuide && (
+			<p data-reveal class="mt-10 text-center">
+				<UnderlineLink href={guideHref(planningGuide)} tone="accent">Cuántas excursiones hacer en 5, 7 o 10 días</UnderlineLink>
+			</p>
+		)}
 	</div>
 </section>

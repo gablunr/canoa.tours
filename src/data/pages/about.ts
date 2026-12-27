@@ -1,8 +1,9 @@
 import { cancellationNoticeLabel } from '../booking/booking-policy';
+import { company } from '../site/company';
 import type { DestinationId } from '../tours/destinations';
 
 export const aboutIntro =
-	'Canoa Tours es una agencia de excursiones en República Dominicana. Vendemos tours de día completo, de medio día y de noche desde Punta Cana y Bayahibe, y en casi todos te recogemos en tu hotel.';
+	`Desde ${company.headquarters.locality} gestionamos tu reserva y resolvemos tus dudas. En Punta Cana y Bayahíbe trabajamos con los operadores locales que te acompañan el día de la excursión.`;
 
 export type TourGroupId = 'full-day' | 'half-day' | 'night';
 
@@ -17,25 +18,25 @@ export const tourGroups: TourGroup[] = [
 	{
 		id: 'full-day',
 		title: 'De día completo',
-		text: 'Salen temprano y vuelves al hotel por la tarde.',
+		text: 'Visita Saona, Catalina o la Zona Colonial de Santo Domingo. En Samaná puedes combinar Cayo Levantado con la cascada El Limón o con Montaña Redonda.',
 		destinationIds: ['isla-saona', 'samana', 'santo-domingo', 'isla-catalina'],
 	},
 	{
 		id: 'half-day',
-		title: 'De medio día',
-		text: 'Caben en una mañana o una tarde y te dejan el resto del día libre en el hotel.',
+		title: 'Aventura',
+		text: 'Dedica medio día a los buggies o a una actividad en el mar. Si tienes el día entero, recorre el campo en un camión de safari.',
 		destinationIds: ['aventura'],
 	},
 	{
 		id: 'night',
-		title: 'De noche',
-		text: 'De Coco Bongo y de Imagine, una discoteca dentro de una cueva, vendemos la entrada. La fiesta en barco recorre la costa de Bávaro.',
+		title: 'Fiestas',
+		text: 'Baila de día en un barco por la costa de Bávaro. Por la noche elige entre el espectáculo de Coco Bongo y la discoteca de Imagine Cave.',
 		destinationIds: ['fiesta'],
 	},
 ];
 
 export const tourDetailsNote =
-	'En la ficha de cada tour están los días de salida, la duración y qué incluye. También indicamos si es apto para embarazadas o para personas en silla de ruedas.';
+	'Cada ficha detalla el recorrido, los días de salida, los requisitos y el precio desde tu zona.';
 
 export type AboutPromiseId = 'clear-prices' | 'cancellation' | 'someone-answers';
 
@@ -48,17 +49,17 @@ export interface AboutPromise {
 export const aboutPromises: AboutPromise[] = [
 	{
 		id: 'clear-prices',
-		title: 'Precios sin sorpresas',
-		text: 'Antes de pagar ves qué incluye cada tour y cuánto cuesta la recogida desde tu zona, con el cargo extra ya sumado si tu hotel queda lejos de Bávaro.',
+		title: 'Precio desde tu hotel',
+		text: 'Elige tu zona y verás cuánto cuesta la excursión con la recogida, cuánto adelantas al reservar y qué saldo queda.',
 	},
 	{
 		id: 'cancellation',
 		title: 'Opción de cancelar',
-		text: `Si agregas el seguro de cancelación al reservar, puedes cancelar hasta ${cancellationNoticeLabel} antes con reembolso completo o cambiar la fecha.`,
+		text: `Con el seguro opcional puedes cambiar la fecha o cancelar hasta ${cancellationNoticeLabel} antes. Si cancelas, te devolvemos lo pagado por la excursión. El seguro no se reembolsa.`,
 	},
 	{
 		id: 'someone-answers',
-		title: 'Alguien que te responde',
-		text: 'Reservas y pagas online, y si te surge una duda antes o después, nos escribes por WhatsApp y te responde alguien del equipo.',
+		title: 'Atención por WhatsApp',
+		text: 'Antes de reservar, dinos las fechas y el hotel. Si ya tienes un boleto, envíanos el localizador para que podamos revisar tu reserva.',
 	},
 ];

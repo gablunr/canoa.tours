@@ -1,14 +1,20 @@
 ---
 import PageSection from '../page/PageSection.astro';
+import UnderlineLink from '../../ui/UnderlineLink.astro';
 import { company, companyIdentity } from '../../../data/site/company';
+import { contactLink, reviewsLink } from '../../../data/site/navigation';
 ---
 
-<PageSection id="about-company-title" title="La empresa">
+<PageSection id="about-company-title" title="Quién responde por tu reserva">
 	<div data-reveal class="grid max-w-3xl gap-4 text-[17px] leading-relaxed text-pretty text-secondary max-lg:mx-auto max-lg:text-center">
-		<p>{companyIdentity(company)} La fundó {company.founder}, y todo el equipo trabaja desde allí.</p>
+		<p>{companyIdentity(company)} La fundó {company.founder}.</p>
 		<p>
-			Desde aquí vendemos las excursiones y atendemos tus reservas. En el día del tour, el transporte, las embarcaciones y los guías corren a cargo de
-			operadores locales de República Dominicana que trabajan con nosotros, y {company.legalName} responde ante ti por tu reserva.
+			Reservas directamente con {company.legalName}. Nuestro equipo te ayuda a elegir la salida, te envía el boleto y atiende los cambios o incidencias.
+			En República Dominicana, los operadores con los que trabajamos se encargan de la recogida, las embarcaciones y los guías.
+		</p>
+		<p class="flex flex-wrap gap-x-6 gap-y-3 max-lg:justify-center">
+			<UnderlineLink href={contactLink.href} tone="accent">Contactar con el equipo</UnderlineLink>
+			<UnderlineLink href={reviewsLink.href} tone="accent">Opiniones sobre {company.brandName}</UnderlineLink>
 		</p>
 	</div>
 </PageSection>

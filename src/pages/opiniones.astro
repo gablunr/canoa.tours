@@ -23,7 +23,7 @@ const title =
 	reviewPage.page > 1 ? `Opiniones sobre nuestras excursiones, página ${reviewPage.page}` : 'Opiniones de clientes sobre nuestras excursiones';
 const intro = reviewsIntroFor(reviewPage.totalCount > 0);
 const description = reviewPage.page > 1 ? `${intro} Página ${reviewPage.page} de ${reviewPage.totalPages}.` : intro;
-const canonicalPath = filtered ? undefined : reviewPageHref(reviewPage.filters, reviewPage.page);
+const canonicalPath = filtered ? reviewsLink.href : reviewPageHref(reviewPage.filters, reviewPage.page);
 ---
 
 <Layout
@@ -35,6 +35,6 @@ const canonicalPath = filtered ? undefined : reviewPageHref(reviewPage.filters, 
 	modifiedAt={latestDate(reviewPage.reviews.map((review) => review.date))}
 >
 	<EdgeWaves />
-	<PageHeader title={reviewsLink.label} intro={intro} />
+	<PageHeader title="Opiniones sobre Canoa Tours" intro={intro} />
 	<ReviewsPage reviewPage={reviewPage} />
 </Layout>
