@@ -1,6 +1,10 @@
 import { track } from '@vercel/analytics';
 
 const destinations = [
+	{ base: '/samana', key: 'samana', label: 'Samaná', tours: ['3-maravillas', 'cayo-levantado-el-limon'] },
+	{ base: '/fiesta-punta-cana', key: 'fiesta', label: 'Fiesta', tours: ['coco-bongo', 'imagine-cave', 'party-boat'] },
+	{ base: '/isla-catalina', key: 'catalina', label: 'Catalina', tours: ['buceo', 'snorkel'] },
+	{ base: '/aventura-punta-cana', key: 'aventura', label: 'Aventura', tours: ['buggies', 'buggies-bayahibe', 'buggies-predator', 'safari', 'parasailing', 'seaquarium', 'speed-boat'] },
 	{ base: '/isla-saona', key: 'saona', label: 'Saona', tours: ['catamaran', 'first-class', 'privada', 'vip-4-playas'] },
 	{ base: '/santo-domingo', key: 'santo', label: 'Santo Domingo', tours: ['clasica', 'vip'] },
 ];
@@ -45,8 +49,9 @@ export function initDestinationAnalytics() {
 		if (link.pathname === base && link.hash === '#comparar') track(`${label} ver comparativa`, { page });
 	});
 
-	const comparison = document.querySelector(`[data-${key}-comparison]`);
-	const control = (field: string) => comparison?.querySelector<HTMLSelectElement>(`[data-${key}-${field}]`);
+	const prefix = key === 'saona' || key === 'santo' ? key : 'trip';
+	const comparison = document.querySelector(`[data-${prefix}-comparison]`);
+	const control = (field: string) => comparison?.querySelector<HTMLSelectElement>(`[data-${prefix}-${field}]`);
 	const zone = control('zone');
 	const adults = control('adults');
 	const day = control('day');

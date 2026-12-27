@@ -42,3 +42,17 @@ describe('confirmación de Santo Domingo', () => {
 		expect(state.get('canoa:saona:checkout')).toBe('privada');
 	});
 });
+
+it.each([
+	['samana', 'samana', '3-maravillas', 'Samaná'],
+	['fiesta', 'fiesta-punta-cana', 'party-boat', 'Fiesta'],
+	['catalina', 'isla-catalina', 'snorkel', 'Catalina'],
+	['aventura', 'aventura-punta-cana', 'buggies', 'Aventura'],
+])('atribuye una sola confirmación en %s', (key, destination, tour, label) => {
+	const state = new Map([[`canoa:${key}:checkout`, tour]]);
+	vi.stubGlobal('sessionStorage', { getItem: state.get.bind(state), removeItem: state.delete.bind(state) });
+	const path = `/${destination}/${tour}`;
+	trackTourConfirmation(path);
+	trackTourConfirmation(path);
+	expect(track).toHaveBeenCalledExactlyOnceWith(`${label} reserva confirmada`, { tour });
+});
