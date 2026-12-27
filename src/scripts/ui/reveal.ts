@@ -127,7 +127,10 @@ export function initReveal() {
 	}
 
 	trackScrollSpeed();
-	const entrance = waitForPageEntranceStart();
+	const entrance = Promise.race([
+		waitForPageEntranceStart(),
+		new Promise<void>((resolve) => window.setTimeout(resolve, 1500)),
+	]).catch(() => showInstantly(targets));
 	let entranceStarted = false;
 	entrance.then(() => {
 		entranceStarted = true;
@@ -174,5 +177,8 @@ export function initReveal() {
 		{ rootMargin: '0px 0px -8% 0px' },
 	);
 
-	targets.forEach((target) => observer.observe(target));
+	targets.forEach((target) => {
+		observer.observe(target);
+		target.setAttribute('data-reveal-ready', '');
+	});
 }

@@ -99,19 +99,25 @@
   }
 }
 
-@media (scripting: enabled) {
-  [data-reveal] {
+@media screen and (prefers-reduced-motion: no-preference) {
+  [data-reveal-ready] {
     opacity: 0;
     translate: 0 16px;
+  }
+
+  [data-reveal-ready][data-revealed] {
+    opacity: 1;
+    translate: 0 0;
     transition:
       opacity var(--reveal-duration, 0.7s) var(--ease-smooth),
       translate var(--reveal-duration, 0.7s) var(--ease-smooth);
     transition-delay: var(--reveal-delay, 0ms);
   }
 
-  [data-reveal][data-revealed] {
+  [data-reveal-ready]:focus-within {
     opacity: 1;
     translate: 0 0;
+    transition: none;
   }
 }
 
