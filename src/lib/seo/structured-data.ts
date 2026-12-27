@@ -29,6 +29,7 @@ export const pageNodeIds = (url: string) => ({
 	primaryImage: `${url}#primaryimage`,
 	breadcrumb: `${url}#breadcrumb`,
 	mainEntity: `${url}#main`,
+	article: `${url}#article`,
 	itemList: `${url}#itemlist`,
 	trip: `${url}#trip`,
 	destination: `${url}#destination`,
@@ -178,7 +179,8 @@ export function blogPostingSchema({ url, headline, description, section, datePub
 
 	return {
 		'@type': 'BlogPosting',
-		'@id': `${url}#article`,
+		'@id': ids.article,
+		url,
 		headline,
 		description,
 		inLanguage: siteLanguage,

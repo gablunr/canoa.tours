@@ -4,7 +4,6 @@ import { tourDetailsHref, tourOffers, tourPhoto, type TourDetails } from '../../
 import { seoImageSource } from '../images';
 import { canonicalUrl, socialImage } from './seo';
 import {
-	faqSchema,
 	itemListSchema,
 	pageNodeIds,
 	puntaCanaId,
@@ -82,7 +81,7 @@ export async function pillarGraph(page: PillarPage, url: string) {
 
 	return {
 		about: reference(destination['@id'] as string),
-		mainEntity: [tourList, ...faqSchema(page.faqs)],
-		graph: [destination, ...trips],
+		mainEntity: reference(ids.itemList),
+		graph: [destination, tourList, ...trips],
 	};
 }

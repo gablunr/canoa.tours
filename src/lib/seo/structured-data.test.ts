@@ -1,0 +1,104 @@
+import { afterAll, describe, expect, it, vi } from 'vitest';
+import type { PillarPage } from '../../data/pillars/pillar-page';
+import { pillarGraph } from './pillar-schema';
+import { canonicalUrl, siteLanguage } from './seo';
+import {
+	blogPostingSchema,
+	danglingReferences,
+	faqSchema,
+	organizationReference,
+	pageNodeIds,
+	reference,
+	webPageSchema,
+	websiteSchema,
+	type SchemaNode,
+} from './structured-data';
+
+vi.hoisted(() => vi.stubEnv('SITE', 'https://canoa.tours/'));
+afterAll(() => vi.unstubAllEnvs());
+
+vi.mock('astro:assets', () => ({ getImage: vi.fn() }));
+vi.mock('../../data/tours/tours', () => ({
+	tourDetailsHref: (details: { productKey: string }) => `/${details.productKey}`,
+	tourPhoto: () => undefined,
+	tourOffers: (details: { price: number }, url: string) => [{ price: details.price, url }],
+}));
+
+const base = {
+	name: 'Isla Saona',
+	description: 'Guía de viaje',
+	hasBreadcrumbs: false,
+};
+
+const referencesMissingFrom = (url: string, graph: SchemaNode[]) =>
+	danglingReferences([
+		{ ...organizationReference, '@type': 'TravelAgency' },
+		websiteSchema(),
+		{ '@id': pageNodeIds(url).primaryImage, '@type': 'ImageObject' },
+		...graph,
+	]);
+
+const faqs = [{ question: '¿Dónde embarcamos?', answer: 'En Bayahibe.' }];
+
+describe('entidad principal de las páginas de viaje', () => {
+	it('enlaza la comparativa con la lista de excursiones y sus URLs canónicas', async () => {
+		const url = canonicalUrl('/isla-saona/index.html');
+		const destination = { id: 'isla-saona' };
+		const page = {
+			destination,
+			content: { sections: [] },
+			heading: 'Excursiones a Isla Saona',
+			answer: 'Opciones de día completo',
+			keyFacts: [],
+			rows: [],
+			faqs,
+			tours: [
+				{ destination, productKey: 'isla-saona/catamaran', title: 'Catamarán', price: 55, images: [] },
+				{ destination, productKey: 'isla-saona/privada', title: 'Privada', price: 450, images: [] },
+			],
+		} as unknown as PillarPage;
+		const { about, mainEntity, graph } = await pillarGraph(page, url);
+		const collection = webPageSchema({ ...base, url, type: 'CollectionPage', about, mainEntity });
+
+		expect(url).toBe('https://canoa.tours/isla-saona');
+		expect(collection.about).toEqual(reference(`${url}#destination`));
+		expect(collection.mainEntity).toEqual(reference(`${url}#itemlist`));
+		expect(graph.find((node) => node['@type'] === 'ItemList')).toMatchObject({
+			numberOfItems: 2,
+			itemListElement: page.tours.map((tour, index) => ({
+				position: index + 1,
+				url: canonicalUrl(`/${tour.productKey}`),
+				item: reference(`https://canoa.tours/${tour.productKey}#trip`),
+			})),
+		});
+		expect(referencesMissingFrom(url, [collection, ...graph])).toEqual([]);
+		for (const tour of page.tours) {
+			const tourUrl = canonicalUrl(`/${tour.productKey}`);
+			expect(graph.find((node) => node.url === tourUrl)).toMatchObject({
+				'@id': pageNodeIds(tourUrl).trip,
+				'@type': 'TouristTrip',
+				offers: [{ url: `${tourUrl}#reservar`, price: tour.price, priceCurrency: 'USD' }],
+			});
+		}
+	});
+
+	it('conserva una referencia recíproca entre la guía y el artículo', () => {
+		const url = canonicalUrl('/isla-saona/que-llevar-a-isla-saona/');
+		const ids = pageNodeIds(url);
+		const article = blogPostingSchema({
+			url,
+			headline: 'Qué llevar a Isla Saona',
+			description: base.description,
+			section: base.name,
+			datePublished: new Date('2026-09-28'),
+		});
+		const page = webPageSchema({ ...base, url, type: 'WebPage', mainEntity: reference(ids.article) });
+		expect(article).toMatchObject({ '@id': `${url}#article`, url, mainEntityOfPage: reference(ids.webPage), inLanguage: siteLanguage });
+		expect(referencesMissingFrom(url, [page, article])).toEqual([]);
+	});
+
+	it('mantiene las preguntas como entidad de las páginas dedicadas a preguntas frecuentes', () => {
+		const page = webPageSchema({ ...base, url: canonicalUrl('/preguntas-frecuentes'), type: 'FAQPage', mainEntity: faqSchema(faqs) });
+		expect(page.mainEntity).toMatchObject([{ '@type': 'Question', acceptedAnswer: { text: 'En Bayahibe.' } }]);
+	});
+});

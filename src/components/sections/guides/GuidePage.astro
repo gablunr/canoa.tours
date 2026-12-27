@@ -8,7 +8,7 @@ import { guideContent, type GuideContent } from '../../../data/guides/guide-cont
 import { guideHref, guideSiloHref, guideSiloTitle, type Guide } from '../../../data/guides/guides';
 import { guidesLink } from '../../../data/site/navigation';
 import { canonicalUrl } from '../../../lib/seo/seo';
-import { blogPostingSchema, faqSchema } from '../../../lib/seo/structured-data';
+import { blogPostingSchema, pageNodeIds, reference } from '../../../lib/seo/structured-data';
 
 interface Props {
 	guide: Guide;
@@ -20,7 +20,6 @@ const content = previewContent ?? guideContent(guide.slug);
 const href = guideHref(guide);
 const pageUrl = canonicalUrl(previewContent ? Astro.url.pathname : href);
 const updatedAt = guide.updatedAt ?? guide.publishedAt;
-const faqs = content?.faqs ?? [];
 const parent = guide.silo === 'general' ? guidesLink : { label: guideSiloTitle(guide.silo), href: guideSiloHref(guide.silo) };
 import { seoImageSource } from '../../../lib/images';
 ---
@@ -29,8 +28,8 @@ import { seoImageSource } from '../../../lib/images';
 	title={guide.title}
 	description={guide.description}
 	image={{ src: seoImageSource(guide.image), alt: guide.imageAlt }}
-	pageType={faqs.length > 0 ? 'FAQPage' : 'WebPage'}
-	mainEntity={faqs.length > 0 ? faqSchema(faqs) : undefined}
+	pageType="WebPage"
+	mainEntity={reference(pageNodeIds(pageUrl).article)}
 	graph={[
 		blogPostingSchema({
 			url: pageUrl,

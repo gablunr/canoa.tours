@@ -21,7 +21,7 @@ import { tourDetailsHref, tourFaqs, tourPhoto, tourSeoDescription, tourSeoTitle,
 import { seoImageSource } from '../../../lib/images';
 import { canonicalUrl } from '../../../lib/seo/seo';
 import { tripNode } from '../../../lib/seo/pillar-schema';
-import { faqSchema, pageNodeIds, reference, tripItinerarySchema } from '../../../lib/seo/structured-data';
+import { pageNodeIds, reference, tripItinerarySchema } from '../../../lib/seo/structured-data';
 
 interface Props {
 	details: TourDetails;
@@ -41,8 +41,8 @@ const trip = { ...(await tripNode(details)), mainEntityOfPage: reference(pageNod
 	title={tourSeoTitle(details)}
 	description={tourSeoDescription(details)}
 	image={photo && { src: seoImageSource(photo), alt: details.imageAlt }}
-	pageType="FAQPage"
-	mainEntity={faqSchema(faqs)}
+	pageType="WebPage"
+	mainEntity={reference(pageNodeIds(url).trip)}
 	graph={[trip]}
 	modifiedAt={details.updatedAt}
 	breadcrumbs={[
