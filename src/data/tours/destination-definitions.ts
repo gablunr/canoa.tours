@@ -60,7 +60,7 @@ export const destinationDefinitions: readonly DestinationDefinition[] = [
 		kind: 'place',
 		name: 'Santo Domingo',
 		slug: 'santo-domingo',
-		details: 'La Zona Colonial en un día, en versión clásica o VIP.',
+		details: 'Los Tres Ojos y la Zona Colonial en un día desde Punta Cana.',
 	},
 	{
 		id: 'isla-catalina',

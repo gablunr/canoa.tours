@@ -5,6 +5,7 @@ import { guideCountLabel, guideHref, guides as allGuides, siloGuides, type Guide
 import { pickupZonesLink } from '../site/navigation';
 import { routes } from '../site/routes';
 import { departurePorts } from '../tours/departure-ports';
+import { santoDurationLabel } from '../tours/santo-domingo';
 import { destinationHref, findDestination, type Destination } from '../tours/destinations';
 import {
 	childPriceLabel,
@@ -27,6 +28,7 @@ import {
 	type DurationCategory,
 	type TourDetails,
 } from '../tours/tours';
+import { santoDomingoAnswer } from './santo-domingo';
 import { crossSiloLinks, pillarContents } from './index';
 import type { PillarContent, PillarKeyFact, PillarNavLink } from './types';
 
@@ -72,6 +74,8 @@ const titles = (tours: TourDetails[]) => listFormat.format(tours.map((details) =
 const lowerFirst = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
 
 const isPlace = (destination: Destination) => destination.kind === 'place';
+
+const hasPriceComparison = (destination: Destination) => destination.id === 'isla-saona' || destination.id === 'santo-domingo';
 
 export const orderedTours = (destination: Destination) =>
 	destinationTourDetails(destination).toSorted(
@@ -140,6 +144,7 @@ function pickupSentences(tours: TourDetails[]): string[] {
 }
 
 export function destinationAnswer(destination: Destination) {
+	if (destination.id === 'santo-domingo') return santoDomingoAnswer;
 	const tours = destinationTourDetails(destination);
 	const category = sharedCategory(tours);
 	const port = sharedPort(tours);
@@ -172,6 +177,11 @@ function keyFacts(destination: Destination, tours: TourDetails[]): PillarKeyFact
 	const port = sharedPort(tours);
 	const included = tours.filter(pickupIncluded);
 	const span = hoursSpan(tours);
+	let duration = category ? `${durationCategoryLabels[category]}, ${span} h` : `${span.charAt(0).toUpperCase()}${span.slice(1)} h`;
+	if (destination.id === 'santo-domingo') {
+		const durations = tours.map((tour) => santoDurationLabel(tour));
+		duration = new Set(durations).size === 1 ? durations[0] : 'Día completo';
+	}
 
 	const pickup: PillarKeyFact =
 		included.length === 0
@@ -182,8 +192,8 @@ function keyFacts(destination: Destination, tours: TourDetails[]): PillarKeyFact
 
 	return [
 		{ label: 'Precio desde', value: formatPrice(destination.fromPrice), ...(cheapest && { note: cheapest.priceUnit }) },
-		{ label: 'Duración', value: category ? `${durationCategoryLabels[category]}, ${span} h` : `${span.charAt(0).toUpperCase()}${span.slice(1)} h` },
-		{ label: 'Salidas', value: scheduleLabel(departureDays(tours)), ...(destination.id === 'isla-saona' && { note: 'según la modalidad' }) },
+		{ label: 'Duración', value: duration },
+		{ label: 'Salidas', value: scheduleLabel(departureDays(tours)), ...(hasPriceComparison(destination) && { note: 'según la modalidad' }) },
 		pickup,
 		...(port ? [{ label: 'Embarque', value: `Puerto de ${port}`, hiddenBelowSm: true }] : []),
 	];
@@ -373,7 +383,9 @@ export function generatedFaqs(destination: Destination, tours = orderedTours(des
 		{ question: questions.pickup, answer: pickupAnswer(tours), link: pickupZonesLink },
 		{
 			question: questions.suitability,
-			answer: [ageSentence(tours), accessSentences(tours)].join(' '),
+			answer: destination.id === 'santo-domingo'
+				? `${ageSentence(tours)} Hay escaleras en Los Tres Ojos y adoquines en la Zona Colonial. Si estás embarazada o usas silla de ruedas, escríbenos antes de reservar para revisar el recorrido y el acceso al vehículo.`
+				: [ageSentence(tours), accessSentences(tours)].join(' '),
 		},
 		{ question: questions.weather, answer: weatherFaq.answer },
 	];
@@ -517,7 +529,7 @@ export function pillarPage(destination: Destination): PillarPage {
 	const updatedAt = new Date(Math.max(content.updatedAt.getTime(), ...tours.map((details) => details.updatedAt.getTime())));
 
 	const navLinks: PillarNavLink[] = [
-		{ href: '#comparar', label: destination.id === 'isla-saona' ? 'Comparar precios' : 'Comparar' },
+		{ href: '#comparar', label: hasPriceComparison(destination) ? 'Comparar precios' : 'Comparar' },
 		{ href: '#excursiones', label: 'Excursiones', count: { value: tours.length, label: tourCountText(tours.length) } },
 		...(content.sections.length > 0 ? [{ href: '#como-es', label: isPlace(destination) ? 'Cómo es' : 'Qué esperar' }] : []),
 		...(guides.some((guide) => isGuidePublished(guide.slug))

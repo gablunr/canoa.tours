@@ -38,21 +38,28 @@ const paidEverywhereSentence =
 		? ` En ${listFormat.format(paidEverywhere.map((destination) => destination.name))} el transporte se cobra aparte en todas las zonas, porque hay clientes que se hospedan cerca del embarque y no lo necesitan.`
 		: '';
 
-const saona = findDestination('isla-saona');
-const saonaTours = destinationTourDetails(saona);
-const saonaLinkText = 'Calcula el total para Isla Saona con recogida en tu hotel';
+const comparisons = [findDestination('isla-saona'), findDestination('santo-domingo')].map((destination) => ({
+	name: destination.name,
+	tours: destinationTourDetails(destination),
+	href: `${destinationHref(destination)}#comparar`,
+	label: `Calcula el total para ${destination.name} con recogida en tu hotel`,
+}));
 
-function saonaFee(zone: PublishedPickupZone) {
-	const fees = saonaTours.map((tour) => tour.pickupFees[zone.slug]).filter((fee) => fee !== undefined);
-	if (fees.length === 0) return 'Sin recogida para Isla Saona.';
+function pickupFeeText(zone: PublishedPickupZone, { name, tours }: (typeof comparisons)[number]) {
+	const fees = tours.map((tour) => tour.pickupFees[zone.slug]).filter((fee) => fee !== undefined);
+	if (fees.length === 0) return `Sin recogida para ${name}.`;
 	const min = Math.min(...fees);
 	const max = Math.max(...fees);
-	if (max === 0) return 'La recogida para Isla Saona está incluida.';
+	if (max === 0) return `La recogida para ${name} está incluida.`;
 	const amount = min === max ? formatPrice(min) : `de ${formatPrice(min)} a ${formatPrice(max)}`;
-	return `Para Isla Saona, ${amount} por persona.`;
+	return `Para ${name}, ${amount} por persona.`;
 }
 
-const zones = publishedPickupZones.map((zone) => ({ zone, extraCharge: extraChargeText(zone), saonaFee: saonaFee(zone) }));
+const zones = publishedPickupZones.map((zone) => ({
+	zone,
+	extraCharge: extraChargeText(zone),
+	fees: comparisons.map((comparison) => pickupFeeText(zone, comparison)),
+}));
 const zoneSections = publishedPickupZones.map((zone) => ({ slug: zone.slug, text: zone.name }));
 
 const tableHeadings = ['Zona', '¿Se paga aparte la recogida?'];
@@ -68,8 +75,8 @@ const hotelsText = (zone: PublishedPickupZone) => {
 
 const composedText = [
 	...tableHeadings,
-	...zones.flatMap(({ zone, extraCharge, saonaFee }) => [zone.name, extraCharge, saonaFee]),
-	saonaLinkText,
+	...zones.flatMap(({ zone, extraCharge, fees }) => [zone.name, extraCharge, ...fees]),
+	...comparisons.map(({ label }) => label),
 	exactPriceSentence,
 	paidEverywhereSentence,
 	...publishedPickupZones.flatMap((zone) => [zone.name, zone.description ?? '', ...hotelsText(zone)]),
@@ -95,16 +102,21 @@ const composedText = [
 						</tr>
 					</thead>
 					<tbody>
-						{zones.map(({ zone, extraCharge, saonaFee }) => (
+						{zones.map(({ zone, extraCharge, fees }) => (
 							<tr>
 								<td>{zone.name}</td>
-								<td>{extraCharge}. <span class="block text-primary">{saonaFee}</span></td>
+								<td>
+									{extraCharge}.
+									{fees.map((fee) => <span class="block text-primary">{fee}</span>)}
+								</td>
 							</tr>
 						))}
 					</tbody>
 				</table>
 				<p>{exactPriceSentence}{paidEverywhereSentence}</p>
-				<p><a href={`${destinationHref(saona)}#comparar`}>{saonaLinkText}</a></p>
+				<ul>
+					{comparisons.map(({ href, label }) => <li><a href={href}>{label}</a></li>)}
+				</ul>
 
 				{publishedPickupZones.map((zone) => (
 					<>

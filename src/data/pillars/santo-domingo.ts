@@ -1,107 +1,153 @@
+import { santoContentDate, santoFamilyFare, santoVipPassengers } from '../tours/santo-domingo';
+import { includedPickupZoneName, pickupIncluded } from '../tours/tours';
 import type { PillarContent } from './types';
-import { fromPriceOf, guidePath, scheduleWhen, tourOf } from './kit';
+import {
+	clockLabel,
+	formatPrice,
+	guidePath,
+	isGuidePublished,
+	link,
+	pillarPath,
+	routes,
+	scheduleWhen,
+	tourOf,
+	tourPath,
+} from './kit';
 
 const clasica = tourOf('santo-domingo/clasica');
 const vip = tourOf('santo-domingo/vip');
+const commonDays = clasica.days.filter((day) => vip.days.includes(day));
+const priceGap = vip.price - clasica.price;
+const guideSlug = 'que-ver-en-la-zona-colonial';
+const guideLink = isGuidePublished(guideSlug) ? ` Consulta ${link(guidePath(guideSlug), 'qué ver en la Zona Colonial')} para preparar el paseo.` : '';
+const compareLink = link(`${pillarPath('santo-domingo')}#comparar`, 'calcula el total para tu grupo');
+const origin = pickupIncluded(clasica) && pickupIncluded(vip) ? `Desde ${includedPickupZoneName}, la` : 'La';
 
-const minutesOf = (time: string) => {
-	const [hours = 0, minutes = 0] = time.split(':').map(Number);
-	return hours * 60 + minutes;
-};
-const stepMinutes = (title: string) => {
-	const step = clasica.itinerary.find((candidate) => candidate.title === title);
-	if (!step?.time) throw new Error(`Paso del itinerario sin hora en Santo Domingo Clásica: ${title}`);
-	return minutesOf(step.time);
-};
-const hoursLabel = (minutes: number) => `${Math.floor(minutes / 60)} horas${minutes % 60 >= 30 ? ' y media' : ''}`;
-const driveTime = hoursLabel(stepMinutes('Los Tres Ojos') - stepMinutes('Recogida en tu hotel'));
-const cityTime = hoursLabel(stepMinutes('Regreso a Punta Cana') - stepMinutes('Los Tres Ojos'));
+export const santoDomingoAnswer = `${origin} Clásica cuesta ${formatPrice(clasica.price)} por persona y la VIP, ${formatPrice(vip.price)}. Ambas incluyen Los Tres Ojos y almuerzo. La VIP añade la entrada al Alcázar y a la Catedral.`;
+
+function timeAt(stop: RegExp) {
+	const time = clasica.itinerary.find(({ title }) => stop.test(title))?.time;
+	return time && /^([01]?\d|2[0-3]):[0-5]\d$/.test(time) ? clockLabel(time) : undefined;
+}
+
+function stopDuration(start?: string, end?: string) {
+	if (!start || !end) return undefined;
+	const toMinutes = (time: string) => {
+		const [hours, minutes] = time.split(':').map(Number);
+		return hours * 60 + minutes;
+	};
+	const minutes = toMinutes(end) - toMinutes(start);
+	if (minutes <= 0) return undefined;
+	const hours = Math.floor(minutes / 60);
+	const rest = minutes % 60;
+	return [hours && `${hours} h`, rest && `${rest} min`].filter(Boolean).join(' ');
+}
+
+const caves = timeAt(/tres ojos/i);
+const walk = timeAt(/zona colonial.*(a pie|paseo)|paseo.*zona colonial/i);
+const freeTime = timeAt(/calle el conde|tiempo libre/i);
+const departure = timeAt(/regreso|vuelta a punta cana/i);
+const cityDuration = stopDuration(caves, departure);
+const sharedSchedule = clasica.pickupFrom === vip.pickupFrom && clasica.pickupTo === vip.pickupTo && clasica.returnAt === vip.returnAt;
+const schedule = clasica.pickupFrom && clasica.pickupTo && clasica.returnAt
+	? `${sharedSchedule ? 'Te recogemos' : 'En la Clásica te recogemos'} entre las ${clockLabel(clasica.pickupFrom)} y las ${clockLabel(clasica.pickupTo)} y vuelves al hotel hacia las ${clockLabel(clasica.returnAt)}.`
+	: 'Reserva el día completo para ir a la capital.';
 
 export const pillar: PillarContent = {
 	seoTitle: 'Excursión a Santo Domingo desde Punta Cana: precios',
-	description: `Excursión a Santo Domingo desde Punta Cana: la Zona Colonial y Los Tres Ojos en un día, desde ${fromPriceOf('santo-domingo')}. Compara la Clásica y la VIP.`,
+	heading: 'Excursiones a Santo Domingo desde Punta Cana',
+	description: `Visita Santo Domingo desde Punta Cana por ${formatPrice(clasica.price)} en la Clásica o ${formatPrice(vip.price)} en la VIP. Compara entradas, días y precios con recogida en el hotel.`,
 	imageAlt: 'Fachada del Alcázar de Colón frente a una plaza empedrada en la Zona Colonial',
-	comparisonTitle: 'Clásica o VIP: qué cambia',
-	overviewTitle: 'Cómo es la excursión a Santo Domingo desde Punta Cana',
+	comparisonTitle: '¿Cuánto cuesta ir a Santo Domingo?',
+	overviewTitle: 'Cómo es un día en Santo Domingo',
 	sections: [
 		{
-			title: 'La Zona Colonial y Los Tres Ojos',
+			title: 'De Punta Cana a Los Tres Ojos',
 			blocks: [
 				{
 					type: 'paragraph',
-					html: 'La Zona Colonial es el casco viejo de Santo Domingo, en la orilla oeste del río Ozama. Es la ciudad fundada por europeos más antigua de América que sigue habitada, y su Catedral Primada fue la primera del continente.',
+					html: `${schedule} La hora exacta de recogida depende de tu hotel. Busca tu alojamiento en las ${link(routes.pickupZones, 'zonas de recogida')} y ${compareLink}.`,
 				},
 				{
 					type: 'paragraph',
-					html: 'Los Tres Ojos son cuevas de caliza abiertas al cielo, con lagos de agua dulce en el fondo. Se baja por escaleras, y al último lago se pasa en una balsa que avanza tirando de una cuerda.',
-				},
-			],
-		},
-		{
-			title: 'Santo Domingo en un día desde Punta Cana',
-			blocks: [
-				{
-					type: 'paragraph',
-					html: 'Sales temprano y la primera parada es Los Tres Ojos, que queda de camino: está en Santo Domingo Este, antes de cruzar el Ozama. Luego se pasa el río y la Zona Colonial se recorre a pie, unos 2 km por calles llanas desde la calle Las Damas hasta la Catedral. Después de comer tienes tiempo libre en la calle El Conde. A media tarde empieza la vuelta y llegas al hotel a la hora de cenar.',
+					html: 'Antes de cruzar el río Ozama, hacemos la primera parada en Los Tres Ojos. Son cuevas abiertas al cielo. Para llegar a los lagos de agua dulce hay que bajar por escaleras.',
 				},
 			],
 		},
 		{
-			title: 'Qué ropa llevar a Santo Domingo',
+			title: 'Qué ves en la Zona Colonial',
 			blocks: [
 				{
 					type: 'paragraph',
-					html: 'Si entras en la Catedral Primada, te piden hombros y rodillas cubiertos: pantalón largo, falda hasta la rodilla o un pañuelo en la mochila. El empedrado es irregular, así que tenis o sandalias bien sujetas, nada de chanclas. El paseo cae en las horas de más sol y en la ciudad no llega la brisa de la playa: lleva gorra y protector.',
+					html: `El paseo a pie recorre unos 2 km. En la calle Las Damas pasas junto a la Fortaleza Ozama y en la plaza de España ves los dos pisos de arcos del Alcázar de Colón. La Catedral Primada da al parque Colón.${guideLink}`,
+				},
+				{
+					type: 'paragraph',
+					html: 'Después de comer tienes tiempo libre en la calle El Conde. Puedes tomar un café cerca del parque Colón o recorrer las tiendas de ámbar y larimar antes de volver a Punta Cana.',
 				},
 			],
 		},
 		{
-			title: 'Cuándo ir a Santo Domingo',
+			title: '¿Clásica o VIP?',
 			blocks: [
 				{
 					type: 'paragraph',
-					html: 'De diciembre a abril es la época más seca y algo más fresca. En mayo y de agosto a octubre llueve más del doble, y la temporada de huracanes va del 1 de junio al 30 de noviembre. Al ser un día de ciudad, un aguacero lo estropea menos que una excursión en barco.',
+					html: `Si te apetece recorrer las calles y ver los monumentos por fuera, la ${link(tourPath(clasica), 'excursión Clásica')} incluye el paseo con guía y un buffet dominicano.`,
+				},
+				{
+					type: 'paragraph',
+					html: `En la ${link(tourPath(vip), 'excursión VIP')} viajas en minibús con un grupo reducido, visitas el Alcázar y la Catedral por dentro y almuerzas en un restaurante con una bebida incluida.${priceGap > 0 ? ` Son ${formatPrice(priceGap)} más por persona que en la Clásica, sin contar suplementos.` : ''}`,
+				},
+			],
+		},
+		{
+			title: 'Qué llevar para el paseo',
+			blocks: [
+				{
+					type: 'paragraph',
+					html: 'Lleva calzado cómodo para el empedrado y las escaleras de las cuevas. Si vas a entrar en la Catedral, elige ropa que cubra los hombros y las rodillas. Una gorra y agua te vendrán bien durante el paseo del mediodía.',
 				},
 			],
 		},
 	],
 	facts: [
-		{ label: 'Patrimonio Mundial', value: 'La Ciudad Colonial, desde 1990' },
-		{ label: 'Catedral Primada', value: 'Consagrada en 1541' },
-		{ label: 'Los Tres Ojos', value: '4 lagos, aunque el nombre diga 3' },
-		{ label: 'Máximas medias', value: 'De 29 a 31 °C todo el año' },
+		...(cityDuration ? [{ label: 'En Santo Domingo', value: `${cityDuration} aprox.`, note: `Clásica, de ${caves} a ${departure}` }] : []),
+		...(walk ? [{ label: 'Paseo por la Zona Colonial', value: `Desde las ${walk} aprox.` }] : []),
+		{ label: 'Recorrido a pie', value: 'Unos 2 km por la Zona Colonial' },
+		...(freeTime && departure ? [{ label: 'Tiempo libre en la Clásica', value: `De ${freeTime} a ${departure} aprox.` }] : []),
 	],
 	faqs: [
 		{
 			question: '¿Cuánto se tarda de Punta Cana a Santo Domingo?',
-			answer: `Son unos 190 km desde Bávaro por la autopista del Coral y la autovía del Este, 2 horas y media de carretera sin paradas. Con las recogidas por los hoteles, la ida dura unas ${driveTime}.`,
+			answer: 'Desde Bávaro son unos 190 km y unas dos horas y media de carretera sin paradas. Cuenta con algo más de tiempo para recoger al resto del grupo y por el tráfico al entrar en la capital.',
 		},
 		{
 			question: '¿Vale la pena la excursión a Santo Domingo desde Punta Cana?',
-			answer: `Pasas unas ${cityTime} en la ciudad y casi otras tantas en carretera, sumando ida y vuelta. Compensa si te interesa la historia o quieres ver algo de la isla que no sea playa. Si tienes pocos días y vienes a descansar, quizá no.`,
+			answer: 'Reserva un día entero. Si quieres conocer la historia de la capital, en una sola salida puedes visitar las cuevas y recorrer el casco antiguo a pie. Si prefieres pasar poco tiempo en carretera, ten en cuenta que solo los trayectos de ida y vuelta suman unas cinco horas.',
 			link: { label: 'Cuántas excursiones hacer en una semana', href: guidePath('cuantas-excursiones-hacer-en-punta-cana') },
 		},
 		{
 			question: '¿Qué días sale cada excursión a Santo Domingo?',
-			answer: `La Clásica sale ${scheduleWhen(clasica.days)} y la VIP, ${scheduleWhen(vip.days)}. Los lunes cierran muchos museos de la ciudad, entre ellos el Alcázar de Colón, y los domingos la Catedral Primada no admite visitas turísticas.`,
+			answer: `La Clásica sale ${scheduleWhen(clasica.days)} y la VIP, ${scheduleWhen(vip.days)}.${commonDays.length ? ` Las dos coinciden ${scheduleWhen(commonDays)}.` : ''} Consulta las plazas en el calendario de cada excursión.`,
 		},
 		{
-			question: '¿Qué se puede comprar en la Zona Colonial?',
-			answer: 'En la calle El Conde y sus alrededores hay muchas tiendas de ámbar y de larimar, una piedra azul que solo se extrae en República Dominicana, cerca de Barahona. Las compras corren por tu cuenta, así que lleva efectivo.',
+			question: '¿La excursión VIP es privada?',
+			answer: `En la VIP compartes el minibús y el guía con otros viajeros. El grupo es de hasta ${santoVipPassengers} personas.`,
+			link: { label: 'Ver fechas de Santo Domingo VIP', href: tourPath(vip) },
 		},
 		{
-			question: '¿Es segura la Zona Colonial?',
-			answer: 'Politur, la policía turística, patrulla la zona y en 2024 la reforzó con más de 200 agentes. Aun así es el centro de una capital con mucha gente: lleva el dinero justo y guarda el teléfono cuando no lo uses.',
+			question: '¿Cuánto pagan los niños en la Clásica y en la VIP?',
+			answer: `${santoFamilyFare} La Clásica cuesta ${formatPrice(clasica.price)} y la VIP, ${formatPrice(vip.price)} por persona. El suplemento de recogida depende de la zona de tu hotel.`,
 		},
 		{
 			question: '¿Se puede ir a Santo Domingo por libre?',
-			answer: 'Sí, en el autobús de Expreso Bávaro, que tarda unas 3 horas desde Bávaro. Sus paradas en la capital no están en la Zona Colonial, así que tendrás que tomar un taxi, y Los Tres Ojos queda fuera de su ruta.',
+			answer: 'Sí. Hay autobuses de línea desde Bávaro hasta la capital. Para ver también Los Tres Ojos, organiza ese traslado por separado. El parque y la Zona Colonial quedan en orillas opuestas del río Ozama.',
 		},
 	],
 	cta: {
 		title: 'Elige tu día en la capital',
-		text: 'En cada ficha ves los días con plazas. Si no sabes cuál te conviene, escríbenos con tu fecha y te ayudamos a elegir.',
-		whatsappMessage: 'Hola, quiero ir a Santo Domingo el [fecha]',
+		text: 'Consulta las plazas en cada excursión. Si tienes dudas sobre la recogida, escríbenos con el nombre de tu hotel y la fecha.',
+		whatsappMessage: 'Hola, quiero ir a Santo Domingo el [fecha]. Me hospedo en [hotel].',
 	},
-	updatedAt: new Date('2026-09-27'),
+	updatedAt: santoContentDate,
 };
