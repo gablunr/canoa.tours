@@ -1,3 +1,4 @@
+import cayo from '../../assets/images/tours/cayo.jpg';
 import type { ImageMetadata } from 'astro';
 import { formatPrice } from '../../lib/format';
 import { scheduleLabel, weekdaysFromIso } from './schedule-text';
@@ -47,12 +48,13 @@ export const destinationDefinitions: readonly DestinationDefinition[] = [
 	},
 	{
 		id: 'samana',
+		image: cayo,
 		kind: 'place',
 		name: 'Samaná',
 		slug: 'samana',
 		details: (tours) => {
 			const days = departureDaysText(tours);
-			return days ? `Cascada El Limón e Isla Bacardí, salidas ${days}.` : 'Cascada El Limón e Isla Bacardí.';
+			return days ? `Cayo Levantado con El Limón o Montaña Redonda, salidas ${days}.` : 'Cayo Levantado con El Limón o Montaña Redonda.';
 		},
 	},
 	{
@@ -69,7 +71,7 @@ export const destinationDefinitions: readonly DestinationDefinition[] = [
 		slug: 'isla-catalina',
 		details: (tours) => {
 			const prices = pricesFromText(tours);
-			return prices ? `${prices}. Embarque en La Romana.` : 'Embarque en La Romana.';
+			return prices ? `${prices}. Embarque en el río Cumayasa.` : 'Embarque en el río Cumayasa.';
 		},
 	},
 	{

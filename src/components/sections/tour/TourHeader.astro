@@ -5,7 +5,7 @@ import PhotoHero from '../page/PhotoHero.astro';
 import palmBeach from '../../../assets/images/home/caribbean-palm-beach.jpg';
 import { destinationHref } from '../../../data/tours/destinations';
 import { routes } from '../../../data/site/routes';
-import { durationLabel, pickupLabel, scheduleLabel, tourHeading, tourPhoto, type TourDetails } from '../../../data/tours/tours';
+import { durationLabel, pickupLabel, scheduleLabel, tourHeading, tourPhoto, tourPhotoAlt, type TourDetails } from '../../../data/tours/tours';
 import { formatPrice } from '../../../lib/format';
 
 interface Props {
@@ -17,13 +17,13 @@ const { destination, tour } = details;
 const photo = tourPhoto(details) ?? palmBeach;
 const facts = [
 	{ label: 'Precio desde', value: formatPrice(details.price), note: details.priceUnit },
-	{ label: 'Duración', value: durationLabel(details) },
+	{ label: !details.returnAt || destination.id === 'isla-saona' ? 'Duración' : 'Desde el hotel', value: durationLabel(details) },
 	{ label: 'Salidas', value: scheduleLabel(details.days) },
 	{ label: 'Recogida', value: pickupLabel(details) },
 ];
 ---
 
-<PhotoHero portrait={destination.id === 'santo-domingo'} data-tour-photo title={tourHeading(details)} image={photo} imageAlt={details.imageAlt} introClass="max-w-3xl" compact dim>
+<PhotoHero portrait={destination.id !== 'isla-saona'} data-tour-photo title={tourHeading(details)} image={photo} imageAlt={tourPhotoAlt(details)} introClass="max-w-3xl" compact dim>
 	<HeroBreadcrumb
 		slot="badge"
 		items={[

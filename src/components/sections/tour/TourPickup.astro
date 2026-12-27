@@ -1,7 +1,6 @@
 ---
 import TourSection from './TourSection.astro';
 import UnderlineLink from '../../ui/UnderlineLink.astro';
-import { departurePorts } from '../../../data/tours/departure-ports';
 import { formatPrice } from '../../../lib/format';
 import { routes } from '../../../data/site/routes';
 import { includedPickupZoneName, pickupFeeLabel, pickupIncluded, pickupWindowLabel, pickupZones, type TourDetails } from '../../../data/tours/tours';
@@ -11,24 +10,25 @@ interface Props {
 }
 
 const { details } = Astro.props;
-const place = details.port ? departurePorts[details.port].port : details.destination.name;
-const intro = pickupIncluded(details)
-	? `La recogida está incluida desde ${includedPickupZoneName}. Desde otras zonas se suma un cargo por persona, porque quedan lejos de la ruta.`
-	: `El transporte se paga aparte porque hay quien se hospeda cerca de ${place} y no lo necesita. Esto cuesta por persona según tu zona.`;
+const vehicle = details.destination.id === 'aventura' && details.pricePer === 'group';
+const intro = details.pickupFees.bayahibe === 0 ? 'La recogida está incluida en Bayahíbe y Dominicus.' : pickupIncluded(details)
+	? `La recogida está incluida desde ${includedPickupZoneName}. Consulta si tu zona tiene suplemento.`
+	: 'El precio base de la excursión no incluye traslado. El suplemento depende de la zona.';
 const pickupWindow = pickupWindowLabel(details);
-const showTotal = (details.destination.id === 'isla-saona' || details.destination.id === 'santo-domingo') && details.pricePer === 'person';
+const showTotal = vehicle || details.pricePer === 'person';
+const child = showTotal ? details.childPrice : undefined;
 const servedZones = pickupZones.filter((zone) => details.pickupFees[zone.id] !== undefined);
 ---
 
 <TourSection id="tour-pickup-title" title="Recogida en el hotel" intro={intro}>
-	<div class="rounded-[1.75rem] border border-border/60 px-5 py-2 sm:px-7">
-		<table class="w-full text-left text-[15px] leading-normal">
+	<div class="rounded-[1.75rem] border border-border/60 px-3 py-2 sm:px-7">
+		<table class="w-full text-left text-sm leading-normal sm:text-[15px]">
 			<caption class="sr-only">{`Precio de la recogida por zona para ${details.title}`}</caption>
 			<thead>
 				<tr>
 					<th scope="col" class:list={[!showTotal && 'w-3/5', 'pt-3.5 pb-2 pr-4 text-xs font-medium text-muted']}>Zona</th>
 					<th scope="col" class="pt-3.5 pb-2 text-xs font-medium text-muted">{showTotal ? 'Traslado' : 'Por persona'}</th>
-					{showTotal && <th scope="col" class="pt-3.5 pb-2 pl-3 text-xs font-medium text-muted">{details.destination.id === 'santo-domingo' ? 'Total por persona' : 'Total por adulto'}</th>}
+					{showTotal && <th scope="col" class="pt-3.5 pb-2 pl-3 text-xs font-medium text-muted">{vehicle ? 'Total por vehículo' : child ? 'Total con traslado' : 'Total por persona'}</th>}
 				</tr>
 			</thead>
 			<tbody>
@@ -36,14 +36,27 @@ const servedZones = pickupZones.filter((zone) => details.pickupFees[zone.id] !==
 					<tr class="border-t border-border/60">
 						<th scope="row" class="py-3.5 pr-4 align-top font-medium text-primary">{zone.name}</th>
 						<td class="py-3.5 align-top text-secondary tabular-nums">{showTotal && details.pickupFees[zone.id] > 0 ? formatPrice(details.pickupFees[zone.id]) : pickupFeeLabel(details.pickupFees[zone.id])}</td>
-						{showTotal && <td class="py-3.5 pl-3 align-top font-medium text-primary tabular-nums">{formatPrice(details.price + details.pickupFees[zone.id])}</td>}
+						{showTotal && (
+							<td class="py-3.5 pl-3 align-top font-medium text-primary tabular-nums">
+								{formatPrice(details.price + details.pickupFees[zone.id])}{child && ' adulto'}
+								{child && (
+									<span class="block text-xs font-normal text-secondary">{formatPrice(child.amount + details.pickupFees[zone.id])} niño</span>
+								)}
+							</td>
+						)}
 					</tr>
 				))}
 			</tbody>
 		</table>
+		{(details.tour.slug.startsWith('buggies') || details.tour.slug === 'speed-boat') && (
+			<p class="border-t border-border/60 py-3 text-xs text-secondary">
+				El precio cubre dos plazas en {details.tour.slug === 'speed-boat' ? 'lancha doble' : 'buggy doble'}. Consulta el precio si vas sin acompañante.
+			</p>
+		)}
+		{child && <p class="border-t border-border/60 py-3 text-xs text-secondary">Tarifa infantil de {child.fromAge} a {child.toAge} años.</p>}
 	</div>
 	<p class="mt-5 text-[15px] text-secondary max-lg:text-center">
-		Te recogemos {pickupWindow.charAt(0).toLowerCase() + pickupWindow.slice(1)}. Te confirmamos la hora exacta después de reservar y la verás en tu boleto.
+		{details.pickupFrom && `Te recogemos ${pickupWindow.charAt(0).toLowerCase() + pickupWindow.slice(1)}.`} Te confirmamos la hora exacta después de reservar y la verás en tu boleto.
 	</p>
 	<p class="mt-4 max-lg:text-center">
 		<UnderlineLink href={routes.pickupZones} tone="accent">Busca tu hotel en las zonas de recogida</UnderlineLink>

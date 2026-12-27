@@ -83,8 +83,8 @@ const hoverZoom = 'transition-transform duration-700 ease-smooth motion-safe:gro
 				</a>
 			</h3>
 			<p class="mt-1 text-sm text-white/85 drop-shadow-md">
-				<span class="mr-1 font-display text-lg font-semibold tracking-[-0.02em] text-white">{price}</span>
-				{priceUnit}
+				<span data-tour-price class="mr-1 font-display text-lg font-semibold tracking-[-0.02em] text-white">{price}</span>
+				<span data-tour-unit>{priceUnit}</span>
 			</p>
 			<ul class="mt-2.5 flex flex-wrap justify-center gap-x-3 gap-y-1 text-xs text-white/85">
 				<li class="flex items-center gap-1.5">
@@ -93,7 +93,7 @@ const hoverZoom = 'transition-transform duration-700 ease-smooth motion-safe:gro
 				</li>
 				<li class="flex items-center gap-1.5">
 					<MapPin size={14} stroke-width={1.75} class="shrink-0 text-white/70" aria-hidden="true" />
-					{departure}
+					<span data-tour-departure>{departure}</span>
 				</li>
 			</ul>
 		</div>

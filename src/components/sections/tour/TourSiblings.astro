@@ -4,7 +4,6 @@ import TourCard from '../../ui/cards/TourCard.astro';
 import UnderlineLink from '../../ui/UnderlineLink.astro';
 import { destinationHref } from '../../../data/tours/destinations';
 import {
-	destinationToursTitle,
 	durationCategoryLabels,
 	scheduleLabel,
 	siblingToursTitle,
@@ -24,8 +23,6 @@ interface Props {
 const { details } = Astro.props;
 const { destination } = details;
 const siblings = siblingTourDetails(details);
-const toursTitle = destinationToursTitle(destination);
-const allToursLabel = `Ver todas las ${toursTitle.charAt(0).toLowerCase()}${toursTitle.slice(1)}`;
 ---
 
 {siblings.length > 0 && (
@@ -55,7 +52,7 @@ const allToursLabel = `Ver todas las ${toursTitle.charAt(0).toLowerCase()}${tour
 			) : destination.id === 'santo-domingo' ? (
 				<UnderlineLink href={`${destinationHref(destination)}#comparar`} tone="accent">Comparar la Clásica y la VIP desde tu hotel</UnderlineLink>
 			) : (
-				<UnderlineLink href={destinationHref(destination)} tone="accent">{allToursLabel}</UnderlineLink>
+				<UnderlineLink href={`${destinationHref(destination)}#comparar`} tone="accent">Comparar precios y horarios desde tu hotel</UnderlineLink>
 			)}
 		</p>
 	</PageSection>
