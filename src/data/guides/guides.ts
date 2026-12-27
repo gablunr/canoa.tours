@@ -2,6 +2,8 @@ import type { SiteImage } from '../../lib/images';
 import { latestDate } from '../../lib/format';
 import { publishedGuideRows } from '../../lib/guides/published-guides';
 import { destinationHref, destinations, findDestination, type DestinationId } from '../tours/destinations';
+import { santoContentDate } from '../tours/santo-domingo';
+import { needsZonaColonialUpdate, zonaColonialSlug } from './zona-colonial';
 import { saonaContentDate } from '../tours/saona';
 import { routes } from '../site/routes';
 
@@ -33,6 +35,11 @@ export const guidesIntro =
 const siloIds = new Set<string>(['general', ...destinations.map((destination) => destination.id)]);
 const isGuideSilo = (silo: string): silo is GuideSilo => siloIds.has(silo);
 
+const editorialUpdates = new Map([
+	['que-llevar-a-isla-saona', saonaContentDate],
+	[zonaColonialSlug, santoContentDate],
+]);
+
 export const guides: Guide[] = publishedGuideRows.flatMap((row) =>
 	isGuideSilo(row.silo)
 		? [
@@ -40,12 +47,14 @@ export const guides: Guide[] = publishedGuideRows.flatMap((row) =>
 					slug: row.slug,
 					silo: row.silo,
 					title: row.title,
-					description: row.description,
+					description: needsZonaColonialUpdate(row.slug, row.updatedAt)
+						? 'Ruta a pie de 90 minutos por la Zona Colonial de Santo Domingo, con mapa, paradas gratuitas y excursiones desde Punta Cana.'
+						: row.description,
 					image: row.image,
 					imageAlt: row.imageAlt,
-					readingMinutes: row.readingMinutes,
+					readingMinutes: needsZonaColonialUpdate(row.slug, row.updatedAt) ? 6 : row.readingMinutes,
 					publishedAt: row.publishedAt,
-					updatedAt: row.slug === 'que-llevar-a-isla-saona' ? latestDate([row.updatedAt, saonaContentDate]) : row.updatedAt,
+					updatedAt: latestDate([row.updatedAt, editorialUpdates.get(row.slug) ?? row.updatedAt]),
 					featured: row.featured,
 				},
 			]

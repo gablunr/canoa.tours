@@ -1,0 +1,45 @@
+---
+import { ArrowUpRight } from '@lucide/astro';
+
+const stops = [
+	{ place: 'Plaza de España', minutes: 15, note: 'Busca los dos pisos de arcos del Alcázar de Colón.' },
+	{ place: 'Calle Las Damas', minutes: 25, note: 'Baja por la calle hasta la entrada de la Fortaleza Ozama.' },
+	{ place: 'Parque Colón', minutes: 20, note: 'Rodea la Catedral para ver la portada de la calle Arzobispo Meriño.' },
+	{ place: 'Calle El Conde', minutes: 30, note: 'Sigue la peatonal hasta la Puerta del Conde o para en un café.' },
+];
+const minutes = stops.reduce((sum, stop) => sum + stop.minutes, 0);
+const place = (name: string) => `${name}, Zona Colonial, Santo Domingo, República Dominicana`;
+const directions = new URLSearchParams({
+	api: '1',
+	origin: place('Plaza de España'),
+	waypoints: [place('Fortaleza Ozama'), place('Parque Colón')].join('|'),
+	destination: place('Puerta del Conde'),
+	travelmode: 'walking',
+});
+---
+
+<figure class="mb-7 rounded-3xl bg-primary p-5 text-white sm:p-8">
+	<figcaption>
+		<span class="text-sm font-medium text-teal-200">Paseo por libre · Sin entradas</span>
+		<span class="mt-1 block font-display text-2xl leading-tight font-semibold tracking-tight">La Zona Colonial en {minutes} minutos</span>
+	</figcaption>
+	<ol class="mt-6 list-none pl-0 sm:grid sm:grid-cols-4">
+		{stops.map(({ place, minutes, note }, index) => (
+			<li class="relative mt-0 grid grid-cols-[2rem_minmax(0,1fr)] items-start gap-x-4 pb-5 last:pb-0 sm:block sm:pr-4 sm:pb-0 sm:last:pr-0">
+				{index < stops.length - 1 && <span aria-hidden="true" class="absolute top-4 left-4 h-full border-l border-dashed border-teal-300/60 sm:h-auto sm:w-full sm:border-t sm:border-l-0"></span>}
+				<span aria-hidden="true" class="relative grid size-8 place-items-center rounded-full bg-teal-100 text-sm font-semibold text-primary">{index + 1}</span>
+				<div class="pt-1 sm:pt-4">
+					<p class="text-base leading-6 font-semibold">{place}</p>
+					<p class="text-sm text-teal-200">{minutes} min</p>
+					<p class="mt-1 text-sm leading-relaxed text-white/85">{note}</p>
+				</div>
+			</li>
+		))}
+	</ol>
+	<div class="mt-6 flex flex-wrap items-center gap-4 border-t border-white/15 pt-5">
+		<p class="min-w-[12rem] flex-1 text-sm leading-relaxed text-white/80">Son tiempos orientativos para caminar y hacer fotos. Si entras en un museo, reserva más tiempo.</p>
+		<a href={`https://www.google.com/maps/dir/?${directions}`} class="inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-4 text-sm font-medium text-primary no-underline hover:bg-teal-100">
+			Ver ruta en Google Maps <ArrowUpRight size={16} aria-hidden="true" />
+		</a>
+	</div>
+</figure>

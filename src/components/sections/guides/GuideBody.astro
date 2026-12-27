@@ -3,6 +3,8 @@ import GlassAccordion from '../../ui/GlassAccordion.astro';
 import UnderlineLink from '../../ui/UnderlineLink.astro';
 import TourCard from '../../ui/cards/TourCard.astro';
 import WhatsAppClosing from '../document/WhatsAppClosing.astro';
+import ZonaColonialWalk from './ZonaColonialWalk.astro';
+import { zonaColonialSlug } from '../../../data/guides/zona-colonial';
 import GuideBlocks from './GuideBlocks.astro';
 import { destinationHref, findDestination } from '../../../data/tours/destinations';
 import type { GuideContent } from '../../../data/guides/guide-content';
@@ -36,6 +38,9 @@ const guideTour = content.tour;
 const guideTourDetails = guideTour && tourDetails.find((details) => details.destination.id === guideTour.destinationId && details.tour.slug === guideTour.tourSlug);
 const tour = guideTourDetails && tourCardSummary(guideTourDetails);
 const tourDestination = guideTour && findDestination(guideTour.destinationId);
+const comparisonLabel = tourDestination?.id === 'santo-domingo'
+	? 'Comparar la Clásica y la VIP desde tu hotel'
+	: tourDestination?.id === 'isla-saona' ? 'Comparar excursiones a Isla Saona con recogida' : undefined;
 ---
 
 <div class="px-4 pt-14 pb-4 sm:px-6 md:pt-20 md:pb-8">
@@ -77,9 +82,10 @@ const tourDestination = guideTour && findDestination(guideTour.destinationId);
 			</div>
 
 			<div class="document-content">
-				{content.sections.map((section) => (
+				{content.sections.map((section, index) => (
 					<Fragment>
 						<h2 id={anchorFor(section.title)}>{section.title}</h2>
+						{guide.slug === zonaColonialSlug && index === 0 && <ZonaColonialWalk />}
 						<GuideBlocks blocks={section.blocks} />
 					</Fragment>
 				))}
@@ -91,8 +97,8 @@ const tourDestination = guideTour && findDestination(guideTour.destinationId);
 						<h2 id="guide-tour-title" class="text-2xl leading-[1.1] font-semibold tracking-[-0.03em] text-primary">La excursión de esta guía</h2>
 						<p class="mt-3 text-[15px] leading-relaxed text-pretty text-secondary">{content.tour.note}</p>
 						<p class="mt-5">
-							{tourDestination.id === 'isla-saona' ? (
-								<UnderlineLink href={`${destinationHref(tourDestination)}#comparar`} tone="accent">Comparar excursiones a Isla Saona con recogida</UnderlineLink>
+							{comparisonLabel ? (
+								<UnderlineLink href={`${destinationHref(tourDestination)}#comparar`} tone="accent">{comparisonLabel}</UnderlineLink>
 							) : (
 								<UnderlineLink href={destinationHref(tourDestination)} tone="accent">{`Ver todas las ${lowerFirst(destinationToursTitle(tourDestination))}`}</UnderlineLink>
 							)}

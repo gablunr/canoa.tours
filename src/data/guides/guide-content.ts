@@ -1,6 +1,7 @@
 import type { QuestionAndAnswer } from '../../lib/seo/structured-data';
 import { publishedGuideRows } from '../../lib/guides/published-guides';
 import { renderGuideContent } from '../../lib/guides/render-guide-content';
+import { needsZonaColonialUpdate, reviseZonaColonial } from './zona-colonial';
 import { vipPassengers } from '../tours/saona';
 import type { DestinationId } from '../tours/destinations';
 
@@ -29,6 +30,7 @@ export interface GuideContent {
 
 export const guideContents: Record<string, GuideContent> = Object.fromEntries(publishedGuideRows.map((row) => {
 	const content = renderGuideContent(row);
+	if (needsZonaColonialUpdate(row.slug, row.updatedAt)) return [row.slug, reviseZonaColonial(content)];
 	if (row.slug === 'que-llevar-a-isla-saona') {
 		for (const section of content.sections) {
 			for (const block of section.blocks) {
