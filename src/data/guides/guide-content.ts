@@ -1,3 +1,10 @@
+import { reviseSamana, needsSamanaUpdate } from './samana';
+import { reviseCatalina } from './catalina';
+import { fiestaGuideSlug, reviseFiesta } from './fiesta';
+import { planningSlug, buggyGuideSlug, revisePlanning, reviseBuggyGuide } from './planning';
+import { catalinaContentDate } from '../tours/catalina';
+import { fiestaContentDate } from '../tours/fiesta';
+import { adventureContentDate } from '../tours/aventura';
 import type { QuestionAndAnswer } from '../../lib/seo/structured-data';
 import { publishedGuideRows } from '../../lib/guides/published-guides';
 import { renderGuideContent } from '../../lib/guides/render-guide-content';
@@ -30,6 +37,11 @@ export interface GuideContent {
 
 export const guideContents: Record<string, GuideContent> = Object.fromEntries(publishedGuideRows.map((row) => {
 	const content = renderGuideContent(row);
+	if (needsSamanaUpdate(row.slug, row.updatedAt)) return [row.slug, reviseSamana(content)];
+	if (row.slug === fiestaGuideSlug && row.updatedAt < fiestaContentDate) return [row.slug, reviseFiesta(content)];
+	if (row.slug === 'snorkel-o-buceo-en-isla-catalina' && row.updatedAt < catalinaContentDate) return [row.slug, reviseCatalina(content)];
+	if (row.slug === planningSlug && row.updatedAt < adventureContentDate) return [row.slug, revisePlanning(content)];
+	if (row.slug === buggyGuideSlug && row.updatedAt < adventureContentDate) return [row.slug, reviseBuggyGuide(content)];
 	if (needsZonaColonialUpdate(row.slug, row.updatedAt)) return [row.slug, reviseZonaColonial(content)];
 	if (row.slug === 'que-llevar-a-isla-saona') {
 		for (const section of content.sections) {

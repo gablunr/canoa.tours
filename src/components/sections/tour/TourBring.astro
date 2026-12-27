@@ -1,4 +1,7 @@
 ---
+import UnderlineLink from '../../ui/UnderlineLink.astro';
+import { guideHref, guides } from '../../../data/guides/guides';
+import { buggyGuideSlug, planningSlug } from '../../../data/guides/planning';
 import TourSection from './TourSection.astro';
 import type { TourDetails } from '../../../data/tours/tours';
 
@@ -7,10 +10,14 @@ interface Props {
 }
 
 const { details } = Astro.props;
+const key = details.productKey;
+const related = key.startsWith('aventura/buggies') ? buggyGuideSlug : key === 'fiesta/coco-bongo' ? 'que-saber-antes-de-ir-a-coco-bongo' : key === 'aventura/safari' ? planningSlug : undefined;
+const guide = guides.find(({ slug }) => slug === related);
 ---
 
 <TourSection id="tour-bring-title" title="Qué llevar">
 	<ul class="flex flex-wrap gap-2 max-lg:justify-center">
 		{details.bring.map((item) => <li class="rounded-full bg-chip px-3.5 py-2 text-[13px] font-medium text-secondary">{item}</li>)}
 	</ul>
+	{guide && <p class="mt-4 max-lg:text-center"><UnderlineLink href={guideHref(guide)} tone="accent">{guide.title}</UnderlineLink></p>}
 </TourSection>

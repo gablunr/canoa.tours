@@ -1,3 +1,10 @@
+import { fiestaGuideSlug } from './fiesta';
+import { samanaGuideSlug } from './samana';
+import { planningSlug, buggyGuideSlug } from './planning';
+import { catalinaContentDate } from '../tours/catalina';
+import { fiestaContentDate } from '../tours/fiesta';
+import { samanaContentDate } from '../tours/samana';
+import { adventureContentDate } from '../tours/aventura';
 import type { SiteImage } from '../../lib/images';
 import { latestDate } from '../../lib/format';
 import { publishedGuideRows } from '../../lib/guides/published-guides';
@@ -13,6 +20,7 @@ export interface Guide {
 	slug: string;
 	silo: GuideSilo;
 	title: string;
+	seoTitle?: string;
 	description: string;
 	image: SiteImage;
 	imageAlt: string;
@@ -30,15 +38,45 @@ export interface GuideGroup {
 }
 
 export const guidesIntro =
-	'Qué llevar, cuándo ir, cuánto cuesta cada excursión y cómo elegir entre una y otra. Lo que conviene saber antes de reservar en Punta Cana, ordenado por destino.';
+	'Organiza tus días en Punta Cana, compara rutas y prepara la mochila. Consulta los días de salida y qué llevar en cada salida.';
 
 const siloIds = new Set<string>(['general', ...destinations.map((destination) => destination.id)]);
 const isGuideSilo = (silo: string): silo is GuideSilo => siloIds.has(silo);
 
 const editorialUpdates = new Map([
+	[samanaGuideSlug, samanaContentDate],
+	[fiestaGuideSlug, fiestaContentDate],
+	['snorkel-o-buceo-en-isla-catalina', catalinaContentDate],
+	[planningSlug, adventureContentDate],
+	[buggyGuideSlug, adventureContentDate],
 	['que-llevar-a-isla-saona', saonaContentDate],
 	[zonaColonialSlug, santoContentDate],
 ]);
+
+const copy: Record<string, Partial<Pick<Guide, 'title' | 'seoTitle' | 'description' | 'readingMinutes'>>> = {
+	[samanaGuideSlug]: {
+		title: 'Un día en Samaná desde Punta Cana, El Limón o 3 Maravillas',
+		seoTitle: '¿Vale la pena ir a Samaná desde Punta Cana?',
+		description: 'Compara las dos rutas en barco a Cayo Levantado. Elige entre la cascada El Limón y Montaña Redonda con Playa Esmeralda o ballenas en temporada.',
+		readingMinutes: 4,
+	},
+	[fiestaGuideSlug]: {
+		title: 'Qué llevar a Coco Bongo Punta Cana y a qué hora llegar',
+		seoTitle: 'Coco Bongo Punta Cana, horarios, ropa y documentos',
+		description: 'Antes de salir de fiesta en Punta Cana, revisa qué ropa y documento llevar a Coco Bongo, qué incluye tu entrada y cómo volver al hotel.',
+		readingMinutes: 3,
+	},
+	'snorkel-o-buceo-en-isla-catalina': {
+		description: 'Compara snorkel, bautismo y buceo certificado en Isla Catalina. Qué ves en cada parada, cuánto tiempo tienes en la playa y cómo organizar un grupo mixto.',
+		readingMinutes: 4,
+	},
+	[buggyGuideSlug]: { readingMinutes: 2 },
+	[planningSlug]: {
+		seoTitle: 'Excursiones en Punta Cana en 5, 7 o 10 días',
+		description: 'Cuántas excursiones hacer en Punta Cana en 5, 7 o 10 días. Organiza tu semana según los días de salida y la duración de cada tour.',
+		readingMinutes: 4,
+	},
+};
 
 export const guides: Guide[] = publishedGuideRows.flatMap((row) =>
 	isGuideSilo(row.silo)
@@ -56,6 +94,7 @@ export const guides: Guide[] = publishedGuideRows.flatMap((row) =>
 					publishedAt: row.publishedAt,
 					updatedAt: latestDate([row.updatedAt, editorialUpdates.get(row.slug) ?? row.updatedAt]),
 					featured: row.featured,
+					...((editorialUpdates.get(row.slug) ?? row.updatedAt) > row.updatedAt && copy[row.slug]),
 				},
 			]
 		: [],
@@ -79,7 +118,7 @@ export const guideReadingTime = (guide: Guide) => `${guide.readingMinutes} min d
 
 export const guideCountLabel = (count: number) => `${count} ${count === 1 ? 'guía' : 'guías'}`;
 
-export const featuredGuide: Guide | undefined = guides.find((guide) => guide.featured) ?? guides[0];
+export const featuredGuide: Guide | undefined = guides.find((guide) => guide.slug === planningSlug) ?? guides.find((guide) => guide.featured) ?? guides[0];
 
 const siloOrder: GuideSilo[] = ['general', ...destinations.map((destination) => destination.id)];
 
