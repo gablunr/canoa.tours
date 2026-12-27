@@ -1,4 +1,5 @@
 ---
+import HotelFinder from '../components/sections/document/HotelFinder.astro';
 import Layout from '../layouts/Layout.astro';
 import DocumentHeader from '../components/sections/document/DocumentHeader.astro';
 import DocumentBody from '../components/sections/document/DocumentBody.astro';
@@ -6,7 +7,7 @@ import WhatsAppClosing from '../components/sections/document/WhatsAppClosing.ast
 import { documentHref } from '../data/pages/documents';
 import { getHelpDocument } from '../data/pages/help';
 import { helpLinks } from '../data/site/navigation';
-import { destinationHref, destinations, findDestination } from '../data/tours/destinations';
+import { destinationHref, destinations } from '../data/tours/destinations';
 import { formatPrice } from '../lib/format';
 import { destinationTourDetails, tourDetails, type TourDetails } from '../data/tours/tours';
 import { publishedPickupZones, type PublishedPickupZone } from '../lib/tours/published-tours';
@@ -22,23 +23,15 @@ function extraChargeText(zone: PublishedPickupZone) {
 	const charged = served.filter((details) => details.pickupFees[zone.slug] > 0);
 	const free = served.filter((details) => !charged.includes(details));
 
-	if (served.length === 0) return 'No hay recogida en ninguna excursión';
-	if (charged.length === 0) return 'No, en ninguna excursión';
-	if (free.length === 0) return 'Sí, en todas las excursiones';
-	return free.length <= charged.length ? `Sí, salvo en ${shortNames(free)}` : `Solo en ${shortNames(charged)}`;
+	if (!served.length) return 'Consúltanos antes de reservar';
+	if (!charged.length) return `Incluida en ${shortNames(free)}`;
+	if (!free.length) return `Con suplemento en ${shortNames(charged)}`;
+	return free.length <= charged.length
+		? `Incluida en ${shortNames(free)}. El resto de salidas disponibles en esta zona tienen suplemento`
+		: `Con suplemento en ${shortNames(charged)}. En las demás salidas disponibles en la zona está incluida`;
 }
 
-const paidEverywhere = destinations.filter((destination) => {
-	const tours = destinationTourDetails(destination);
-	return tours.length > 0 && tours.every((details) => Object.values(details.pickupFees).every((fee) => fee > 0));
-});
-
-const paidEverywhereSentence =
-	paidEverywhere.length > 0
-		? ` En ${listFormat.format(paidEverywhere.map((destination) => destination.name))} el transporte se cobra aparte en todas las zonas, porque hay clientes que se hospedan cerca del embarque y no lo necesitan.`
-		: '';
-
-const comparisons = [findDestination('isla-saona'), findDestination('santo-domingo')].map((destination) => ({
+const comparisons = destinations.filter(({ kind }) => kind === 'place').map((destination) => ({
 	name: destination.name,
 	tours: destinationTourDetails(destination),
 	href: `${destinationHref(destination)}#comparar`,
@@ -46,13 +39,17 @@ const comparisons = [findDestination('isla-saona'), findDestination('santo-domin
 }));
 
 function pickupFeeText(zone: PublishedPickupZone, { name, tours }: (typeof comparisons)[number]) {
-	const fees = tours.map((tour) => tour.pickupFees[zone.slug]).filter((fee) => fee !== undefined);
-	if (fees.length === 0) return `Sin recogida para ${name}.`;
-	const min = Math.min(...fees);
-	const max = Math.max(...fees);
-	if (max === 0) return `La recogida para ${name} está incluida.`;
-	const amount = min === max ? formatPrice(min) : `de ${formatPrice(min)} a ${formatPrice(max)}`;
-	return `Para ${name}, ${amount} por persona.`;
+	const served = tours.filter((tour) => tour.pickupFees[zone.slug] !== undefined);
+	if (!served.length) return `Sin recogida para ${name}.`;
+	if (served.length < tours.length || new Set(served.map((tour) => tour.pickupFees[zone.slug])).size > 1) {
+		return served.map((tour) => {
+			const fee = tour.pickupFees[zone.slug];
+			return `${tour.shortName}, ${fee ? formatPrice(fee) + ' por persona' : 'incluida'}.`;
+		}).join(' ');
+	}
+	const fees = served.map((tour) => tour.pickupFees[zone.slug]);
+	const [fee] = fees;
+	return fee ? `Para ${name}, ${formatPrice(fee)} por persona.` : `La recogida para ${name} está incluida.`;
 }
 
 const zones = publishedPickupZones.map((zone) => ({
@@ -65,7 +62,7 @@ const zoneSections = publishedPickupZones.map((zone) => ({ slug: zone.slug, text
 const tableHeadings = ['Zona', '¿Se paga aparte la recogida?'];
 const exactPriceSentence = 'El precio exacto de la recogida desde tu zona está en la ficha de cada tour.';
 const hotelListLabel = 'Hoteles de la zona:';
-const onlyHotelSentence = (hotelName: string) => `El único hotel de la zona es el ${hotelName}.`;
+const onlyHotelSentence = (hotelName: string) => `Hotel de referencia en esta zona: ${hotelName}.`;
 
 const hotelsText = (zone: PublishedPickupZone) => {
 	if (zone.hotels.length === 1) return [onlyHotelSentence(zone.hotels[0].name)];
@@ -78,8 +75,7 @@ const composedText = [
 	...zones.flatMap(({ zone, extraCharge, fees }) => [zone.name, extraCharge, ...fees]),
 	...comparisons.map(({ label }) => label),
 	exactPriceSentence,
-	paidEverywhereSentence,
-	...publishedPickupZones.flatMap((zone) => [zone.name, zone.description ?? '', ...hotelsText(zone)]),
+	...publishedPickupZones.flatMap((zone) => [zone.name, ...hotelsText(zone)]),
 ].join(' ');
 ---
 
@@ -90,7 +86,9 @@ const composedText = [
 	modifiedAt={helpDocument.data.updatedAt}
 >
 	<article data-document>
-		<DocumentHeader entry={helpDocument} composedText={composedText} />
+		<DocumentHeader entry={helpDocument} composedText={composedText}>
+			<HotelFinder />
+		</DocumentHeader>
 		<DocumentBody entry={helpDocument} relatedTitle="Más ayuda" relatedLinks={helpLinks} extraSections={zoneSections}>
 			<div class="document-content">
 				<table>
@@ -103,8 +101,8 @@ const composedText = [
 					</thead>
 					<tbody>
 						{zones.map(({ zone, extraCharge, fees }) => (
-							<tr>
-								<td>{zone.name}</td>
+							<tr id={`tarifas-${zone.slug}`} class="scroll-mt-32 target:bg-surface">
+								<td><a href={`#${zone.slug}`}>{zone.name}</a></td>
 								<td>
 									{extraCharge}.
 									{fees.map((fee) => <span class="block text-primary">{fee}</span>)}
@@ -113,7 +111,7 @@ const composedText = [
 						))}
 					</tbody>
 				</table>
-				<p>{exactPriceSentence}{paidEverywhereSentence}</p>
+				<p>{exactPriceSentence}</p>
 				<ul>
 					{comparisons.map(({ href, label }) => <li><a href={href}>{label}</a></li>)}
 				</ul>
@@ -121,15 +119,16 @@ const composedText = [
 				{publishedPickupZones.map((zone) => (
 					<>
 						<h2 id={zone.slug}>{zone.name}</h2>
-						{zone.description && <p>{zone.description}</p>}
-						{zone.hotels.length === 1 && <p>{onlyHotelSentence(zone.hotels[0].name)}</p>}
+						{zone.slug === 'bayahibe' && <p>Si estás cerca del puerto de Bayahíbe, consulta las <a href="/isla-saona#comparar">salidas a Isla Saona sin traslado</a>.</p>}
+						<p><a href={`#tarifas-${zone.slug}`}>Ver precios de recogida en {zone.name}</a></p>
+						{zone.hotels.length === 1 && <p data-hotel-name={zone.hotels[0].name} data-zone={zone.name} data-zone-slug={zone.slug}>{onlyHotelSentence(zone.hotels[0].name)}</p>}
 						{zone.hotels.length > 1 && (
 							<>
 								<p>{hotelListLabel}</p>
 								<div class="hotel-list">
 									<ul>
 										{zone.hotels.map((hotel) => (
-											<li>{hotel.name}</li>
+											<li data-hotel-name={hotel.name} data-zone={zone.name} data-zone-slug={zone.slug}>{hotel.name}</li>
 										))}
 									</ul>
 								</div>
@@ -138,11 +137,13 @@ const composedText = [
 					</>
 				))}
 			</div>
-			<WhatsAppClosing
-				title="¿No encuentras tu hotel?"
-				text="Si te hospedas en un apartamento, una casa vacacional o un hotel que no está en la lista, escríbenos con la dirección. Te confirmamos la zona y el precio de la recogida antes de que reserves."
-				message="Hola, me hospedo en [nombre del alojamiento y dirección]. ¿En qué zona de recogida queda?"
-			/>
+			<div id="consultar-hotel" class="scroll-mt-32">
+				<WhatsAppClosing
+					title="¿No encuentras tu hotel?"
+					text="Si te hospedas en un apartamento, una casa vacacional o un hotel que no está en la lista, escríbenos con la dirección. Te confirmamos la zona y el precio de la recogida antes de que reserves."
+					message="Hola, me hospedo en [nombre del alojamiento y dirección]. ¿En qué zona de recogida queda?"
+				/>
+			</div>
 		</DocumentBody>
 	</article>
 </Layout>
