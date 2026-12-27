@@ -77,7 +77,7 @@ export async function createCheckoutSession(input: {
 	const metadata = { booking_id: input.bookingId, booking_code: input.bookingCode, kind: 'deposit', browser_key: input.browserKey };
 	const paymentDescription = input.payInFull
 		? `Reserva ${input.bookingCode}. Pago completo de la excursión.`
-		: `Reserva ${input.bookingCode}. Pago al reservar, el resto se paga el día del tour.`;
+		: `Reserva ${input.bookingCode}. Anticipo de la excursión.`;
 
 	const session = await stripe.checkout.sessions.create(
 		{

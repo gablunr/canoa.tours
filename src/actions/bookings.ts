@@ -176,6 +176,11 @@ async function priceSelection(selection: BookingSelection): Promise<PricedSelect
 	const prices = tourPrices(bookable);
 	if (!prices) throw bookingActionError('product_not_available');
 
+	const vehicle = bookable.product.pricing_mode === 'per_group' && bookable.product.destination_slug === 'aventura-punta-cana';
+	const passengers = selection.adults + selection.children;
+	if ((vehicle && passengers !== bookable.product.max_group_size) || (selection.productKey === 'aventura/parasailing' && passengers % 2 !== 0)) {
+		throw new ActionError({ code: 'BAD_REQUEST', message: 'Para otra combinación de plazas, consulta con el equipo antes de reservar.' });
+	}
 	const maxGroupSize = bookingGroupLimit(selection.productKey, bookable.product.max_group_size);
 	if (maxGroupSize !== null && selection.adults + selection.children + selection.infants > maxGroupSize) {
 		throw bookingActionError('group_too_large');
@@ -197,6 +202,7 @@ async function priceSelection(selection: BookingSelection): Promise<PricedSelect
 		depositType: bookable.product.deposit_type,
 		depositValue: Number(bookable.product.deposit_value),
 		pickupFeePerPerson: pickup.feePerPerson,
+		pickupPerGroup: vehicle,
 		insurance: selection.insurance,
 		insurancePricePerPerson: bookingPolicy.cancellationInsurancePrice,
 		coupon: coupon && couponValid ? { type: coupon.discount_type, value: Number(coupon.discount_value) } : null,
@@ -335,7 +341,13 @@ export const bookings = {
 				});
 				if (error) throw error;
 
-				return { days: (data ?? []).map((day) => ({ date: day.tour_date, available: day.available, bookable: day.bookable })) };
+				return {
+					days: (data ?? []).map((day) => ({
+						date: day.tour_date,
+						available: day.available,
+						bookable: day.bookable,
+					})),
+				};
 			} catch (error) {
 				throw toActionError(error);
 			}

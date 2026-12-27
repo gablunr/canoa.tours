@@ -10,6 +10,7 @@ export interface QuoteInput {
 	depositType: 'fixed' | 'percent';
 	depositValue: number;
 	pickupFeePerPerson: number | null;
+	pickupPerGroup?: boolean;
 	insurance: boolean;
 	insurancePricePerPerson: number;
 	coupon: { type: 'fixed' | 'percent'; value: number } | null;
@@ -67,8 +68,9 @@ export function quoteBooking(input: QuoteInput): Quote {
 
 	const pickupPending = input.pickupFeePerPerson === null;
 	const pickupUnitCents = pickupPending ? 0 : toCents(input.pickupFeePerPerson ?? 0);
-	const pickupCents = pickupUnitCents * payingPeople;
-	if (pickupCents > 0) lines.push({ key: 'pickup', quantity: payingPeople, unitCents: pickupUnitCents });
+	const pickupUnits = isGroup && input.pickupPerGroup ? 1 : payingPeople;
+	const pickupCents = pickupUnitCents * pickupUnits;
+	if (pickupCents > 0) lines.push({ key: 'pickup', quantity: pickupUnits, unitCents: pickupUnitCents });
 
 	const insuranceUnitCents = toCents(input.insurancePricePerPerson);
 	const insuranceCents = input.insurance ? insuranceUnitCents * payingPeople : 0;

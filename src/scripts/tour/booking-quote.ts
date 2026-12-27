@@ -1,6 +1,7 @@
 import { actions } from 'astro:actions';
 import { formatPrice } from '../../lib/format';
-import type { Quote, QuoteLine } from '../../lib/booking/pricing';
+import type { Quote } from '../../lib/booking/pricing';
+import { summaryRows, totalLabel, type SummaryContext } from '../../lib/booking/summary';
 
 export interface BookingSelection {
 	productKey: string;
@@ -81,37 +82,6 @@ export function createQuoteClient(delay = 400) {
 	return { request, cancel };
 }
 
-export interface SummaryContext {
-	hasPickup: boolean;
-	couponCode: string | null;
-}
-
-interface SummaryRow {
-	label: string;
-	amount: string;
-}
-
-const signedPrice = (amount: number) => (amount < 0 ? `-${formatPrice(Math.abs(amount))}` : formatPrice(amount));
-
-function lineLabel(line: QuoteLine, context: SummaryContext) {
-	if (line.key === 'adults') return `Adultos × ${line.quantity}`;
-	if (line.key === 'children') return `Niños × ${line.quantity}`;
-	if (line.key === 'group') return 'Grupo';
-	if (line.key === 'pickup') return `Recogida × ${line.quantity}`;
-	if (line.key === 'insurance') return `Seguro × ${line.quantity}`;
-	return context.couponCode ? `Cupón ${context.couponCode}` : 'Cupón';
-}
-
-function summaryRows(quote: Quote, context: SummaryContext): SummaryRow[] {
-	const rows = quote.lines.map((line) => ({ label: lineLabel(line, context), amount: signedPrice(line.amount) }));
-	if (!context.hasPickup || quote.lines.some((line) => line.key === 'pickup')) return rows;
-
-	const pickupRow = { label: 'Recogida', amount: quote.pickupPending ? 'Te lo confirmamos' : 'Sin cargo' };
-	const extrasStart = quote.lines.findIndex((line) => line.key === 'insurance' || line.key === 'discount');
-	const insertAt = extrasStart === -1 ? rows.length : extrasStart;
-	return [...rows.slice(0, insertAt), pickupRow, ...rows.slice(insertAt)];
-}
-
 export function renderSummary(summary: HTMLElement, quote: Quote, context: SummaryContext, pending: boolean) {
 	const list = summary.querySelector<HTMLElement>('[data-summary-lines]');
 	const template = summary.querySelector<HTMLTemplateElement>('template[data-summary-line]');
@@ -134,7 +104,7 @@ export function renderSummary(summary: HTMLElement, quote: Quote, context: Summa
 		if (target) target.textContent = formatPrice(amount);
 	}
 	const transferTotal = summary.querySelector('[data-transfer-total]');
-	if (transferTotal) transferTotal.textContent = quote.pickupPending ? 'Subtotal sin traslado' : 'Total';
+	if (transferTotal) transferTotal.textContent = totalLabel(quote);
 	const balanceRow = summary.querySelector<HTMLElement>('[data-summary-row="balance"]');
 	if (balanceRow) balanceRow.hidden = quote.balanceAmount <= 0;
 

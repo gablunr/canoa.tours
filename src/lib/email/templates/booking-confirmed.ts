@@ -21,7 +21,7 @@ export function bookingConfirmedEmail(details: BookingDetails, links: { ticketUr
 			...bookingSummaryDetails(details),
 			{ label: 'Total', value: formatMoney(details.total) },
 			{ label: paidOnlineLabel, value: formatMoney(details.depositAmount) },
-			{ label: 'A pagar el día del tour', value: paidInFull ? 'Nada, ya está pagado' : formatMoney(details.balanceAmount) },
+			{ label: 'Saldo pendiente', value: paidInFull ? 'Nada, ya está pagado' : formatMoney(details.balanceAmount) },
 			...(details.hasInsurance ? [{ label: 'Seguro de cancelación', value: 'Incluido' }] : []),
 		],
 		detailsAfter: [...pickupWindowNotice(details), ...pickupPendingNotice(details)],

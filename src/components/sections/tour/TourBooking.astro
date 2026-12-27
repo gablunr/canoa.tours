@@ -1,4 +1,6 @@
 ---
+import { samanaSeason } from '../../../data/tours/samana';
+import { balanceDue } from '../../../lib/tours/operator';
 import { Check, Minus, Plus } from '@lucide/astro';
 import Button from '../../ui/Button.astro';
 import UnderlineLink from '../../ui/UnderlineLink.astro';
@@ -30,9 +32,10 @@ interface Props {
 const { details } = Astro.props;
 const { whatsapp } = company;
 const isSaona = details.destination.id === 'isla-saona';
-const isSanto = details.destination.id === 'santo-domingo';
+const isPortTour = isSaona || details.pickupFees.bavaro > 0;
+const meetingRequest = isSaona ? 'el punto exacto de encuentro en el puerto de Bayahíbe' : 'el punto de encuentro y la hora límite de llegada';
 const portContact = whatsapp
-	? whatsappMessageHref(whatsapp, `Hola, quiero reservar ${details.title} sin traslado. ¿Me indican el punto exacto de encuentro en el puerto de Bayahíbe?`)
+	? whatsappMessageHref(whatsapp, `Hola, quiero reservar ${details.title} sin traslado. ¿Me indican ${meetingRequest}?`)
 	: `mailto:${company.email}`;
 const isSantoVip = details.productKey === 'santo-domingo/vip';
 const sameFare = usesAdultFareForChildren(details.productKey);
@@ -40,7 +43,9 @@ const child = sameFare ? { fromAge: 3, toAge: 11, amount: details.price } : deta
 const childLabel = sameFare ? santoFamilyFare : childPriceLabel(details);
 const daysLabel = scheduleLabel(details.days);
 const perGroup = details.pricePer === 'group';
+const commonFare = !perGroup && !child && details.minAge !== undefined && details.minAge > 0 && details.minAge < 18;
 const productKey = details.productKey;
+const doubleVehicle = perGroup && details.destination.id === 'aventura' && details.maxGroupSize === 2;
 const supportHref = whatsapp
 	? whatsappMessageHref(whatsapp, `Hola, quiero reservar ${details.title}.`)
 	: `mailto:${company.email}`;
@@ -68,17 +73,17 @@ const paymentChoices = [
 	{
 		value: 'deposit',
 		label: 'Pagar el depósito',
-		detail: `${formatPrice(initialQuote.depositAmount)} ahora y ${formatPrice(initialQuote.balanceAmount)} el día de la excursión`,
+		detail: `${formatPrice(initialQuote.depositAmount)} ahora y ${formatPrice(initialQuote.balanceAmount)} ${balanceDue(productKey)}`,
 	},
-	{ value: 'full', label: 'Pagar todo ahora', detail: formatPrice(initialQuote.total) },
+	{ value: 'full', label: 'Pagar la excursión ahora', detail: formatPrice(initialQuote.total) },
 ];
 
 const counters = [
-	{ name: 'adults', label: perGroup ? 'Personas' : 'Adultos', value: 2, min: 1, max: 30, invalidMessage: 'Tiene que ir al menos una persona.' },
+	{ name: 'adults', label: perGroup ? 'Personas' : commonFare ? 'Participantes' : 'Adultos', note: !child && details.minAge ? `Desde ${details.minAge} años` : undefined, value: 2, min: 1, max: perGroup ? details.maxGroupSize ?? 30 : 30, invalidMessage: 'Tiene que ir al menos una persona.' },
 	...(child
 		? [{ name: 'children', label: `Niños (${child.fromAge} a ${child.toAge})`, value: 0, min: 0, max: 20, invalidMessage: 'Revisa cuántos niños van.' }]
 		: []),
-	{ name: 'infants', label: 'Bebés', note: `Menores de ${child?.fromAge ?? 3}, gratis`, value: 0, min: 0, max: 10, invalidMessage: 'Revisa cuántos bebés van.' },
+	{ name: 'infants', label: 'Bebés', note: 'Gratis · Solo aviso', value: 0, min: 0, max: 10, invalidMessage: 'Revisa cuántos bebés van.' },
 ];
 
 const stepTitle = 'text-xs font-medium tracking-[0.08em] text-muted uppercase outline-none';
@@ -110,14 +115,17 @@ const glassControl =
 		novalidate
 		class="mt-6 grid grid-cols-[minmax(0,1fr)] gap-5"
 		data-product-key={productKey}
+		data-common-fare={commonFare ? '' : undefined}
 		data-passenger-limit={isSantoVip ? santoVipPassengers : undefined}
+		data-pickup-per-group={perGroup && details.destination.id === 'aventura' ? '' : undefined}
 		data-pricing-mode={perGroup ? 'per_group' : 'per_person'}
+		data-season={details.seasonal && JSON.stringify(details.seasonal)}
 		data-adult-price={details.price}
 		data-child-price={child?.amount ?? ''}
 		data-deposit-value={details.deposit}
 		data-insurance-price={bookingPolicy.cancellationInsurancePrice}
 	>
-		<div data-booking-unavailable hidden class="grid gap-3">
+		<div data-booking-unavailable data-nosnippet hidden class="grid gap-3">
 			<p class="text-[15px] leading-relaxed text-secondary">La reserva online no está disponible para esta excursión.</p>
 			<Button href={supportHref} variant="outline" size="lg" class="w-full">{supportLabel}</Button>
 		</div>
@@ -130,12 +138,12 @@ const glassControl =
 			<div class="grid gap-3">
 				{counters.map((counter) => (
 					<div data-field data-invalid-message={counter.invalidMessage}>
-						<div class="flex items-center justify-between gap-4">
+						<div class="flex items-center justify-between gap-2 sm:gap-4">
 							<label for={`field-${counter.name}`} class="text-sm font-medium text-primary">
 								{counter.label}
 								{counter.note && <span class="block text-xs font-normal text-muted">{counter.note}</span>}
 							</label>
-							<div class="flex h-12 w-36 shrink-0 items-center justify-between rounded-full border border-border-strong p-1">
+							<div class="flex h-12 w-32 min-[360px]:w-36 shrink-0 items-center justify-between rounded-full border border-border-strong p-1">
 								<button type="button" data-step="-1" data-target={counter.name} aria-label={`Quitar ${counter.label.toLowerCase()}`} class:list={[glassControl, 'flex size-9.5 items-center justify-center']}>
 									<Minus size={16} aria-hidden="true" />
 								</button>
@@ -159,31 +167,42 @@ const glassControl =
 						<p id={`field-${counter.name}-error`} data-field-error class="mt-2 text-xs text-error" hidden></p>
 					</div>
 				))}
+				{Boolean(details.minAge) && (
+					<p class="text-xs leading-relaxed text-muted">
+						Si viajas con un bebé, indícalo aquí. La edad mínima para participar es de {details.minAge} años.
+					</p>
+				)}
 			</div>
 
+			{(doubleVehicle || productKey === 'aventura/parasailing') && (
+				<p data-odd-party hidden class="rounded-2xl bg-sand p-4 text-sm leading-relaxed text-primary" role="status">
+					Esta opción es para dos personas. Si viajas sin pareja,
+					<UnderlineLink href={supportHref} tone="accent" target="_blank">consulta antes de reservar</UnderlineLink>
+					para conocer la tarifa individual.
+				</p>
+			)}
+			{doubleVehicle && <p class="text-sm text-secondary">Cada reserva incluye un vehículo para dos personas. <UnderlineLink href={supportHref} tone="accent">Consulta otras combinaciones</UnderlineLink></p>}
+			{productKey === 'isla-catalina/buceo' && <p class="text-sm text-secondary">La reserva online requiere certificación PADI. <UnderlineLink href={supportHref} tone="accent">Consulta el bautismo</UnderlineLink></p>}
+			{details.seasonal && <p class="text-sm text-secondary">{samanaSeason(details)} El total se actualiza al elegir fecha.</p>}
 			<HotelPicker requiredMessage="Dinos en qué hotel te hospedas." />
-			{isSaona && (
+			{isPortTour && (
 				<p class="text-sm leading-relaxed text-secondary">
-					{sharedSaona(details) ? `Si vas por tu cuenta, llega al puerto de Bayahíbe a más tardar a las ${saonaPortDeadline} de la mañana. ` : '¿Vas por tu cuenta a Bayahíbe? '}
-					<UnderlineLink href={portContact} tone="accent" target="_blank">Consulta el embarque sin traslado</UnderlineLink>
+					{sharedSaona(details) ? `Si vas por tu cuenta, llega al puerto de Bayahíbe a más tardar a las ${saonaPortDeadline} de la mañana. ` : isSaona ? '¿Vas por tu cuenta a Bayahíbe? ' : '¿Vas por tu cuenta? '}
+					<UnderlineLink href={portContact} tone="accent" target="_blank">Consulta el punto de encuentro sin traslado</UnderlineLink>
 				</p>
 			)}
 
-			{isSanto && (
-				<p class="text-sm leading-relaxed text-secondary">
-					Elige tu hotel para ver el total con la recogida. <UnderlineLink href="#tour-pickup-title" tone="accent">Ver precios por zona</UnderlineLink>
-				</p>
-			)}
-			<BookingSummary quote={initialQuote} showTransfer={isSaona || isSanto} />
+			<p class="text-sm leading-relaxed text-secondary">
+				Elige tu hotel para ver el total con la recogida. <UnderlineLink href="#tour-pickup-title" tone="accent">Ver precios por zona</UnderlineLink>
+			</p>
+			<BookingSummary quote={initialQuote} commonFare={commonFare} />
 
-			{(isSaona || isSanto) && (
-				<p class="text-xs leading-relaxed text-secondary">
-					El anticipo se descuenta del total. Para cambiar la fecha o cancelar por tu cuenta con reembolso, añade el
-					<UnderlineLink href={cancellationsLink.href} target="_blank">seguro opcional</UnderlineLink> en el siguiente paso
-					({cancellationInsurancePriceLabel} por persona). Avisa con al menos {cancellationNoticeLabel} de antelación.
-					El seguro no se reembolsa.
-				</p>
-			)}
+			<p class="text-xs leading-relaxed text-secondary">
+				El anticipo se descuenta del total. Para cambiar la fecha o cancelar por tu cuenta con reembolso, añade el
+				<UnderlineLink href={cancellationsLink.href} target="_blank">seguro opcional</UnderlineLink> en el siguiente paso
+				({cancellationInsurancePriceLabel} por persona). Avisa con al menos {cancellationNoticeLabel} de antelación.
+				El seguro no se reembolsa.
+			</p>
 			<Button type="submit" size="lg" class="liquid-glass w-full">Continuar</Button>
 		</section>
 
@@ -276,11 +295,11 @@ const glassControl =
 				<p data-saved-card-notice hidden={!hasBalance} class="mt-2 text-xs leading-relaxed text-muted">{savedCardNotice}</p>
 			</div>
 
-			<BookingSummary quote={initialQuote} showTransfer={isSaona || isSanto} />
+			<BookingSummary quote={initialQuote} commonFare={commonFare} />
 
 			<Button type="submit" size="lg" data-continue-payment class="liquid-glass w-full">Continuar al pago</Button>
 
-			<p data-booking-error role="alert" hidden class="text-sm leading-relaxed text-error"></p>
+			<div data-booking-error data-nosnippet role="alert" hidden class="text-sm leading-relaxed text-error"></div>
 
 			<button type="button" data-step-back class:list={[textButton, 'justify-self-center']}>Volver</button>
 		</section>
@@ -295,7 +314,7 @@ const glassControl =
 				<div data-payment-element></div>
 			</div>
 
-			<p data-payment-error role="alert" hidden class="text-sm leading-relaxed text-error"></p>
+			<div data-payment-error data-nosnippet role="alert" hidden class="text-sm leading-relaxed text-error"></div>
 
 			<div>
 				<Button type="submit" size="lg" data-confirm-payment disabled class="liquid-glass w-full">Pagar</Button>

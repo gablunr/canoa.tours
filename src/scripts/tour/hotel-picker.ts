@@ -43,9 +43,9 @@ export const normalizeSearchText = (text: string) =>
 		.trim();
 
 const zoneName = (zone: PickupZoneOption) => (/^zona\b/i.test(zone.name) ? zone.name : `Zona ${zone.name}`);
-const zoneFeeLabel = (zone: PickupZoneOption) => (zone.fee > 0 ? `${formatPrice(zone.fee)} por persona` : 'sin cargo');
+const zoneFeeLabel = (zone: PickupZoneOption, perBoat = false) => (zone.fee > 0 ? `${formatPrice(zone.fee)} por ${perBoat ? 'lancha' : 'persona'}` : 'sin cargo');
 
-export const pickupZoneLabel = (zone: PickupZoneOption) => `${zoneName(zone)}, ${zoneFeeLabel(zone)}`;
+export const pickupZoneLabel = (zone: PickupZoneOption, perBoat = false) => `${zoneName(zone)}, ${zoneFeeLabel(zone, perBoat)}`;
 
 function part<T extends Element>(root: HTMLElement, selector: string): T {
 	const element = root.querySelector<T>(selector);
@@ -53,7 +53,7 @@ function part<T extends Element>(root: HTMLElement, selector: string): T {
 	return element;
 }
 
-export function initHotelPicker(root: HTMLElement, options: { onChange: (selection: PickupSelection) => void }): HotelPickerHandle {
+export function initHotelPicker(root: HTMLElement, options: { perBoat?: boolean; onChange: (selection: PickupSelection) => void }): HotelPickerHandle {
 	const input = part<HTMLInputElement>(root, 'input[name="hotelQuery"]');
 	const list = part<HTMLUListElement>(root, '[data-hotel-list]');
 	const zoneNote = part<HTMLElement>(root, '[data-hotel-zone]');
@@ -106,7 +106,7 @@ export function initHotelPicker(root: HTMLElement, options: { onChange: (selecti
 		hotelNameInput.value = freeText();
 
 		const chosenZone = chosenHotel ? findZone(chosenHotel.zoneSlug) : null;
-		zoneNoteText.textContent = chosenZone ? pickupZoneLabel(chosenZone) : '';
+		zoneNoteText.textContent = chosenZone ? pickupZoneLabel(chosenZone, options.perBoat) : '';
 		zoneNote.hidden = !chosenZone;
 
 		zoneField.hidden = Boolean(chosenHotel) || !freeText() || isListOpen();
@@ -212,7 +212,7 @@ export function initHotelPicker(root: HTMLElement, options: { onChange: (selecti
 	function renderZoneSelect() {
 		const selectedSlug = zoneSelect.value || pendingZoneSlug;
 		const unknownOption = new Option(unknownZoneLabel, '');
-		const zoneOptions = zones.map((pickupZone) => new Option(`${pickupZone.name}, ${zoneFeeLabel(pickupZone)}`, pickupZone.slug));
+		const zoneOptions = zones.map((pickupZone) => new Option(`${pickupZone.name}, ${zoneFeeLabel(pickupZone, options.perBoat)}`, pickupZone.slug));
 		zoneSelect.replaceChildren(unknownOption, ...zoneOptions);
 		zoneSelect.value = findZone(selectedSlug) ? selectedSlug : '';
 		zoneSelect.disabled = false;
@@ -259,6 +259,9 @@ export function initHotelPicker(root: HTMLElement, options: { onChange: (selecti
 
 	input.addEventListener('input', () => {
 		chosenHotel = null;
+		// A manually selected zone belongs to the previous hotel.
+		pendingZoneSlug = '';
+		zoneSelect.value = '';
 		renderList();
 		emitIfChanged();
 	});

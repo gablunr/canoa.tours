@@ -14,7 +14,7 @@ export function tourReminderEmail(details: BookingDetails, links: { ticketUrl: s
 		paragraphs: [`Hola, ${firstName(details.leadName)}. Te recordamos los datos de tu excursión de mañana.`, pickupNotice],
 		details: [
 			...bookingSummaryDetails(details),
-			...(details.balanceAmount > 0 ? [{ label: 'A pagar el día del tour', value: formatMoney(details.balanceAmount) }] : []),
+			...(details.balanceAmount > 0 ? [{ label: 'Saldo pendiente', value: formatMoney(details.balanceAmount) }] : []),
 		],
 		detailsAfter: pickupPendingNotice(details),
 		cta: { label: 'Ver mi reserva', url: links.ticketUrl },

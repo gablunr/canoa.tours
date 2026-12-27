@@ -1,6 +1,7 @@
 import { actions, isInputError, type ActionError } from 'astro:actions';
 import { countryOptions } from '../../lib/account/countries';
 import { bookingErrorMessage } from '../../lib/booking/errors';
+import { balanceDue } from '../../lib/tours/operator';
 import { quoteBooking, type PaymentOption, type Quote } from '../../lib/booking/pricing';
 import { localToday, monthBounds, monthOf, shiftMonth } from '../../lib/calendar';
 import { formatPrice } from '../../lib/format';
@@ -43,7 +44,9 @@ export function initTourBooking(form: HTMLFormElement) {
 	const data = form.dataset;
 	const productKey = data.productKey ?? '';
 	const perGroup = data.pricingMode === 'per_group';
+	const commonFare = data.commonFare !== undefined;
 	const adultPrice = Number(data.adultPrice);
+	const season: import('../../data/tours/tours').TourDetails['seasonal'] = data.season ? JSON.parse(data.season) : undefined;
 	const childPrice = data.childPrice ? Number(data.childPrice) : null;
 	const depositValue = Number(data.depositValue);
 	const insurancePrice = Number(data.insurancePrice);
@@ -52,6 +55,7 @@ export function initTourBooking(form: HTMLFormElement) {
 	const stepTwo = form.querySelector<HTMLElement>('[data-step-panel="2"]');
 	const stepThree = form.querySelector<HTMLElement>('[data-step-panel="3"]');
 	const paymentContainer = form.querySelector<HTMLElement>('[data-payment-element]');
+	const oddPartyNote = form.querySelector<HTMLElement>('[data-odd-party]');
 	const dateRoot = form.querySelector<HTMLElement>('[data-date-picker]');
 	const hotelRoot = form.querySelector<HTMLElement>('[data-hotel-picker]');
 	const phoneRoot = form.querySelector<HTMLElement>('[data-phone-field]');
@@ -208,7 +212,7 @@ export function initTourBooking(form: HTMLFormElement) {
 			update();
 		},
 	});
-	const hotelPicker = initHotelPicker(hotelRoot, { onChange: () => update() });
+	const hotelPicker = initHotelPicker(hotelRoot, { perBoat: productKey === 'aventura/speed-boat', onChange: () => update() });
 	const phoneField = initPhoneField(phoneRoot, { countrySelect: countrySelect ?? undefined });
 
 	function selection(couponCode = appliedCoupon?.code): BookingSelection {
@@ -230,8 +234,10 @@ export function initTourBooking(form: HTMLFormElement) {
 	function localQuote(current: BookingSelection) {
 		return quoteBooking({
 			pricingMode: perGroup ? 'per_group' : 'per_person',
-			adultPrice,
-			childPrice,
+			...(season && current.tourDate >= season.from && current.tourDate <= season.to
+				? { adultPrice: season.adultPrice, childPrice: season.childPrice }
+				: { adultPrice, childPrice }),
+			pickupPerGroup: data.pickupPerGroup !== undefined,
 			adults: current.adults,
 			children: current.children,
 			infants: current.infants,
@@ -257,11 +263,11 @@ export function initTourBooking(form: HTMLFormElement) {
 		quotePending = pending;
 		const option = paymentOptionFor(quote);
 		const hotel = hotelPicker.value();
-		const context = { hasPickup: Boolean(hotel.hotelId || hotel.hotelName), couponCode: appliedCoupon?.code ?? null };
+		const context = { commonFare, hasPickup: Boolean(hotel.hotelId || hotel.hotelName), couponCode: appliedCoupon?.code ?? null };
 		for (const summary of summaries) renderSummary(summary, payableQuote(quote, option), context, pending);
 		if (paymentChoice) paymentChoice.hidden = quote.balanceAmount <= 0;
-		if (depositDetail) depositDetail.textContent = `${formatPrice(quote.depositAmount)} ahora y ${formatPrice(quote.balanceAmount)} el día de la excursión`;
-		if (fullDetail) fullDetail.textContent = formatPrice(quote.total);
+		if (depositDetail) depositDetail.textContent = `${formatPrice(quote.depositAmount)} ahora y ${formatPrice(quote.balanceAmount)} ${balanceDue(productKey)}`;
+		if (fullDetail) fullDetail.textContent = quote.pickupPending ? `${formatPrice(quote.total)} sin traslado` : formatPrice(quote.total);
 		if (savedCardNotice) savedCardNotice.hidden = option !== 'deposit';
 	}
 
@@ -333,6 +339,16 @@ export function initTourBooking(form: HTMLFormElement) {
 	function update() {
 		if (!ready) return;
 		const current = selection();
+		if (oddPartyNote) {
+			oddPartyNote.hidden = (current.adults + current.children) % 2 === 0;
+			for (const summary of summaries) summary.hidden = !oddPartyNote.hidden;
+			if (!oddPartyNote.hidden) {
+				quotes.cancel();
+				lastKey = null;
+				settle();
+				return;
+			}
+		}
 		const quotable = Boolean(current.tourDate) && current.adults + current.children > 0;
 		const key = quotable ? selectionKey(current) : null;
 		if (key && key === lastKey) return;
@@ -348,7 +364,7 @@ export function initTourBooking(form: HTMLFormElement) {
 	function renderSelectionLine() {
 		const current = selection();
 		const people = [
-			current.adults > 0 ? (perGroup ? plural(current.adults, 'persona', 'personas') : plural(current.adults, 'adulto', 'adultos')) : null,
+			current.adults > 0 ? (perGroup || commonFare ? plural(current.adults, 'persona', 'personas') : plural(current.adults, 'adulto', 'adultos')) : null,
 			current.children > 0 ? plural(current.children, 'niño', 'niños') : null,
 			current.infants > 0 ? plural(current.infants, 'bebé', 'bebés') : null,
 		].filter((part) => part !== null);
@@ -405,6 +421,10 @@ export function initTourBooking(form: HTMLFormElement) {
 
 		if (!hasDate) {
 			dateTrigger?.focus();
+			return;
+		}
+		if (oddPartyNote && !oddPartyNote.hidden) {
+			oddPartyNote.querySelector('a')?.focus();
 			return;
 		}
 		if (!fieldsValid || !hasPayingPeople || exceedsLimit) return;
@@ -492,8 +512,9 @@ export function initTourBooking(form: HTMLFormElement) {
 		if (paymentIntro) {
 			paymentIntro.textContent =
 				balance > 0
-					? `Vas a pagar ${formatPrice(amount)} y el resto, ${formatPrice(balance)}, el día de la excursión.`
+					? `Vas a pagar ${formatPrice(amount)} y el resto, ${formatPrice(balance)}, ${balanceDue(productKey)}.`
 					: `Vas a pagar ${formatPrice(amount)}.`;
+			if (currentQuote?.pickupPending) paymentIntro.textContent += ' La recogida está pendiente de confirmar y no se incluye en estos importes.';
 		}
 		showStep(3);
 		form.dispatchEvent(new Event('booking:payment'));
