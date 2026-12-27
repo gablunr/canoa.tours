@@ -1,3 +1,4 @@
+import { minutes } from './duration';
 import type { TourDetails } from './tours';
 
 export const santoVipPassengers = 15;
@@ -13,12 +14,6 @@ export function bookingGroupLimit(productKey: string, catalogLimit: number | nul
 }
 
 type Timing = Pick<TourDetails, 'pickupFrom' | 'pickupTo' | 'returnAt'>;
-
-function minutes(value: string) {
-	if (!/^([01]?\d|2[0-3]):[0-5]\d$/.test(value)) return NaN;
-	const [h, m] = value.split(':').map(Number);
-	return h * 60 + m;
-}
 
 export function santoDurationLabel(details: Timing) {
 	const earliest = minutes(details.pickupFrom);
