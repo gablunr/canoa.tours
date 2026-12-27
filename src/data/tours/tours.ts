@@ -5,6 +5,7 @@ import { tourRowToDetails, type TourRow } from '../../lib/tours/tour-rows';
 import { fitsPageTitle } from '../../lib/seo/seo';
 import type { OfferOptions, QuestionAndAnswer } from '../../lib/seo/structured-data';
 import { cancellationInsurancePriceLabel, cancellationNoticeLabel } from '../booking/booking-policy';
+import losTresOjos from '../../assets/images/tours/los-tres-ojos.jpg';
 import { santoDetails, santoDurationLabel } from './santo-domingo';
 import { saonaDetails } from './saona';
 import { departurePorts } from './departure-ports';
@@ -130,11 +131,9 @@ export const tourDetailsHref = (details: TourDetails) => tourHref(details.destin
 
 export const tourProductKey = (details: TourDetails) => details.productKey;
 
+export const tourPhoto = (details: TourDetails): SiteImage | undefined => details.images[0]?.image ?? (details.productKey === 'santo-domingo/clasica' ? losTresOjos : destinationImage(details.destination));
 
-
-export const tourPhoto = (details: TourDetails): SiteImage | undefined => details.images[0]?.image ?? destinationImage(details.destination);
-
-export const tourPhotoAlt = (details: TourDetails) => details.images[0]?.alt || details.title;
+export const tourPhotoAlt = (details: TourDetails) => details.images[0]?.alt || details.imageAlt || details.title;
 
 export const tourCountText = (count: number) => `${count} ${count === 1 ? 'excursión' : 'excursiones'}`;
 

@@ -44,6 +44,7 @@ export function santoDetails(details: TourDetails): TourDetails {
 		...details,
 		updatedAt: new Date(Math.max(details.updatedAt.getTime(), santoContentDate.getTime())),
 		durationHours: start < end ? (end - start) / 60 : details.durationHours,
+		...(!vip && !details.images.length && { imageAlt: 'Los lagos de agua dulce del parque Los Tres Ojos en Santo Domingo Este' }),
 		summary: vip
 			? `Viaja en minibús con un grupo de hasta ${santoVipPassengers} personas. Entra al Alcázar de Colón y a la Catedral Primada con guía y almuerza en la Zona Colonial.`
 			: 'Visita Los Tres Ojos, recorre la Zona Colonial a pie y disfruta de un buffet dominicano. Verás el Alcázar y la Catedral por fuera.',
