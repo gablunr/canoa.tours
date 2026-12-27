@@ -1,7 +1,7 @@
 ---
 title: Términos y condiciones
 description: 'Las condiciones para reservar y pagar online nuestras excursiones en Punta Cana: depósito, saldo, seguro de cancelación, cambios de fecha y responsabilidad.'
-updatedAt: 2026-10-12
+updatedAt: 2026-12-27
 ---
 
 ## Quién te presta el servicio
@@ -28,9 +28,9 @@ Las plazas se confirman en el momento de pagar. Si las últimas se ocupan mientr
 
 Todos los precios están en dólares estadounidenses (USD). Si tu tarjeta es de otra moneda, tu banco puede aplicar su propio cambio o comisión.
 
-Al reservar eliges si pagas online solo el depósito de la excursión o el total. El seguro de cancelación, si lo contratas, se paga siempre al reservar. Si pagas solo el depósito, el resto del precio (el saldo) se paga el día de la excursión.
+Al reservar eliges si pagas online solo el depósito de la excursión o el total. El seguro de cancelación, si lo contratas, se paga siempre al reservar. Si pagas solo el depósito, el resto del precio (el saldo) se paga el día de la excursión. En las nuevas reservas de Seaquarium se paga el día anterior. Las reservas ya confirmadas mantienen sus condiciones de pago.
 
-Los pagos online los procesa Stripe. Si pagas solo el depósito, guardamos tu tarjeta de forma segura con Stripe y solo la usamos para cobrar el saldo pendiente si no te presentas a la excursión y no has contratado el seguro de cancelación. Si pagas el total, no la guardamos. Nosotros no vemos ni guardamos el número de tu tarjeta.
+Los pagos online los procesa Stripe. Si pagas solo el depósito, guardamos tu tarjeta de forma segura con Stripe y solo la usamos para cobrar el saldo pendiente en los casos de ausencia o cancelación tardía sin seguro que se detallan más abajo. Si pagas el total, no la guardamos. Nosotros no vemos ni guardamos el número de tu tarjeta.
 
 ## Recogida en el hotel
 
@@ -46,7 +46,7 @@ El seguro cuesta {{insurancePrice}} por persona y solo se puede contratar al res
 - Cambiar la fecha hasta {{maxDateChanges}} por reserva, con al menos {{noticeHours}} de antelación y según las plazas disponibles.
 - No pagar el saldo si no te presentas o avisas con menos de {{noticeHours}}.
 
-Lo que pagaste por el seguro no se devuelve.
+Lo que pagaste por el seguro no se devuelve. El plazo de {{noticeHours}} se calcula desde la hora de inicio de la excursión, en horario de República Dominicana.
 
 ## Cancelación y cambios sin seguro
 

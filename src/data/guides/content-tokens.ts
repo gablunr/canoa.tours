@@ -1,5 +1,4 @@
 import {
-	beachActivityPickupFeeLabel,
 	cancellationInsurancePriceLabel,
 	cancellationNoticeLabel,
 	maxDateChangesLabel,
@@ -12,7 +11,7 @@ export const contentTokens: Readonly<Record<string, string>> = {
 	insurancePrice: cancellationInsurancePriceLabel,
 	noticeHours: cancellationNoticeLabel,
 	maxDateChanges: maxDateChangesLabel,
-	beachActivityPickupFee: beachActivityPickupFeeLabel,
+	beachActivityPickupFee: 'según la zona y la actividad',
 	email: company.email,
 	legalName: company.legalName,
 	companyIdentity: companyIdentity(company),

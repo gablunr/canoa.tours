@@ -1,7 +1,7 @@
 ---
 title: Aviso de privacidad
 description: Qué datos personales te pedimos cuando reservas o nos escribes, para qué los usamos, con quién los compartimos y cómo ejercer tus derechos.
-updatedAt: 2026-11-10
+updatedAt: 2026-12-27
 ---
 
 ## Responsable de tus datos
@@ -10,14 +10,14 @@ El responsable de tus datos es {{legalName}}. {{companyIdentity}} Para cualquier
 
 ## Datos que te pedimos
 
-Cuando reservas te pedimos tu nombre, email, teléfono, país y el hotel donde te hospedas, además de los datos de la reserva (excursión, fecha y personas). Si llegas al sitio desde un anuncio o un enlace de campaña, guardamos con la reserva los datos de esa campaña (las etiquetas UTM, como la fuente o el medio).
+Cuando reservas te pedimos tu nombre, email, teléfono y alojamiento o punto de recogida, además de los datos de la reserva (excursión, fecha y personas). El país es opcional. Si llegas al sitio desde un anuncio o un enlace de campaña, guardamos con la reserva los datos de esa campaña (las etiquetas UTM, como la fuente o el medio).
 
 Si nos escribes por WhatsApp o por email, tenemos los datos que tú nos envíes.
 
 ## Para qué los usamos
 
 - Gestionar tu reserva: confirmarla, enviarte el boleto, organizar la recogida y avisarte de cualquier cambio.
-- Cobrar lo que pagas al reservar y, solo si pagaste el depósito y no te presentas sin seguro de cancelación, el saldo pendiente.
+- Procesar el pago de tu reserva. Si pagaste solo el depósito y no contrataste el seguro, también gestionamos el cobro del saldo pendiente en los casos de ausencia o cancelación tardía que recogen los [términos y condiciones](</terminos-y-condiciones>).
 - Responder a tus dudas y atender cancelaciones y cambios.
 - Saber qué campañas nos traen reservas, sin usarlas para seguirte por otros sitios.
 - Cumplir nuestras obligaciones legales, contables y fiscales.
@@ -43,11 +43,11 @@ No guardamos el número de tu tarjeta. Lo recibe y lo guarda Stripe, que cumple 
 
 No usamos cookies de publicidad ni de analítica. Si inicias sesión en tu cuenta, usamos una cookie técnica para mantener la sesión abierta.
 
-Contamos las visitas con Vercel Web Analytics para saber qué páginas se leen más. No usa cookies ni guarda nada en tu navegador, y no sabe quién eres: solo vemos totales de visitas por página, país y tipo de dispositivo.
+Con Vercel Web Analytics medimos las visitas y el uso de funciones como el comparador y la reserva. Contamos acciones como elegir una excursión, calcular un precio o completar una reserva. Los cálculos pueden incluir la zona, el día de salida y el número de adultos y niños. En esos eventos no enviamos tu nombre, correo ni datos de pago.
 
 Cuando cierras el aviso de cookies, guardamos en el almacenamiento local del navegador (localStorage) que ya lo viste, para no volver a mostrártelo.
 
-Mientras reservas, guardamos en el almacenamiento de sesión del navegador (sessionStorage) lo que llevas escrito en el formulario y los datos de la campaña por la que llegaste. Así no los pierdes si vuelves atrás desde el pago. Se borran solos al cerrar la pestaña.
+En el almacenamiento de sesión de la pestaña (sessionStorage) guardamos los datos de la campaña por la que llegaste, la excursión seleccionada al pasar al pago y el contador de intentos de confirmación asociado a la sesión de pago. Estos datos se eliminan al cerrar la pestaña.
 
 ## Cuánto tiempo los conservamos
 

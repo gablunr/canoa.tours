@@ -10,7 +10,7 @@ export const bookingSteps: BookingStep[] = [
 	{
 		id: 'choose-tour',
 		title: 'Elige excursión y fecha',
-		text: 'En la ficha de cada tour ves los días con plazas libres y el precio exacto.',
+		text: 'Consulta las plazas y elige tu hotel para calcular el precio con traslado.',
 	},
 	{
 		id: 'pay-deposit',
@@ -20,12 +20,12 @@ export const bookingSteps: BookingStep[] = [
 	{
 		id: 'get-pickup-time',
 		title: 'Recibe tu boleto',
-		text: 'La confirmación te llega al momento por email. La hora de recogida la verás en tu boleto.',
+		text: 'Te enviamos el boleto por email al reservar. Después te confirmamos la hora de recogida.',
 	},
 	{
 		id: 'enjoy-tour',
 		title: 'Disfruta del tour',
-		text: 'Te recogemos en el hotel y pagas lo que falta.',
+		text: 'Llega al punto de encuentro a la hora indicada. Si pagaste un depósito, abona el saldo ese día.',
 	},
 ];
 

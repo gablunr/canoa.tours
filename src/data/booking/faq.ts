@@ -16,23 +16,23 @@ export const faqs: Faq[] = [
 	{
 		question: '¿Cuánto cuesta una excursión en Punta Cana?',
 		answer:
-			`Desde ${fromPriceLabel('aventura')} por persona en buggies o speed boat. Un día completo en Isla Saona cuesta desde ${fromPriceLabel('isla-saona')} y en Samaná desde ${fromPriceLabel('samana')}.`,
+			`En aventura, desde ${fromPriceLabel('aventura')} por plaza en parasailing doble. Un día completo en Isla Saona cuesta desde ${fromPriceLabel('isla-saona')} y en Samaná desde ${fromPriceLabel('samana')}.`,
 	},
 	{
 		question: '¿Está incluida la recogida en el hotel?',
 		answer:
-			'En la mayoría de excursiones, sí. En Isla Saona, Isla Catalina y Samaná se cobra aparte según tu zona hotelera, porque algunos hoteles están al lado del puerto y no la necesitan.',
+			'Depende del tour y de la zona. En Bávaro, Samaná 3 Maravillas incluye la recogida y en Cayo Levantado y El Limón se paga aparte. Elige tu hotel para ver el total antes de reservar.',
 		link: pickupZonesLink,
 	},
 	{
 		question: '¿Desde dónde salen los barcos a Saona, Catalina y Samaná?',
 		answer:
-			`A Isla Saona se sale del puerto de ${departurePorts.saona.port}, a unos ${distanceLabel(departurePorts.saona)} de Punta Cana. A Isla Catalina, desde ${departurePorts.catalina.port}, a unos ${distanceLabel(departurePorts.catalina)}. A Samaná, desde ${departurePorts.samana.port}, a unos ${distanceLabel(departurePorts.samana)}.`,
+			`A Isla Saona se sale del puerto de ${departurePorts.saona.port}, a unos ${distanceLabel(departurePorts.saona)} de Punta Cana. Para Isla Catalina embarcas en el río ${departurePorts.catalina.port}, en La Romana. En la excursión de Cayo Levantado y El Limón, el barco sale de ${departurePorts.samana.port}.`,
 	},
 	{
 		question: '¿Puedo pagar todo el día de la excursión?',
 		answer:
-			'No. Las plazas son limitadas, así que reservas online y pagas con tarjeta un depósito o el total. La confirmación te llega al momento por email y, si pagaste el depósito, el resto se paga el día del tour.',
+			'Para reservar pagas con tarjeta un depósito o el total. Si eliges el depósito, pagas el saldo el día del tour, salvo en Seaquarium, donde se paga el día anterior.',
 	},
 	{
 		question: '¿Qué pasa si llueve?',
@@ -46,7 +46,7 @@ export const faqs: Faq[] = [
 	{
 		question: '¿Pueden ir niños y embarazadas?',
 		answer:
-			'Depende de la excursión. Isla Saona en catamarán es apta para embarazadas, mientras que el buceo en Isla Catalina y Samaná con Isla Bacardí no. Cada ficha lo indica.',
+			'En cada ficha indicamos la edad mínima y las condiciones del operador para embarazadas. Si viajas con un bebé, usa el contador gratuito para avisarnos y confirma antes si puede acompañarte.',
 	},
 ];
 

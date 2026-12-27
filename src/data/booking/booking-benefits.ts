@@ -12,7 +12,7 @@ export const bookingBenefits: BookingBenefit[] = [
 	{
 		id: 'hotel-pickup',
 		title: 'Te recogemos en tu hotel',
-		text: 'Hay recogida en hoteles de Punta Cana y Bayahibe en todas las excursiones. En Saona, Catalina y Samaná se cobra aparte según tu zona, porque hay quien se aloja al lado del puerto y no la necesita.',
+		text: 'Elige la zona de tu hotel para ver si el traslado está incluido o cuánto se suma al precio. En Saona, Catalina y Samaná se paga aparte. Si te alojas en Bayahíbe, consulta el punto de encuentro antes de reservar.',
 	},
 	{
 		id: 'deposit',

@@ -37,3 +37,22 @@ const helpDocument = await getHelpDocument('cancelaciones');
 		</DocumentBody>
 	</article>
 </Layout>
+
+<style>
+	/* Make each decision readable without horizontal scrolling on a phone. */
+	@media (max-width: 40rem) {
+		article :global(.document-content table) {
+			table-layout: fixed;
+			overflow-wrap: anywhere;
+		}
+
+		article :global(.document-content table :is(td, th)) {
+			padding-right: 0.5rem;
+			font-size: 0.8125rem;
+		}
+
+		article :global(.document-content td:first-child) {
+			width: auto;
+		}
+	}
+</style>

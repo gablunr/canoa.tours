@@ -1,21 +1,21 @@
 ---
-title: Contacto
-description: Escríbenos por WhatsApp o por correo si tienes dudas sobre una excursión en Punta Cana, van en un grupo grande o necesitas ayuda con tu reserva.
-updatedAt: 2026-09-27
+title: Contactar con Canoa Tours
+description: Escríbenos por WhatsApp o correo para elegir excursión, consultar la recogida en tu hotel o pedir ayuda con una reserva en Punta Cana.
+updatedAt: 2026-12-27
 ---
-
-## Cómo escribirnos
-
-La forma más rápida de hablar con nosotros es por WhatsApp, al [{{whatsapp}}](<{{whatsappHref}}>). También puedes escribirnos a [{{email}}](<mailto:{{email}}>).
 
 ## Si todavía no reservaste
 
-Las reservas se hacen online en la ficha de cada excursión, donde ves los días con plazas y el precio exacto con la recogida. Si dudas cuál elegir o van en un grupo grande, cuéntanos la fecha, cuántos son y tu hotel, y te ayudamos.
+Dinos qué excursión te interesa, la fecha, cuántas personas viajan y dónde se hospedan. Si van niños, incluye sus edades para que podamos comprobar qué actividades pueden hacer y qué tarifa les corresponde.
+
+Si quieres comparar precios, puedes [ver todas las excursiones](/excursiones) y [buscar tu hotel](<{{pickupZonesHref}}>).
 
 ## Si ya tienes una reserva
 
-Si tienes seguro de cancelación, cancelas o cambias la fecha tú mismo desde el enlace del email de confirmación o desde [tu cuenta](</account>) (las condiciones están en [cancelaciones y cambios](<{{cancellationsHref}}>)). Para cualquier otra cosa, escríbenos con el nombre de la reserva y la fecha.
+Incluye el código que figura en el boleto y la fecha de la excursión. Si tu consulta es sobre la recogida, añade el nombre del hotel. Evita enviar los datos de tu tarjeta.
 
-## Antes de escribir
+Si contrataste el seguro de cancelación, puedes cancelar o cambiar la fecha desde el enlace del correo de confirmación o desde [tu cuenta](</account>). Consulta los [plazos y condiciones](<{{cancellationsHref}}>).
 
-Puede que tu duda ya tenga respuesta en las [preguntas frecuentes](<{{faqHref}}>) o en [cómo reservar](<{{howToBookHref}}>). Para saber si la recogida en tu hotel tiene cargo extra, búscalo en [zonas de recogida](<{{pickupZonesHref}}>).
+## Quién te atiende
+
+El equipo de Canoa Tours atiende tus consultas desde Madrid y coordina las reservas con los operadores locales de República Dominicana. Puedes conocer [quiénes somos](/quienes-somos) o consultar las [preguntas frecuentes](<{{faqHref}}>).

@@ -1,32 +1,36 @@
 ---
 title: Cancelaciones, cambios de fecha y mal tiempo
-description: Para cancelar o cambiar la fecha necesitas el seguro de cancelación ({{insurancePrice}} por persona), que se agrega al reservar. Sin él no hay reembolso ni cambios.
-updatedAt: 2026-09-27
+description: El seguro de cancelación cuesta {{insurancePrice}} por persona y excursión. Puedes añadirlo al reservar y cancelar o cambiar la fecha hasta {{noticeHours}} antes.
+updatedAt: 2026-12-27
 ---
+
+## Qué cubre el seguro de cancelación
+
+El plazo de {{noticeHours}} se cuenta desde la hora de inicio de la excursión en República Dominicana. Si contrataste el seguro y cancelas dentro del plazo, te devolvemos lo pagado por la excursión al mismo medio de pago. **El seguro no se reembolsa.**
+
+| Situación | Con seguro | Sin seguro |
+| --- | --- | --- |
+| Cancelas con {{noticeHours}} o más de antelación | Recuperas lo pagado por la excursión. | No hay reembolso. |
+| Quieres cambiar la fecha | Hasta {{maxDateChanges}}, con al menos {{noticeHours}} de aviso y según las plazas disponibles. | No se puede cambiar. |
+| No te presentas o cancelas con menos de {{noticeHours}} | No te cobramos el saldo pendiente. | Si pagaste solo el depósito, se cobra el saldo pendiente. |
+| Se aplaza por mal tiempo | Puedes ir en la nueva fecha o recuperar lo pagado por la excursión. | Tu reserva pasa a la nueva fecha, sin reembolso. |
 
 ## Con seguro de cancelación
 
-- Cancelas hasta {{noticeHours}} antes y te devolvemos el 100 % de lo que pagaste, al mismo medio de pago. No tienes que dar explicaciones ni presentar justificantes.
-- Cambias la fecha hasta {{maxDateChanges}} por reserva, avisando con al menos {{noticeHours}} de anticipación.
-- Si no te presentas o avisas con menos de {{noticeHours}}, no te cobramos el resto del tour.
-- Si el tour se mueve por mal tiempo, eliges: haces la excursión en la fecha nueva o cancelas y recuperas el 100 % de lo pagado.
-- Lo que pagaste por el seguro no se devuelve.
+Solo puedes añadir el seguro al reservar. Si cancelas con al menos {{noticeHours}} de antelación, no tienes que explicar el motivo ni presentar justificantes. Entra en [tu cuenta](</account>) o sigue el enlace del correo de confirmación.
 
 ## Sin seguro de cancelación
 
-- Si cancelas, no te devolvemos lo que pagaste al reservar.
-- No se puede cambiar la fecha: solo puedes ir el día que reservaste.
-- Si pagaste solo el depósito y no te presentas o avisas con menos de {{noticeHours}}, cobramos el resto del tour a la tarjeta que guardaste al reservar.
-- Si el tour se mueve por mal tiempo, tu reserva pasa a la siguiente fecha en que salga la excursión y te enviamos un boleto nuevo. Si no puedes ir ese día, no hay reembolso.
-
-Si viajas sin seguro, deja algún día libre en tus vacaciones por si hay que mover la excursión.
+Si pagaste un depósito y no te presentas o cancelas con menos de {{noticeHours}} de antelación, cobramos el saldo pendiente en la tarjeta que guardaste al reservar.
 
 ## Mal tiempo
 
-Solo suspendemos una excursión por clima cuando lo justifican los avisos de la ONAMET, la oficina nacional de meteorología. Lo que pasa entonces con tu reserva depende de si tienes seguro (está explicado arriba).
+Si los avisos del Instituto Dominicano de Meteorología (INDOMET) o las indicaciones de las autoridades impiden realizar la excursión, pasamos tu reserva a la siguiente salida disponible sin costo y te enviamos un boleto nuevo.
+
+No todas las excursiones salen a diario. Si viajas sin seguro, deja algún día libre por si hay que mover la salida. Si tienes seguro y la nueva fecha no te viene bien, [escríbenos](<{{contactHref}}>) para solicitar la devolución de lo pagado por la excursión.
 
 ## Otras condiciones
 
 - Lo que pagaste por una excursión no se puede usar para otra.
 - Si una persona del grupo no va, lo que se pagó por ella no se descuenta del saldo de los demás.
-- Las cancelaciones y los cambios de fecha los haces tú desde el enlace del email de confirmación o desde [tu cuenta](</account>).
+- Si Canoa cancela por otro motivo, te devolvemos todo lo que pagaste. Consulta los [términos y condiciones](</terminos-y-condiciones>).

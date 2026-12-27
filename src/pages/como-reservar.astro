@@ -1,4 +1,7 @@
 ---
+import { tourDetails, tourDetailsHref } from '../data/tours/tours';
+import { quoteBooking } from '../lib/booking/pricing';
+import { formatPrice } from '../lib/format';
 import Layout from '../layouts/Layout.astro';
 import DocumentHeader from '../components/sections/document/DocumentHeader.astro';
 import DocumentBody from '../components/sections/document/DocumentBody.astro';
@@ -8,6 +11,21 @@ import { getHelpDocument } from '../data/pages/help';
 import { helpLinks } from '../data/site/navigation';
 
 const helpDocument = await getHelpDocument('como-reservar');
+const safari = tourDetails.find((tour) => tour.productKey === 'aventura/safari' && tour.pricePer === 'person' && tour.pickupFees.bavaro !== undefined);
+const example = safari && quoteBooking({
+	pricingMode: 'per_person',
+	adultPrice: safari.price,
+	childPrice: null,
+	adults: 2,
+	children: 0,
+	infants: 0,
+	depositType: 'fixed',
+	depositValue: safari.deposit,
+	pickupFeePerPerson: safari.pickupFees.bavaro,
+	insurance: false,
+	insurancePricePerPerson: 0,
+	coupon: null,
+});
 ---
 
 <Layout
@@ -17,7 +35,24 @@ const helpDocument = await getHelpDocument('como-reservar');
 	modifiedAt={helpDocument.data.updatedAt}
 >
 	<article data-document>
-		<DocumentHeader entry={helpDocument} />
+		<DocumentHeader entry={helpDocument}>
+			{safari && example && (
+				<section class="mt-8 rounded-3xl bg-surface p-5 text-left sm:p-7">
+					<h2 class="text-lg font-medium text-primary">Ejemplo para dos adultos desde Bávaro</h2>
+					<p class="mt-1 text-sm text-secondary">
+						<a class="underline underline-offset-4" href={tourDetailsHref(safari)}>{safari.title}</a> con recogida y pago por depósito, sin seguro ni descuentos.
+					</p>
+					<dl class="mt-5 grid gap-2 sm:grid-cols-3">
+						{([['Total', example.total], ['Pagas hoy', example.depositAmount], ['El día del tour', example.balanceAmount]] as const).map(([label, amount]) => (
+							<div class="flex items-center justify-between gap-2 sm:block">
+								<dt class="text-sm text-secondary">{label}</dt>
+								<dd class="text-xl font-medium text-primary tabular-nums">{formatPrice(amount)}</dd>
+							</div>
+						))}
+					</dl>
+				</section>
+			)}
+		</DocumentHeader>
 		<DocumentBody entry={helpDocument} relatedTitle="Más ayuda" relatedLinks={helpLinks}>
 			<WhatsAppClosing
 				title="¿Tienes dudas antes de reservar?"

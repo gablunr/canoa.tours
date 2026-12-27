@@ -1,4 +1,7 @@
 ---
+import Button from '../components/ui/Button.astro';
+import { company } from '../data/site/company';
+import { whatsappIcon as WhatsAppIcon } from '../data/site/brand-icons';
 import Layout from '../layouts/Layout.astro';
 import DocumentHeader from '../components/sections/document/DocumentHeader.astro';
 import DocumentBody from '../components/sections/document/DocumentBody.astro';
@@ -18,7 +21,17 @@ const helpDocument = await getHelpDocument('contacto');
 	modifiedAt={helpDocument.data.updatedAt}
 >
 	<article data-document>
-		<DocumentHeader entry={helpDocument} />
+		<DocumentHeader entry={helpDocument}>
+			<div class="mt-7 flex flex-wrap justify-center gap-3">
+				{company.whatsapp && (
+					<Button href={company.whatsapp.href} class="gap-2">
+						<WhatsAppIcon class="size-4" aria-hidden="true" />
+						WhatsApp {company.whatsapp.label}
+					</Button>
+				)}
+				<Button href={`mailto:${company.email}`} variant="outline">{company.email}</Button>
+			</div>
+		</DocumentHeader>
 		<DocumentBody entry={helpDocument} relatedTitle="Más ayuda" relatedLinks={helpLinks}>
 			<WhatsAppClosing
 				title="Pide una recomendación"

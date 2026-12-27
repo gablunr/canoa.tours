@@ -4,7 +4,6 @@ export const bookingPolicy = {
 	cancellationInsurancePrice: 4.99,
 	cancellationNoticeHours: 24,
 	maxDateChanges: 2,
-	beachActivityPickupFee: 10,
 } as const;
 
 const timesInWords = ['ninguna vez', 'una vez', 'dos veces', 'tres veces', 'cuatro veces', 'cinco veces'] as const;
@@ -15,9 +14,7 @@ export const cancellationNoticeLabel = `${bookingPolicy.cancellationNoticeHours}
 
 export const maxDateChangesLabel = timesInWords[bookingPolicy.maxDateChanges];
 
-export const beachActivityPickupFeeLabel = formatPrice(bookingPolicy.beachActivityPickupFee);
-
 export const savedCardNotice =
-	'Guardamos tu tarjeta de forma segura con Stripe. Solo la usaremos para cobrar el saldo pendiente si no te presentas a la excursión y no has contratado el seguro de cancelación.';
+	`Si pagas el depósito, Stripe guarda tu tarjeta. Sin seguro de cancelación, cobraremos el saldo si no te presentas o cancelas con menos de ${cancellationNoticeLabel} de antelación.`;
 
-export const termsVersion = '2026-09-27';
+export const termsVersion = '2026-12-27';
