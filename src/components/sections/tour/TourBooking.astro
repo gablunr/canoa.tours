@@ -99,7 +99,7 @@ const glassControl =
 	<p class="text-sm text-muted">Desde</p>
 	<p class="flex flex-wrap items-baseline gap-x-2 font-display text-4xl font-semibold tracking-[-0.03em] text-primary">
 		{formatPrice(details.price)}
-		<span class="text-base leading-snug font-normal tracking-normal text-muted">{details.priceUnit}</span>
+		<span class="text-base leading-snug font-normal tracking-normal text-muted">{' '}{details.priceUnit}</span>
 	</p>
 	{childLabel && <p class="mt-1 text-sm text-muted">{childLabel}</p>}
 	{isSantoVip && <p class="mt-1 text-sm text-muted">Máximo {santoVipPassengers} personas, incluidos niños y bebés.</p>}
