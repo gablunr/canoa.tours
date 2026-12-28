@@ -39,6 +39,11 @@ export const tourPath = (details: TourDetails) => tourDetailsHref(details);
 
 export const pillarPath = (destinationId: DestinationId) => destinationHref(findDestination(destinationId));
 
+export function priceFromBavaro(tour?: TourDetails) {
+	if (!tour || tour.pricePer !== 'person' || !Number.isFinite(tour.pickupFees.bavaro)) return undefined;
+	return tour.price + tour.pickupFees.bavaro;
+}
+
 export const fromPriceOf = (destinationId: DestinationId) => formatPrice(findDestination(destinationId).fromPrice);
 
 export const departureDaysOf = (destinationId: DestinationId) =>

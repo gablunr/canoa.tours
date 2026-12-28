@@ -1,5 +1,4 @@
 import { santoContentDate, santoFamilyFare, santoVipPassengers } from '../tours/santo-domingo';
-import { includedPickupZoneName, pickupIncluded } from '../tours/tours';
 import type { PillarContent } from './types';
 import {
 	clockLabel,
@@ -8,6 +7,7 @@ import {
 	isGuidePublished,
 	link,
 	pillarPath,
+	priceFromBavaro,
 	routes,
 	scheduleWhen,
 	tourOf,
@@ -21,9 +21,13 @@ const priceGap = vip.price - clasica.price;
 const guideSlug = 'que-ver-en-la-zona-colonial';
 const guideLink = isGuidePublished(guideSlug) ? ` Consulta ${link(guidePath(guideSlug), 'qué ver en la Zona Colonial')} para preparar el paseo.` : '';
 const compareLink = link(`${pillarPath('santo-domingo')}#comparar`, 'calcula el total para tu grupo');
-const origin = pickupIncluded(clasica) && pickupIncluded(vip) ? `Desde ${includedPickupZoneName}, la` : 'La';
+const classicTotal = priceFromBavaro(clasica);
+const vipTotal = priceFromBavaro(vip);
+const prices = classicTotal !== undefined && vipTotal !== undefined
+	? `Desde Bávaro, la Clásica cuesta ${formatPrice(classicTotal)} y la VIP, ${formatPrice(vipTotal)} por persona.`
+	: `La Clásica cuesta desde ${formatPrice(clasica.price)} y la VIP, desde ${formatPrice(vip.price)} por persona.`;
 
-export const santoDomingoAnswer = `${origin} Clásica cuesta ${formatPrice(clasica.price)} por persona y la VIP, ${formatPrice(vip.price)}. Ambas incluyen Los Tres Ojos y almuerzo. La VIP añade la entrada al Alcázar y a la Catedral.`;
+export const santoDomingoAnswer = `${prices} Ambas incluyen Los Tres Ojos y almuerzo. La VIP añade la entrada al Alcázar y a la Catedral.`;
 
 function timeAt(stop: RegExp) {
 	const time = clasica.itinerary.find(({ title }) => stop.test(title))?.time;
@@ -54,9 +58,9 @@ const schedule = clasica.pickupFrom && clasica.pickupTo && clasica.returnAt
 	: 'Reserva el día completo para ir a la capital.';
 
 export const pillar: PillarContent = {
-	seoTitle: 'Excursión a Santo Domingo desde Punta Cana: precios',
+	seoTitle: 'Excursión a Santo Domingo desde Punta Cana',
 	heading: 'Excursiones a Santo Domingo desde Punta Cana',
-	description: `Visita Santo Domingo desde Punta Cana por ${formatPrice(clasica.price)} en la Clásica o ${formatPrice(vip.price)} en la VIP. Compara entradas, días y precios con recogida en el hotel.`,
+	description: `${prices} Ambas incluyen Los Tres Ojos y almuerzo. Compara entradas y días de salida.`,
 	imageAlt: 'Fachada del Alcázar de Colón frente a una plaza empedrada en la Zona Colonial',
 	comparisonTitle: '¿Cuánto cuesta ir a Santo Domingo?',
 	overviewTitle: 'Cómo es un día en Santo Domingo',
@@ -129,6 +133,7 @@ export const pillar: PillarContent = {
 		{
 			question: '¿Qué días sale cada excursión a Santo Domingo?',
 			answer: `La Clásica sale ${scheduleWhen(clasica.days)} y la VIP, ${scheduleWhen(vip.days)}.${commonDays.length ? ` Las dos coinciden ${scheduleWhen(commonDays)}.` : ''} Consulta las plazas en el calendario de cada excursión.`,
+			link: { label: 'Ver fechas de Santo Domingo Clásica', href: tourPath(clasica) },
 		},
 		{
 			question: '¿La excursión VIP es privada?',

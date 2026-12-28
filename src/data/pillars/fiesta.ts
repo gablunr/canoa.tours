@@ -1,7 +1,7 @@
 import { fiestaContentDate } from '../tours/fiesta';
 import type { PillarContent } from './types';
 import {
-	fromPriceOf,
+	formatPrice,
 	guidePath,
 	link,
 	pillarPath,
@@ -17,11 +17,11 @@ const imagine = tourOf('fiesta/imagine-cave');
 const boat = tourOf('fiesta/party-boat');
 const sameNight = coco.days.filter((day) => boat.days.includes(day));
 
-export const fiestaAnswer = `Desde ${fromPriceOf('fiesta')} por persona. Elige el barco de día, el espectáculo de Coco Bongo o una noche de baile en la cueva de Imagine.`;
+export const fiestaAnswer = `El barco de día admite niños. Para Coco Bongo e Imagine hay que tener 18 años. La entrada a Imagine cuesta ${formatPrice(imagine.price)} por persona sin traslado.`;
 
 export const pillar: PillarContent = {
-	seoTitle: 'Fiesta en Punta Cana, Coco Bongo, Imagine y barco',
-	description: `Fiesta en Punta Cana desde ${fromPriceOf('fiesta')} por persona. Compara entradas, bebidas, recogida y regreso al hotel en Coco Bongo, Imagine Cave y el party boat.`,
+	seoTitle: 'Dónde salir de fiesta en Punta Cana',
+	description: '¿Fiesta en barco de día, espectáculo en Coco Bongo o baile en Imagine Cave? Compara precios, horarios, bebidas y traslados desde tu hotel.',
 	heading: 'Dónde salir de fiesta en Punta Cana',
 	imageAlt: 'Público bailando en una discoteca con luces moradas y bolas de espejos',
 	comparisonTitle: 'Coco Bongo, Imagine o fiesta en barco',
@@ -89,10 +89,12 @@ export const pillar: PillarContent = {
 		{
 			question: '¿Qué diferencia hay entre Coco Bongo e Imagine?',
 			answer: 'En Coco Bongo ves números de acrobacia y música en directo entre los ratos de baile. En Imagine vas a bailar en la cueva. Si quieres ver a un DJ concreto, pregunta por la fecha del evento antes de comprar la entrada.',
+			link: { href: tourPath(imagine), label: 'Ver las fechas de Imagine Cave' },
 		},
 		{
 			question: '¿A qué hora estoy de vuelta en el hotel?',
 			answer: 'La hora depende de tu hotel y del día. Si contratas el traslado, comprueba cuándo sale el transporte de vuelta. En las discotecas puede salir antes del cierre.',
+			link: { href: guidePath('que-saber-antes-de-ir-a-coco-bongo'), label: 'Horarios y traslado de vuelta de Coco Bongo' },
 		},
 		{
 			question: '¿Puedo ir al party boat y a Coco Bongo el mismo día?',

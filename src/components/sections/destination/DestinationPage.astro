@@ -30,6 +30,7 @@ const doubtSubject = destination.kind === 'place' ? `las excursiones a ${destina
 
 <Layout
 	title={content.seoTitle}
+	brandTitle={destination.id !== 'santo-domingo'}
 	description={content.description}
 	image={image && { src: image, alt: content.imageAlt }}
 	pageType="CollectionPage"

@@ -9,6 +9,7 @@ import {
 	guidePath,
 	link,
 	pillarPath,
+	priceFromBavaro,
 	routes,
 	tourPath,
 	toursOf,
@@ -20,6 +21,8 @@ const catamaran = tours.find((tour) => tour.productKey === 'isla-saona/catamaran
 const vip = tours.find((tour) => tour.productKey === 'isla-saona/vip-4-playas');
 const firstClass = tours.find((tour) => tour.productKey === 'isla-saona/first-class');
 const privateBoat = tours.find((tour) => tour.productKey === 'isla-saona/privada');
+const bavaroPrices = tours.map(priceFromBavaro).filter((price) => price !== undefined);
+const tourCount = tours.length === 4 ? 'cuatro excursiones' : 'excursiones';
 const vipDifference = vip && catamaran && vip.price > catamaran.price
 	? ` Sin traslado, son ${formatPrice(vip.price - catamaran.price)} más por adulto que en catamarán.`
 	: '';
@@ -38,9 +41,11 @@ const parkEntry = allInclude(/entrada al parque/i)
 	: 'En nuestras excursiones, el barco ya va incluido';
 
 export const pillar: PillarContent = {
-	seoTitle: `Excursión a Isla Saona desde Punta Cana y ${port}`,
+	seoTitle: `Isla Saona desde Punta Cana y ${port}`,
 	heading: `Excursiones a Isla Saona desde Punta Cana y ${port}`,
-	description: `Compara excursiones a Isla Saona desde ${fromPriceOf('isla-saona')} en el puerto de ${port}. Calcula el precio con recogida en Punta Cana y elige tu barco y día de salida.`,
+	description: bavaroPrices.length
+		? `Compara ${tourCount} a Isla Saona. Desde ${fromPriceOf('isla-saona')} por adulto en el puerto de ${port} o ${formatPrice(Math.min(...bavaroPrices))} con recogida en Bávaro. Elige barco y día de salida.`
+		: `Compara excursiones a Isla Saona desde ${fromPriceOf('isla-saona')} en el puerto de ${port}. Elige barco y día de salida.`,
 	imageAlt: 'Agua clara y poco profunda junto a una playa de arena blanca con palmeras inclinadas',
 	comparisonTitle: '¿Cuánto cuesta ir a Isla Saona?',
 	overviewTitle: 'Qué excursión a Isla Saona elegir',
@@ -54,7 +59,7 @@ export const pillar: PillarContent = {
 			blocks: [
 				{
 					type: 'paragraph',
-					html: `<strong>Con recogida en el hotel.</strong> El puerto de ${port} está a unos ${distanceLabel(departurePorts.saona)} de Punta Cana. Desde Bávaro el trayecto en autobús dura alrededor de hora y media. Busca tu hotel en las ${link(routes.pickupZones, 'zonas de recogida')} y ${link(`${pillarPath('isla-saona')}#comparar`, 'calcula el total con transporte')}. El depósito se descuenta del total.`,
+					html: `<strong>Con recogida en el hotel.</strong> El puerto de ${port} está a unos ${distanceLabel(departurePorts.saona)} de Punta Cana. Desde Bávaro el trayecto en autobús dura alrededor de hora y media. Busca tu hotel en las ${link(routes.pickupZones, 'zonas de recogida')} y ${link(`${pillarPath('isla-saona')}#comparar`, 'calcula el total con transporte')}. El ${link(routes.howToBook, 'depósito de la reserva')} se descuenta del total.`,
 				},
 				{
 					type: 'paragraph',

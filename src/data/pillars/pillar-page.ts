@@ -30,6 +30,8 @@ import {
 	type DurationCategory,
 	type TourDetails,
 } from '../tours/tours';
+import { priceFromBavaro } from './kit';
+import { samanaPrices } from './samana';
 import { fiestaAnswer } from './fiesta';
 import { santoDomingoAnswer } from './santo-domingo';
 import { crossSiloLinks, pillarContents } from './index';
@@ -152,19 +154,13 @@ export function destinationAnswer(destination: Destination) {
 	const category = sharedCategory(tours);
 	const port = sharedPort(tours);
 	if (destination.id === 'isla-saona' && port && includedPickupZoneName) {
-		const withPickup = tours
-			.filter((tour) => tour.pricePer === 'person' && tour.pickupFees.bavaro !== undefined)
-			.map((tour) => tour.price + tour.pickupFees.bavaro);
+		const withPickup = tours.map(priceFromBavaro).filter((price) => price !== undefined);
 		if (withPickup.length > 0) {
-			return `Desde ${formatPrice(destination.fromPrice)} por adulto si llegas al puerto de ${port} por tu cuenta, o desde ${formatPrice(lowestOf(withPickup))} con recogida en ${includedPickupZoneName}.`;
+			return `Elige catamarán o lancha. El día en Saona cuesta desde ${formatPrice(destination.fromPrice)} por adulto en el puerto de ${port} o desde ${formatPrice(lowestOf(withPickup))} con recogida en Bávaro.`;
 		}
 	}
-	if (destination.id === 'samana') {
-		const waterfall = tours.find(({ tour }) => tour.slug === 'cayo-levantado-el-limon');
-		const three = tours.find(({ tour }) => tour.slug === '3-maravillas');
-		if (waterfall && three) {
-			return `Ambas rutas llegan en barco a Cayo Levantado. La visita a El Limón cuesta ${formatPrice(waterfall.price)} más traslado. 3 Maravillas cuesta desde ${formatPrice(three.price)} con recogida en Bávaro.`;
-		}
+	if (destination.id === 'samana' && samanaPrices) {
+		return `${samanaPrices} En temporada de ballenas cambia la tarifa.`;
 	}
 	if (destination.id === 'isla-catalina') {
 		const snorkel = tours.find(({ tour }) => tour.slug === 'snorkel');
@@ -445,10 +441,10 @@ function suitabilityAnswer(destination: Destination, tours: TourDetails[]) {
 export function generatedFaqs(destination: Destination, tours = orderedTours(destination)): Faq[] {
 	const questions = generatedQuestions(destination);
 	return [
-		{ question: questions.price, answer: priceAnswer(destination, tours) },
+		{ question: questions.price, answer: priceAnswer(destination, tours), link: { href: routes.howToBook, label: 'Cómo reservar y pagar el depósito' } },
 		{ question: questions.pickup, answer: pickupAnswer(tours), link: pickupZonesLink },
 		{ question: questions.suitability, answer: suitabilityAnswer(destination, tours) },
-		{ question: questions.weather, answer: weatherFaq.answer },
+		{ question: questions.weather, answer: weatherFaq.answer, link: { href: routes.cancellations, label: 'Cambios de fecha y cancelaciones' } },
 	];
 }
 
@@ -532,10 +528,9 @@ export function validatePillar(destination: Destination, content: PillarContent)
 		if (!ok) warnings.push(message);
 	};
 
-	const fromPrice = formatPrice(destination.fromPrice);
 	check(content.seoTitle.length <= 60, `seoTitle: máximo 60 caracteres (${content.seoTitle.length})`);
 	warn(content.description.length <= 155, `description: máximo 155 caracteres (${content.description.length})`);
-	warn(content.description.includes(fromPrice), `description: tiene que llevar el precio desde (${fromPrice})`);
+	check(Boolean(content.description.trim()), 'description: escribe un resumen del destino');
 	if (!isPlace(destination)) check(Boolean(content.heading?.includes('Punta Cana')), 'heading: obligatorio y con «Punta Cana»');
 	check((content.comparisonIntro ?? '').length <= 120, 'comparisonIntro: máximo 120 caracteres');
 	check(content.faqs.length <= 8, `faqs: máximo 8 (${content.faqs.length})`);

@@ -1,6 +1,6 @@
 import type { PillarContent } from './types';
 import { catalinaContentDate, catalinaFlightNote } from '../tours/catalina';
-import { departureDaysOf, departurePorts, fromPriceOf, guidePath, link, pillarPath, routes, tourPath, toursOf } from './kit';
+import { departurePorts, formatPrice, fromPriceOf, guidePath, link, pillarPath, routes, tourPath, toursOf } from './kit';
 
 const port = departurePorts.catalina.port;
 const tours = toursOf('isla-catalina');
@@ -8,9 +8,11 @@ const snorkel = tours.find((tour) => tour.productKey === 'isla-catalina/snorkel'
 const dive = tours.find((tour) => tour.productKey === 'isla-catalina/buceo');
 
 export const pillar: PillarContent = {
-	seoTitle: 'Excursión a Isla Catalina desde Punta Cana: precios',
+	seoTitle: 'Excursiones a Isla Catalina desde Punta Cana',
 	heading: 'Excursiones a Isla Catalina desde Punta Cana',
-	description: `Excursión a Isla Catalina desde Punta Cana. Snorkel desde ${fromPriceOf('isla-catalina')} o buceo con instructor. Salidas de ${port} ${departureDaysOf('isla-catalina')}.`,
+	description: snorkel && dive
+		? `Desde el río ${port}, el snorkel cuesta ${formatPrice(snorkel.price)} por adulto y el buceo con certificado PADI, ${formatPrice(dive.price)}. Calcula el total con recogida en tu hotel.`
+		: `Excursiones a Isla Catalina desde ${fromPriceOf('isla-catalina')} por adulto. Consulta las salidas desde el río ${port} y el traslado desde tu hotel.`,
 	imageAlt: 'Persona haciendo snorkel bajo el agua azul',
 	comparisonTitle: 'Snorkel o buceo en Isla Catalina',
 	comparisonIntro: 'Elige la zona de tu hotel para comparar los precios con traslado al río Cumayasa.',
@@ -27,7 +29,7 @@ export const pillar: PillarContent = {
 					type: 'paragraph',
 					html: `Si eliges ${dive ? link(tourPath(dive), 'buceo con instructor') : 'buceo con instructor'}, haces dos inmersiones. Una en El Muro, también llamado La Pared, donde el fondo cae hacia aguas profundas, y otra en El Acuario. El instructor adapta la profundidad a tu experiencia.`,
 				},
-				{ type: 'paragraph', html: link(guidePath('snorkel-o-buceo-en-isla-catalina'), 'Qué actividad elegir si es tu primera vez o viajas con niños') },
+				{ type: 'paragraph', html: link(guidePath('snorkel-o-buceo-en-isla-catalina'), 'Snorkel o buceo en Catalina si es tu primera vez o viajas con niños') },
 			],
 		},
 		{
@@ -59,10 +61,12 @@ export const pillar: PillarContent = {
 		{
 			question: '¿Puedo hacer un bautismo sin certificado?',
 			answer: 'Sí. Solicita el bautismo y su tarifa por WhatsApp. La tarifa de buceo que puedes reservar online es para personas con certificado PADI.',
+			...(dive && { link: { href: tourPath(dive), label: 'Ver las dos inmersiones y consultar el bautismo' } }),
 		},
 		{
 			question: '¿Hace falta saber nadar para hacer snorkel?',
 			answer: 'Antes de reservar, consulta con el guía el nivel de natación que pide para entrar al agua. El equipo incluye chaleco. Si prefieres quedarte en el barco, consulta si es posible para tu fecha.',
+			...(snorkel && { link: { href: tourPath(snorkel), label: 'Qué incluye el snorkel en El Acuario' } }),
 		},
 		{
 			question: '¿Podemos combinar snorkel y buceo en el mismo grupo?',

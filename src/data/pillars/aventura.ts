@@ -1,11 +1,13 @@
 import { adventureContentDate } from '../tours/aventura';
 import type { PillarContent } from './types';
-import { formatPrice, fromPriceOf, guidePath, link, pillarPath, tourOf, tourPath, toursOf } from './kit';
+import { formatPrice, guidePath, link, pillarPath, tourOf, tourPath, toursOf } from './kit';
 
 const buggies = tourOf('aventura/buggies');
 const predator = tourOf('aventura/buggies-predator');
 const speedBoat = tourOf('aventura/speed-boat');
 const local = toursOf('aventura').find(({ tour }) => tour.slug === 'buggies-bayahibe');
+const parasailing = toursOf('aventura').find(({ tour }) => tour.slug === 'parasailing');
+const seaquarium = toursOf('aventura').find(({ tour }) => tour.slug === 'seaquarium');
 
 const whereRows = toursOf('aventura').map((details) => [
 	link(tourPath(details), details.title),
@@ -13,8 +15,8 @@ const whereRows = toursOf('aventura').map((details) => [
 ]);
 
 export const pillar: PillarContent = {
-	seoTitle: 'Buggies, safari y aventuras en Punta Cana',
-	description: `Excursiones de aventura en Punta Cana desde ${fromPriceOf('aventura')} por plaza en vuelo doble. Buggies en Macao, safari, parasailing, speed boat y Seaquarium.`,
+	seoTitle: 'Excursiones de aventura en Punta Cana',
+	description: 'Compara buggies en Macao, safari, parasailing y salidas en lancha. Elige la zona de tu hotel y calcula cuánto paga el grupo con recogida.',
 	heading: 'Excursiones de aventura en Punta Cana',
 	imageAlt: 'Cuatrimoto levantando barro en un camino de tierra',
 	comparisonTitle: 'Qué excursión de aventura elegir',
@@ -23,7 +25,7 @@ export const pillar: PillarContent = {
 		{
 			title: 'Dónde se hace cada una',
 			blocks: [
-				{ type: 'paragraph', html: `Si te gusta conducir, elige entre la ruta en buggy por tierra y la ${link(tourPath(speedBoat), 'lancha rápida en Bávaro')}. Si prefieres ir de pasajero, el safari te lleva en camión hasta una plantación de café y cacao. El parasailing y Seaquarium se hacen en el mar.` },
+				{ type: 'paragraph', html: `Si te gusta conducir, elige entre la ruta en buggy por tierra y la ${link(tourPath(speedBoat), 'lancha rápida en Bávaro')}. Si prefieres ir de pasajero, el safari te lleva en camión hasta una plantación de café y cacao. Para ver la costa desde el aire, elige ${parasailing ? link(tourPath(parasailing), 'parasailing en Bávaro') : 'parasailing'}. Con ${seaquarium ? link(tourPath(seaquarium), 'Seaquarium') : 'Seaquarium'} caminas bajo el agua con casco.` },
 				{ type: 'table', head: ['Excursión', 'Dónde se hace'], rows: whereRows },
 			],
 		},
@@ -36,7 +38,7 @@ export const pillar: PillarContent = {
 				},
 				{
 					type: 'paragraph',
-					html: `Si duermes en Bayahíbe o Dominicus, la ${local ? link(tourPath(local), 'ruta de Benerito') : 'ruta de Benerito'} incluye el traslado desde tu hotel. Allí eliges buggy o quad para recorrer los cañaverales. Solo el quad llega al río Chavón.`,
+					html: `Si duermes en Bayahíbe o Dominicus, la ${local ? link(tourPath(local), 'ruta en buggy o quad por Benerito') : 'ruta de Benerito'} incluye el traslado desde tu hotel. Allí eliges buggy o quad para recorrer los cañaverales. Solo el quad llega al río Chavón.`,
 				},
 			],
 		},
@@ -45,7 +47,7 @@ export const pillar: PillarContent = {
 			blocks: [
 				{
 					type: 'paragraph',
-					html: `El ${link(tourPath(buggies), '4×4')} y el ${link(tourPath(predator), 'Predator')} paran en playa Macao y en un rancho. El Predator tiene más potencia y cuesta ${formatPrice(predator.price - buggies.price)} más por vehículo.`,
+					html: `El ${link(tourPath(buggies), 'buggy 4×4')} y el ${link(tourPath(predator), 'buggy Predator')} paran en playa Macao y en un rancho. El Predator tiene más potencia y cuesta ${formatPrice(predator.price - buggies.price)} más por vehículo.`,
 				},
 				{
 					type: 'paragraph',
@@ -56,7 +58,7 @@ export const pillar: PillarContent = {
 		{
 			title: 'Qué ropa llevar',
 			blocks: [
-				{ type: 'paragraph', html: link(guidePath('que-ropa-llevar-a-los-buggies'), 'Lista para preparar la mochila antes de subir al buggy') },
+				{ type: 'paragraph', html: link(guidePath('que-ropa-llevar-a-los-buggies'), 'Qué ropa y calzado llevar a los buggies en Punta Cana') },
 				{
 					type: 'paragraph',
 					html: 'A los buggies ve con ropa que no te importe manchar y calzado cerrado, porque vuelves lleno de barro. Lleva el traje de baño puesto para la cueva, una muda limpia en una bolsa y gafas de sol. Lleva tu propio pañuelo para el polvo, especialmente en Bayahíbe.',

@@ -52,16 +52,16 @@ const field = (name: keyof NonNullable<Props['amounts']>) => marker('field', nam
 			{row.days}<span class="mt-1 block text-sm text-muted">{duration}</span>
 		</p>
 		<p class="text-[0.9375rem] leading-snug text-pretty text-secondary sm:hidden">{text}</p>
-		<p data-quoted={amounts ? 'true' : 'false'} class="group/quote min-w-0 tabular-nums max-sm:data-[quoted=true]:hidden max-sm:border-t max-sm:border-border/60 max-sm:pt-2.5 sm:text-right sm:data-[quoted=true]:pb-11 sm:data-[quoted=false]:self-center">
+		<div data-nosnippet={scope === 'santo' || undefined} data-quoted={amounts ? 'true' : 'false'} class="group/quote min-w-0 tabular-nums max-sm:data-[quoted=true]:hidden max-sm:border-t max-sm:border-border/60 max-sm:pt-2.5 sm:text-right sm:data-[quoted=true]:pb-11 sm:data-[quoted=false]:self-center">
 			<strong {...marker('total')} class="block font-display text-2xl leading-tight font-semibold tracking-tight text-primary group-data-[quoted=false]/quote:font-sans group-data-[quoted=false]/quote:text-[15px] group-data-[quoted=false]/quote:leading-snug group-data-[quoted=false]/quote:text-pretty group-data-[quoted=false]/quote:tracking-normal group-data-[quoted=false]/quote:text-secondary [overflow-wrap:anywhere]">{amounts?.total ?? unavailable}</strong>
 			<span {...field('share')} class="block text-[13px] leading-5 text-muted empty:hidden">{amounts?.share}</span>
-		</p>
+		</div>
 	</div>
 	<!-- At larger widths the price column reserves 2.75rem for the summary.
 	     Only the control and the expanded panel receive pointer events. -->
 	<details {...marker('breakdown')} hidden={!amounts} class="group w-full max-sm:border-t max-sm:border-border/60 sm:pointer-events-none sm:-mt-11">
 		<summary class="pointer-events-auto flex min-h-11 cursor-pointer list-none flex-wrap items-center justify-between gap-2 text-sm font-medium text-accent-strong max-sm:px-3.5 max-sm:py-2 sm:ml-auto sm:w-40 sm:justify-end sm:hover:underline [&::-webkit-details-marker]:hidden">
-			<span class="min-w-0 flex-[1_1_7rem] tabular-nums [overflow-wrap:anywhere] sm:hidden">
+			<span data-nosnippet={scope === 'santo' || undefined} class="min-w-0 flex-[1_1_7rem] tabular-nums [overflow-wrap:anywhere] sm:hidden">
 				<strong {...field('total')} class="block font-display text-[1.375rem] leading-tight font-semibold tracking-tight text-primary">{amounts?.total}</strong>
 				<span {...field('share')} class="block text-[13px] font-normal text-muted empty:hidden">{amounts?.share}</span>
 			</span>
@@ -71,7 +71,7 @@ const field = (name: keyof NonNullable<Props['amounts']>) => marker('field', nam
 				<ChevronDown size={15} class="shrink-0 transition-transform group-open:rotate-180" aria-hidden="true" />
 			</span>
 		</summary>
-		<div class="pointer-events-auto w-full bg-surface p-3.5 text-sm leading-relaxed text-secondary sm:mt-3 sm:rounded-2xl sm:p-5">
+		<div data-nosnippet={scope === 'santo' || undefined} class="pointer-events-auto w-full bg-surface p-3.5 text-sm leading-relaxed text-secondary sm:mt-3 sm:rounded-2xl sm:p-5">
 			<div class="grid gap-3 tabular-nums sm:grid-cols-2 md:gap-6 lg:gap-12 [&_dt]:min-w-0 [&_dt]:[overflow-wrap:anywhere] [&_dd]:shrink-0 [&_dd]:text-right">
 				<dl class="min-w-0 space-y-1">
 					<slot name="costs">

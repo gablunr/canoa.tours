@@ -1,16 +1,24 @@
 import type { PillarContent } from './types';
 import { samanaContentDate, samanaSeason } from '../tours/samana';
 import { samanaGuideSlug } from '../guides/samana';
-import { departureDaysOf, fromPriceOf, guidePath, link, pillarPath, tourPath, toursOf } from './kit';
+import { departureDaysOf, formatPrice, fromPriceOf, guidePath, link, pillarPath, priceFromBavaro, tourPath, toursOf } from './kit';
 
 const routes = toursOf('samana');
 const three = routes.find((tour) => tour.productKey === 'samana/3-maravillas');
 const limon = routes.find((tour) => tour.productKey === 'samana/cayo-levantado-el-limon');
 
+const limonTotal = priceFromBavaro(limon);
+const threeTotal = priceFromBavaro(three);
+export const samanaPrices = limonTotal !== undefined && threeTotal !== undefined
+	? `Las dos rutas visitan Cayo Levantado. Con recogida en Bávaro, El Limón cuesta ${formatPrice(limonTotal)} por adulto y 3 Maravillas, desde ${formatPrice(threeTotal)}.`
+	: undefined;
+
 export const pillar: PillarContent = {
-	seoTitle: 'Excursiones a Samaná desde Punta Cana y precios',
+	seoTitle: 'Excursiones a Samaná desde Punta Cana',
 	heading: 'Excursiones a Samaná desde Punta Cana',
-	description: `Excursiones a Samaná desde ${fromPriceOf('samana')}. Compara las rutas a El Limón y Cayo Levantado, los días de salida y el precio con recogida en tu hotel.`,
+	description: samanaPrices
+		? `${samanaPrices} Compara las paradas.`
+		: `Excursiones a Samaná desde ${fromPriceOf('samana')}. Consulta las paradas, los días de salida y el precio con recogida en tu hotel.`,
 	imageAlt: 'Palmeras junto al mar en Cayo Levantado',
 	comparisonTitle: '¿Montaña Redonda o cascada El Limón?',
 	comparisonIntro: 'Las dos rutas visitan Cayo Levantado. En 3 Maravillas vas al mirador y en la otra recorres el sendero de la cascada.',
@@ -33,7 +41,7 @@ export const pillar: PillarContent = {
 			title: 'A pie o a caballo hasta la cascada',
 			blocks: [
 				{ type: 'paragraph', html: `En ${limon ? link(tourPath(limon), 'Cayo Levantado y El Limón') : 'Cayo Levantado y El Limón'} embarcas en Las Cañitas rumbo a Santa Bárbara de Samaná. Para llegar a la cascada puedes caminar unos 40 minutos o ir a caballo con un cuidador. Lleva calzado cerrado que se pueda mojar.` },
-				{ type: 'paragraph', html: link(guidePath(samanaGuideSlug), 'Cómo organizar el día en Samaná desde Punta Cana') },
+				{ type: 'paragraph', html: link(guidePath(samanaGuideSlug), 'Cómo es un día en Samaná desde Punta Cana') },
 			],
 		},
 	],

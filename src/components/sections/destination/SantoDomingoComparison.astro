@@ -36,7 +36,7 @@ const arrowClass = 'pointer-events-none absolute top-1/2 right-3 -translate-y-1/
 ---
 
 <div data-santo-comparison class="w-full">
-	<div class="relative grid grid-cols-2 items-end gap-2 text-sm font-medium text-secondary sm:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)] sm:gap-3">
+	<div data-nosnippet class="relative grid grid-cols-2 items-end gap-2 text-sm font-medium text-secondary sm:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)] sm:gap-3">
 		<label class="col-span-full grid min-w-0 gap-1.5 sm:col-span-1">
 			Zona del hotel
 			<span class="relative min-w-0">
@@ -62,7 +62,7 @@ const arrowClass = 'pointer-events-none absolute top-1/2 right-3 -translate-y-1/
 			<TravelerPicker scope="santo" {adults} {maxAdults} {maxChildren} bands={[{ from: 3, to: 11 }]} />
 		</div>
 	</div>
-	<div class="mt-3 flex flex-wrap justify-between gap-x-3 gap-y-1 text-sm leading-snug">
+	<div data-nosnippet class="mt-3 flex flex-wrap justify-between gap-x-3 gap-y-1 text-sm leading-snug">
 		<p class="font-medium text-accent-strong" role="status" aria-atomic="true">
 			<span data-santo-label>{label}</span>
 			<span data-santo-announcement class="sr-only"></span>
