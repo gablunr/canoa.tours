@@ -1,6 +1,6 @@
 ---
 title: Aviso de privacidad
-description: Qué datos personales te pedimos cuando reservas o nos escribes, para qué los usamos, con quién los compartimos y cómo ejercer tus derechos.
+description: Consulta qué datos se piden al reservar, con quién se comparten y cómo ejercer tus derechos ante {{legalName}}.
 updatedAt: 2026-12-27
 ---
 

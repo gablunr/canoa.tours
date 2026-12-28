@@ -1,7 +1,7 @@
 ---
 title: Contactar con Canoa Tours
-description: Escríbenos por WhatsApp o correo para elegir excursión, consultar la recogida en tu hotel o pedir ayuda con una reserva en Punta Cana.
-updatedAt: 2026-12-27
+description: Cuéntanos qué excursión te interesa, cuándo quieres ir y dónde te alojas. Si ya reservaste, incluye el número de tu reserva.
+updatedAt: 2026-12-28
 ---
 
 ## Si todavía no reservaste

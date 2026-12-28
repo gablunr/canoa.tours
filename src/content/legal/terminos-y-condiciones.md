@@ -1,6 +1,6 @@
 ---
-title: Términos y condiciones
-description: 'Las condiciones para reservar y pagar online nuestras excursiones en Punta Cana: depósito, saldo, seguro de cancelación, cambios de fecha y responsabilidad.'
+title: Términos y condiciones de reserva
+description: Consulta las condiciones de pago, los cambios y cancelaciones, la recogida en el hotel y las responsabilidades de cada parte al reservar.
 updatedAt: 2026-12-27
 ---
 

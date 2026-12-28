@@ -1,7 +1,7 @@
 ---
-title: 'Preguntas frecuentes: excursiones en Punta Cana'
-description: Consulta cómo reservar, cuánto cuesta la recogida y qué pasa si llueve. Resuelve dudas sobre bebés, edad mínima, embarazo y accesibilidad.
-updatedAt: 2026-12-27
+title: Dudas sobre las excursiones en Punta Cana
+description: ¿Pueden ir bebés? ¿Se paga aparte la recogida? Resuelve dudas sobre edades mínimas, accesibilidad, pagos y cambios por mal tiempo.
+updatedAt: 2026-12-28
 ---
 
 ## Reservas y pagos
@@ -26,7 +26,7 @@ No. Lo que se pagó por alguien que al final no va no se descuenta del saldo de 
 
 ### ¿El precio incluye la recogida en el hotel?
 
-Depende del tour y del hotel. En Samaná 3 Maravillas hay recogida incluida en Bávaro, Arena Gorda, Macao y Uvero Alto. En Cayo Levantado y El Limón el traslado se cobra aparte.
+Depende del tour y del hotel. En [Samaná 3 Maravillas](/samana/3-maravillas) hay recogida incluida en Bávaro, Arena Gorda, Macao y Uvero Alto. En Cayo Levantado y El Limón el traslado se cobra aparte.
 
 ### ¿Tengo que pagar extra por la recogida en mi hotel?
 
@@ -34,7 +34,7 @@ Si la recogida tiene suplemento, verás cuánto se suma al elegir la zona en la 
 
 ### ¿Desde dónde salen los barcos a Saona, Catalina y Samaná?
 
-A Isla Saona se embarca en el puerto de {{saonaPort}}, a unos {{saonaDistance}} de Punta Cana. Para Isla Catalina embarcas en el río {{catalinaPort}}, en La Romana. En la excursión de [Cayo Levantado y El Limón](/samana#comparar), el barco sale de {{samanaPort}} hacia Santa Bárbara de Samaná.
+A Isla Saona se embarca en el puerto de {{saonaPort}}, a unos {{saonaDistance}} de Punta Cana. Para [Isla Catalina](/isla-catalina) embarcas en el río {{catalinaPort}}, en La Romana. En la excursión de [Cayo Levantado y El Limón](/samana#comparar), el barco sale de {{samanaPort}} hacia Santa Bárbara de Samaná.
 
 ### ¿A qué hora me recogen?
 
@@ -62,7 +62,7 @@ Depende del vehículo, los embarques y el terreno de cada parada. En Los Tres Oj
 
 ### ¿Qué pasa si llueve el día de mi excursión?
 
-Si el mal tiempo obliga a suspender el tour (según los avisos de INDOMET, el Instituto Dominicano de Meteorología), la excursión pasa a la siguiente fecha en que se pueda hacer y te enviamos un boleto nuevo. Si tienes el seguro de cancelación y no puedes ir en la fecha nueva, puedes cancelar y te devolvemos lo pagado por la excursión, sin incluir el seguro. Sin seguro, la reserva se queda en la fecha nueva y no hay reembolso.
+Si el mal tiempo obliga a suspender el tour (según los avisos de INDOMET, el Instituto Dominicano de Meteorología), la excursión pasa a la siguiente fecha en que se pueda hacer y te enviamos un boleto nuevo. Si tienes el seguro de cancelación y no puedes ir en la fecha nueva, puedes cancelar y te devolvemos lo pagado por la excursión, sin incluir el seguro. Sin seguro, la reserva se queda en la fecha nueva y no hay reembolso. Consulta las [condiciones por mal tiempo](<{{cancellationsHref}}>).
 
 ### ¿Puedo cancelar o cambiar la fecha?
 
@@ -70,4 +70,4 @@ Solo si contrataste el seguro de cancelación al reservar ({{insurancePrice}} po
 
 ### ¿Qué pasa si no me presento?
 
-Sin seguro, si pagaste solo el depósito y no te presentas o avisas con menos de {{noticeHours}}, cobramos el resto del tour a la tarjeta que guardaste al reservar. Con seguro, no te cobramos nada más.
+Sin seguro, si pagaste solo el depósito y no te presentas o avisas con menos de {{noticeHours}}, cobramos el resto del tour a la tarjeta que guardaste al reservar. Con seguro, no te cobramos nada más. Consulta la [política de cancelación](<{{cancellationsHref}}>).

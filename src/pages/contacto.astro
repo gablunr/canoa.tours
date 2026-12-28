@@ -14,8 +14,9 @@ const helpDocument = await getHelpDocument('contacto');
 ---
 
 <Layout
-	title="Contacto por WhatsApp y correo"
-	description={helpDocument.data.description}
+	title={company.whatsapp ? "Contacto de Canoa Tours por WhatsApp y correo" : "Contacto de Canoa Tours por correo"}
+	brandTitle={false}
+	description={`¿Tienes dudas sobre una excursión o una reserva? Escríbenos ${company.whatsapp ? 'por WhatsApp o ' : ''}a ${company.email} para consultar fechas y recogidas.`}
 	pageType="ContactPage"
 	breadcrumbs={[{ name: helpDocument.data.title, path: documentHref(helpDocument) }]}
 	modifiedAt={helpDocument.data.updatedAt}

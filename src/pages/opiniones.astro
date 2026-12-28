@@ -19,15 +19,17 @@ if (request.page !== null && request.page !== reviewPage.page) {
 Astro.response.headers.set('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=86400');
 
 const filtered = hasActiveReviewFilters(reviewPage.filters);
-const title =
-	reviewPage.page > 1 ? `Opiniones sobre nuestras excursiones, página ${reviewPage.page}` : 'Opiniones de clientes sobre nuestras excursiones';
+const heading = 'Opiniones sobre Canoa Tours en Punta Cana';
+const title = reviewPage.page > 1 ? `${heading}, página ${reviewPage.page}` : heading;
 const intro = reviewsIntroFor(reviewPage.totalCount > 0);
-const description = reviewPage.page > 1 ? `${intro} Página ${reviewPage.page} de ${reviewPage.totalPages}.` : intro;
+const description = reviewPage.page > 1 ? `${intro} Página ${reviewPage.page} de ${reviewPage.totalPages}.` :
+	reviewPage.totalCount > 0 ? 'Consulta las opiniones sobre las excursiones de Canoa Tours en Punta Cana y cómo compartir tu experiencia después del viaje.' : intro;
 const canonicalPath = filtered ? reviewsLink.href : reviewPageHref(reviewPage.filters, reviewPage.page);
 ---
 
 <Layout
 	title={title}
+	brandTitle={false}
 	description={description}
 	breadcrumbs={[{ name: reviewsLink.label, path: reviewsLink.href }]}
 	noindex={filtered}
@@ -35,6 +37,6 @@ const canonicalPath = filtered ? reviewsLink.href : reviewPageHref(reviewPage.fi
 	modifiedAt={latestDate(reviewPage.reviews.map((review) => review.date))}
 >
 	<EdgeWaves />
-	<PageHeader title="Opiniones sobre Canoa Tours" intro={intro} />
+	<PageHeader title={heading} intro={intro} />
 	<ReviewsPage reviewPage={reviewPage} />
 </Layout>

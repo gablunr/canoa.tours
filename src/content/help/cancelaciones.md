@@ -1,12 +1,12 @@
 ---
-title: Cancelaciones, cambios de fecha y mal tiempo
-description: El seguro de cancelación cuesta {{insurancePrice}} por persona y excursión. Puedes añadirlo al reservar y cancelar o cambiar la fecha hasta {{noticeHours}} antes.
-updatedAt: 2026-12-27
+title: Cambios y cancelaciones de excursiones
+description: Consulta qué puedes cambiar o recuperar con y sin seguro de cancelación, cuánto aviso necesitas y qué pasa si se aplaza la salida por mal tiempo.
+updatedAt: 2026-12-28
 ---
 
 ## Qué cubre el seguro de cancelación
 
-El plazo de {{noticeHours}} se cuenta desde la hora de inicio de la excursión en República Dominicana. Si contrataste el seguro y cancelas dentro del plazo, te devolvemos lo pagado por la excursión al mismo medio de pago. **El seguro no se reembolsa.**
+El seguro cuesta {{insurancePrice}} por persona y excursión. Sin seguro, no puedes cambiar la fecha ni recuperar lo pagado si cancelas. Con seguro, el plazo de {{noticeHours}} se cuenta desde la hora de inicio de la excursión en República Dominicana. Si contrataste el seguro y cancelas dentro del plazo, te devolvemos lo pagado por la excursión al mismo medio de pago. **El seguro no se reembolsa.**
 
 | Situación | Con seguro | Sin seguro |
 | --- | --- | --- |

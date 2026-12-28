@@ -46,7 +46,7 @@ const sectionNumber = (index: number) => String(index + 1).padStart(2, '0');
 								data-toc-link
 								class="group/toc flex gap-3 py-1.5 pl-4 leading-snug text-muted transition-colors duration-300 ease-smooth hover:text-primary aria-[current=true]:text-primary"
 							>
-								<span class="w-5 shrink-0 text-xs leading-5 text-subtle tabular-nums transition-colors duration-300 ease-smooth group-aria-[current=true]/toc:text-accent-strong">
+								<span data-nosnippet class="w-5 shrink-0 text-xs leading-5 text-subtle tabular-nums transition-colors duration-300 ease-smooth group-aria-[current=true]/toc:text-accent-strong">
 									{sectionNumber(index)}
 								</span>
 								<span class="transition-transform duration-500 ease-smooth group-hover/toc:translate-x-1">{section.text}</span>

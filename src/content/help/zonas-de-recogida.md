@@ -1,7 +1,7 @@
 ---
-title: Zonas de recogida en Punta Cana y hoteles por zona
-description: Busca tu hotel y consulta la recogida de cada excursión en Punta Cana, Bávaro, Bayahíbe, Dominicus y Playa Nueva Romana antes de reservar.
-updatedAt: 2026-12-27
+title: Recogida en hoteles de Punta Cana y Bayahíbe
+description: Busca tu hotel en Punta Cana, Bávaro, Bayahíbe o Dominicus. Consulta qué excursiones incluyen el traslado y cuánto cuesta en las demás.
+updatedAt: 2026-12-28
 ---
 
 ## Cargo extra por zona

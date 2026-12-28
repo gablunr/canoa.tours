@@ -1,7 +1,7 @@
 ---
 title: Cómo reservar tu excursión en Punta Cana
-description: En la página de cada excursión eliges la fecha, cuántas personas van y tu hotel. Pagas online con tarjeta un depósito o el total.
-updatedAt: 2026-12-27
+description: Elige fecha, viajeros y hotel. Consulta cómo pagar con tarjeta el depósito o el total y cuándo se abona el saldo de la excursión.
+updatedAt: 2026-12-28
 ---
 
 ## Paso a paso

@@ -3,7 +3,7 @@ import { company } from '../site/company';
 import type { DestinationId } from '../tours/destinations';
 
 export const aboutIntro =
-	`Desde ${company.headquarters.locality} gestionamos tu reserva y resolvemos tus dudas. En Punta Cana y Bayahíbe trabajamos con los operadores locales que te acompañan el día de la excursión.`;
+	`Desde ${company.headquarters.locality} gestionamos tu reserva y atendemos tus consultas. Los operadores de Punta Cana y Bayahíbe se encargan de la recogida y los guías.`;
 
 export type TourGroupId = 'full-day' | 'half-day' | 'night';
 
