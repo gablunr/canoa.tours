@@ -201,6 +201,7 @@ const checklistGroups: { title: string; items: ChecklistItem[]; kind: 'required'
 				<div
 					class="rounded-2xl bg-background p-4"
 					data-google-preview
+					data-editorial={googlePreview.editorial}
 					data-title-suffix={googlePreview.titleSuffix}
 					data-description-suffix={googlePreview.descriptionSuffix}
 					data-description-limit={seoDescriptionLimit}
@@ -210,6 +211,7 @@ const checklistGroups: { title: string; items: ChecklistItem[]; kind: 'required'
 					<p class="mt-1 text-[15px] leading-snug font-medium text-[#1a0dab]" data-google-title>{googlePreview.title}</p>
 					<p class="mt-1 text-[13px] leading-relaxed text-secondary" data-google-description>{googlePreview.description}</p>
 				</div>
+				{googlePreview.editorial && <p class="text-xs text-muted">Vista de la última versión guardada. Guarda y vuelve a abrir la ficha para ver los cambios de tarifa.</p>}
 				<p class="flex justify-between gap-3 text-xs text-muted tabular-nums">
 					<span>Título: <span data-google-title-count>{googlePreview.title.length}</span>/{seoTitleLimit}</span>
 					<span>Descripción: <span data-google-description-count>{googlePreview.description.length}</span>/{seoDescriptionLimit}</span>

@@ -249,7 +249,7 @@ export function initTourEditor(root: HTMLElement) {
 
 	const googlePreview = form.querySelector<HTMLElement>('[data-google-preview]');
 	const refreshGoogle = (content: TourContent) => {
-		if (!googlePreview) return;
+		if (!googlePreview || googlePreview.dataset.editorial === 'true') return;
 		const title = googleTitle(content.name, googlePreview.dataset.titleSuffix ?? '');
 		const description = googleDescription(content.summary, googlePreview.dataset.descriptionSuffix ?? '', Number(googlePreview.dataset.descriptionLimit) || 160);
 		const setText = (selector: string, text: string) => {

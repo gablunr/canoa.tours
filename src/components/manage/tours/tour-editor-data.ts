@@ -1,7 +1,8 @@
 import { destinationHref, destinations, type Destination } from '../../../data/tours/destinations';
 import { isPillarCitedTour } from '../../../data/pillars/cited-tours';
 import { priceLabel, tourFaqs, tourSeoDescription, tourSeoTitle, type TourDetails } from '../../../data/tours/tours';
-import { canonicalUrl } from '../../../lib/seo/seo';
+import { searchCopy } from '../../../data/tours/search';
+import { canonicalUrl, pageTitle, pageTitleMaxLength } from '../../../lib/seo/seo';
 import { supabaseAdmin } from '../../../lib/supabase/admin';
 import { publicMediaUrl } from '../../../lib/supabase/media';
 import { santoDomingoToday, spanishTranslation, tourRowSelect, tourRowToDetails, tourRowToEditable, type TourRow } from '../../../lib/tours/tour-rows';
@@ -15,7 +16,7 @@ export const mostBookedPositions = [1, 2, 3, 4] as const;
 
 export const seoDescriptionLimit = 160;
 
-export const seoTitleLimit = 60;
+export const seoTitleLimit = pageTitleMaxLength;
 
 const suggestionLimit = 150;
 
@@ -52,6 +53,7 @@ export interface TourListSuggestions {
 }
 
 export interface TourGooglePreview {
+	editorial: boolean;
 	title: string;
 	titleSuffix: string;
 	description: string;
@@ -165,10 +167,12 @@ async function editorName(userId: string | null, currentUserId: string | null) {
 }
 
 function googlePreview(details: TourDetails, publicPath: string): TourGooglePreview {
-	const title = tourSeoTitle(details);
+	const copy = searchCopy(details);
+	const title = pageTitle(tourSeoTitle(details), copy?.brandTitle);
 	const description = tourSeoDescription(details);
 	return {
 		title,
+		editorial: !!copy,
 		titleSuffix: title.startsWith(details.title) ? title.slice(details.title.length) : '',
 		description,
 		descriptionSuffix: ` Desde ${priceLabel(details)}.`,
