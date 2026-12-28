@@ -1,7 +1,7 @@
 import { afterAll, describe, expect, it, vi } from 'vitest';
 import type { PillarPage } from '../../data/pillars/pillar-page';
 import { pillarGraph } from './pillar-schema';
-import { canonicalUrl, siteLanguage } from './seo';
+import { canonicalUrl, fitsPageTitle, pageTitle, pageTitleMaxLength, siteLanguage } from './seo';
 import {
 	blogPostingSchema,
 	danglingReferences,
@@ -22,6 +22,7 @@ vi.mock('astro:assets', () => ({ getImage: vi.fn() }));
 vi.mock('../../data/tours/tours', () => ({
 	tourDetailsHref: (details: { productKey: string }) => `/${details.productKey}`,
 	tourPhoto: () => undefined,
+	tourSeoDescription: () => 'Excursión con recogida',
 	tourOffers: (details: { price: number }, url: string) => [{ price: details.price, url }],
 }));
 
@@ -40,6 +41,22 @@ const referencesMissingFrom = (url: string, graph: SchemaNode[]) =>
 	]);
 
 const faqs = [{ question: '¿Dónde embarcamos?', answer: 'En Bayahibe.' }];
+
+describe('identidad de los resultados de búsqueda', () => {
+	it('usa la marca del sitio y admite títulos completos sin repetir el nombre', () => {
+		const site = websiteSchema();
+		expect(site).toMatchObject({ name: 'Canoa Tours', url: canonicalUrl('/') });
+		expect(pageTitle('Isla Saona')).toBe('Isla Saona | Canoa Tours');
+		expect(pageTitle('Opiniones sobre Canoa Tours', false)).toBe('Opiniones sobre Canoa Tours');
+	});
+
+	it('valida la longitud del título que se publica', () => {
+		const full = 'a'.repeat(pageTitleMaxLength);
+		expect(fitsPageTitle(full)).toBe(false);
+		expect(fitsPageTitle(full, false)).toBe(true);
+		expect(fitsPageTitle(full + 'a', false)).toBe(false);
+	});
+});
 
 describe('entidad principal de las páginas de viaje', () => {
 	it('enlaza la comparativa con la lista de excursiones y sus URLs canónicas', async () => {
@@ -107,7 +124,8 @@ describe('entidad principal de las páginas de viaje', () => {
 describe('ofertas con plazas por fecha', () => {
 	it('enlaza el calendario sin afirmar disponibilidad para una fecha sin consultar', () => {
 		const url = 'https://canoa.tours/santo-domingo/vip';
-		const offer = offerSchema({ url, price: 95, checkCalendar: true });
+		const offer = offerSchema({ url, price: 95, checkCalendar: true, unitText: 'por persona' });
+		expect(offer.priceSpecification).toMatchObject({ price: offer.price, priceCurrency: offer.priceCurrency, unitText: 'por persona' });
 		expect(offer).toMatchObject({ price: 95, url: url + '#reservar', priceCurrency: 'USD' });
 		expect(offer).not.toHaveProperty('availability');
 	});

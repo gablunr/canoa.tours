@@ -45,11 +45,11 @@ export const canonicalUrl = (pathname: string) => absoluteUrl(publicPath(pathnam
 
 export const siteHost = new URL(import.meta.env.SITE).host;
 
-export const pageTitle = (title: string) => `${title} | ${company.brandName}`;
+export const pageTitle = (title: string, brandTitle = true) => brandTitle ? `${title} | ${company.brandName}` : title;
 
 export const pageTitleMaxLength = 65;
 
-export const fitsPageTitle = (title: string) => pageTitle(title).length <= pageTitleMaxLength;
+export const fitsPageTitle = (title: string, brandTitle = true) => pageTitle(title, brandTitle).length <= pageTitleMaxLength;
 
 export async function socialImage({ src, alt }: SeoImage): Promise<SocialImage> {
 	const width =

@@ -25,6 +25,7 @@ import {
 
 export interface Props {
 	title: string;
+	brandTitle?: boolean;
 	description: string;
 	image?: SeoImage;
 	pageType?: PageType | PageType[];
@@ -40,6 +41,7 @@ export interface Props {
 
 const {
 	title,
+	brandTitle = true,
 	description,
 	image = defaultSocialImage,
 	pageType = 'WebPage',
@@ -95,7 +97,7 @@ if (dangling.length > 0) throw new Error(`Referencias JSON-LD sin nodo en ${url}
 const structuredDataJson = JSON.stringify(structuredData).replaceAll('<', '\\u003c');
 ---
 
-<title>{pageTitle(title)}</title>
+<title>{pageTitle(title, brandTitle)}</title>
 <meta name="description" content={description} />
 <meta name="robots" content={robots} />
 {(!noindex || canonicalPath) && <link rel="canonical" href={url} />}
