@@ -5,10 +5,11 @@ import type { TourFact } from '../../data/tours/tours';
 type Props = Omit<HTMLAttributes<'dl'>, 'class'> & {
 	facts: (TourFact & { hiddenBelowSm?: boolean })[];
 	overPhoto?: boolean;
+	excludeFromSnippet?: boolean;
 	class?: string;
 };
 
-const { facts, overPhoto = false, class: className, ...attributes } = Astro.props;
+const { facts, overPhoto = false, excludeFromSnippet = false, class: className, ...attributes } = Astro.props;
 const factCell = 'px-3 py-4 last:odd:col-span-2 sm:bg-transparent sm:p-0';
 ---
 
@@ -21,11 +22,11 @@ const factCell = 'px-3 py-4 last:odd:col-span-2 sm:bg-transparent sm:p-0';
 	{...attributes}
 >
 	{facts.map((fact) => (
-		<div class:list={[factCell, overPhoto ? 'bg-primary/30 drop-shadow-md' : 'bg-background', fact.hiddenBelowSm && 'max-sm:hidden']}>
+		<div data-nosnippet={excludeFromSnippet || undefined} class:list={[factCell, overPhoto ? 'bg-primary/30 drop-shadow-md' : 'bg-background', fact.hiddenBelowSm && 'max-sm:hidden']}>
 			<dt class={overPhoto ? 'text-white/75' : 'text-muted'}>{fact.label}</dt>
 			<dd class:list={['mt-1 font-medium', overPhoto ? 'text-white' : 'text-primary']}>
 				{fact.value}
-				{fact.note && <span class:list={['block text-xs font-normal', overPhoto ? 'text-white/75' : 'text-muted']}>{fact.note}</span>}
+				{fact.note && <span class:list={['block text-xs font-normal', overPhoto ? 'text-white/75' : 'text-muted']}>{' '}{fact.note}</span>}
 			</dd>
 		</div>
 	))}
