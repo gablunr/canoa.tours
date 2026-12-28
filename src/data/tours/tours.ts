@@ -4,7 +4,6 @@ import { formatPrice, latestDate } from '../../lib/format';
 import type { SiteImage } from '../../lib/images';
 import { publishedPickupZones, publishedTourRows } from '../../lib/tours/published-tours';
 import { tourRowToDetails, type TourRow } from '../../lib/tours/tour-rows';
-import { fitsPageTitle } from '../../lib/seo/seo';
 import type { OfferOptions, QuestionAndAnswer } from '../../lib/seo/structured-data';
 import { cancellationInsurancePriceLabel, cancellationNoticeLabel } from '../booking/booking-policy';
 import photoCredits from '../../assets/images/tours/credits.json';
@@ -234,49 +233,13 @@ export const tourHeading = (details: TourDetails) => {
 	return needsPlace ? `${details.title} en Punta Cana` : details.title;
 };
 
-const tourSeoTitleEndings = [': precio y qué incluye', ': precio y reserva', ': precio'];
-
-export const tourSeoTitle = (details: TourDetails) => {
-	const editorial = searchCopy(details)?.title;
-	if (editorial) return editorial;
-	const heading = tourHeading(details);
-	if (details.destination.id === 'santo-domingo') {
-		const feature = details.tour.slug === 'vip' ? 'Grupo reducido' : formatPrice(details.price);
-		const title = `${heading} · ${feature}`;
-		return fitsPageTitle(title) ? title : heading;
-	}
-	return tourSeoTitleEndings.map((ending) => `${heading}${ending}`).find(fitsPageTitle) ?? heading;
-};
-
-const descriptionMaxLength = 160;
+export const tourSeoTitle = (details: TourDetails) => searchCopy(details)?.title ?? tourHeading(details);
 
 export const tourSeoDescription = (details: TourDetails) => {
 	const editorial = searchDescription(details);
 	if (editorial) return editorial;
-	if (details.destination.id === 'isla-saona' && details.pricePer === 'group') {
-		const privateTrip = `Lancha privada a Isla Saona desde Bayahíbe. ${priceLabel(details)} con capitán, guía y almuerzo. Traslado del hotel aparte.`;
-		if (privateTrip.length <= descriptionMaxLength) return privateTrip;
-	}
-	if (details.destination.id === 'isla-saona' && details.pricePer === 'person' && details.pickupFees.bavaro !== undefined) {
-		const prices = `${formatPrice(details.price)} por adulto en Bayahíbe o ${formatPrice(details.price + details.pickupFees.bavaro)} con recogida en Bávaro.`;
-		const features: Record<string, string> = {
-			catamaran: 'Ida en catamarán, buffet y vuelta en lancha.',
-			'vip-4-playas': 'Cuatro paradas, incluida la piscina natural.',
-			'first-class': 'Tumbona reservada y almuerzo en mesa.',
-		};
-		const feature = features[details.tour.slug];
-		const text = `${details.title}. ${feature} ${prices}`;
-		if (feature && text.length <= descriptionMaxLength) return text;
-	}
-	if (details.destination.id === 'santo-domingo') {
-		const features = details.tour.slug === 'vip'
-			? 'Minibús compartido, visitas al interior del Alcázar y la Catedral y almuerzo con una bebida.'
-			: 'Los Tres Ojos, paseo por la Zona Colonial con vistas exteriores del Alcázar y la Catedral, y buffet dominicano.';
-		const description = `${features} Desde ${priceLabel(details)}.`;
-		if (description.length <= descriptionMaxLength) return description;
-	}
 	const withPrice = `${details.summary} Desde ${priceLabel(details)}.`;
-	return withPrice.length <= descriptionMaxLength ? withPrice : details.summary;
+	return withPrice.length <= 160 ? withPrice : details.summary;
 };
 
 export const destinationToursTitle = (destination: Destination) =>

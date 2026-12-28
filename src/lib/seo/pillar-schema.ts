@@ -1,6 +1,6 @@
 import type { PillarPage } from '../../data/pillars/pillar-page';
 import { containedInPlaceMention, mentionedAttractions, pillarPlaces } from '../../data/pillars/places';
-import { tourDetailsHref, tourOffers, tourPhoto, type TourDetails } from '../../data/tours/tours';
+import { tourDetailsHref, tourOffers, tourPhoto, tourPhotoAlt, tourSeoDescription, type TourDetails } from '../../data/tours/tours';
 import { seoImageSource } from '../images';
 import { canonicalUrl, socialImage } from './seo';
 import {
@@ -16,13 +16,13 @@ import {
 export async function tripNode(details: TourDetails): Promise<SchemaNode> {
 	const url = canonicalUrl(tourDetailsHref(details));
 	const cover = tourPhoto(details);
-	const photos = details.images.length > 0 ? details.images : cover ? [{ image: cover, alt: details.imageAlt }] : [];
+	const photos = details.images.length > 0 ? details.images : cover ? [{ image: cover, alt: tourPhotoAlt(details) }] : [];
 	const images = await Promise.all(photos.map(({ image, alt }) => socialImage({ src: seoImageSource(image), alt })));
 
 	return touristTripSchema({
 		url,
 		name: details.title,
-		description: details.summary,
+		description: tourSeoDescription(details),
 		offers: tourOffers(details, url),
 		imageUrls: images.map((image) => image.url),
 		touristType: pillarPlaces[details.destination.id].touristType,

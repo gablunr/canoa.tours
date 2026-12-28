@@ -15,9 +15,10 @@ import TourFaq from './TourFaq.astro';
 import TourSiblings from './TourSiblings.astro';
 import SiloGuides from '../guides/SiloGuides.astro';
 import TourBookingBar from './TourBookingBar.astro';
+import { searchCopy } from '../../../data/tours/search';
 import { destinationHref } from '../../../data/tours/destinations';
 import { routes } from '../../../data/site/routes';
-import { tourDetailsHref, tourFaqs, tourPhoto, tourSeoDescription, tourSeoTitle, type TourDetails } from '../../../data/tours/tours';
+import { tourDetailsHref, tourFaqs, tourPhoto, tourPhotoAlt, tourSeoDescription, tourSeoTitle, type TourDetails } from '../../../data/tours/tours';
 import { seoImageSource } from '../../../lib/images';
 import { canonicalUrl } from '../../../lib/seo/seo';
 import { tripNode } from '../../../lib/seo/pillar-schema';
@@ -39,8 +40,9 @@ const trip = { ...(await tripNode(details)), mainEntityOfPage: reference(pageNod
 
 <Layout
 	title={tourSeoTitle(details)}
+	brandTitle={searchCopy(details)?.brandTitle}
 	description={tourSeoDescription(details)}
-	image={photo && { src: seoImageSource(photo), alt: details.imageAlt }}
+	image={photo && { src: seoImageSource(photo), alt: tourPhotoAlt(details) }}
 	pageType="WebPage"
 	mainEntity={reference(pageNodeIds(url).trip)}
 	graph={[trip]}
