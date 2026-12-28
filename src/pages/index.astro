@@ -10,8 +10,7 @@ import Faq from '../components/sections/home/Faq.astro';
 import BookingCta from '../components/sections/home/BookingCta.astro';
 import { faqs } from '../data/booking/faq';
 import { faqSchema } from '../lib/seo/structured-data';
-import { lowestFromPrice } from '../data/tours/destinations';
-import { formatPrice, latestDate } from '../lib/format';
+import { latestDate } from '../lib/format';
 import { reviews } from '../data/reviews/reviews';
 import { tourDetails } from '../data/tours/tours';
 
@@ -20,7 +19,7 @@ const homeUpdatedAt = latestDate([...tourDetails.map((details) => details.update
 
 <Layout
 	title="Excursiones en Punta Cana con recogida en tu hotel"
-	description={`Excursiones desde Punta Cana a Isla Saona, Samaná, Santo Domingo o Coco Bongo, desde ${formatPrice(lowestFromPrice)}. Reserva online con un depósito.`}
+	description="Elige entre Isla Saona, Samaná, Santo Domingo y más destinos. Consulta la recogida en tu hotel y reserva en línea con un depósito."
 	pageType="FAQPage"
 	mainEntity={faqSchema(faqs)}
 	modifiedAt={homeUpdatedAt}

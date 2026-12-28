@@ -23,6 +23,7 @@ const tourList = itemListSchema(
 
 <Layout
 	title={catalogSeoTitle}
+	brandTitle={false}
 	description={catalogDescription}
 	pageType={['CollectionPage', 'FAQPage']}
 	mainEntity={[tourList, ...faqSchema(catalogFaqs)]}

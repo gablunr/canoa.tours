@@ -2,7 +2,7 @@ import { formatPrice } from '../../lib/format';
 import type { Faq } from '../booking/faq';
 import { pickupZonesLink } from '../site/navigation';
 import { samanaSeason } from './samana';
-import { destinations, lowestFromPrice, type Destination } from './destinations';
+import { destinations, type Destination } from './destinations';
 import {
 	destinationTourDetails,
 	priceLabel,
@@ -21,11 +21,17 @@ const titles = (items: TourDetails[]) => listFormat.format(items.map((details) =
 
 export const catalogTitle = 'Precios y días de salida de las excursiones en Punta Cana';
 
-export const catalogSeoTitle = 'Excursiones en Punta Cana: precios y días de salida';
+export const catalogSeoTitle = 'Excursiones en Punta Cana por precio y día de salida';
 
-export const catalogIntro = `Compara ${tourCountText(tourDetails.length)} desde ${formatPrice(lowestFromPrice)} por persona. Elige la zona de tu hotel para ver cuánto pagas con la recogida.`;
+const personTours = tourDetails.filter((details) => details.pricePer === 'person');
 
-export const catalogDescription = `${tourCountText(tourDetails.length)} desde Punta Cana a Isla Saona, Samaná, Santo Domingo y más, desde ${formatPrice(lowestFromPrice)}. Compara precios, duración y días de salida.`;
+const lowestPersonPrice = personTours.length > 0 ? Math.min(...personTours.map((details) => details.price)) : 0;
+
+const startingPrice = personTours.length ? ` desde ${formatPrice(lowestPersonPrice)} por persona` : '';
+
+export const catalogIntro = `Compara ${tourCountText(tourDetails.length)}${startingPrice}. Elige la zona de tu hotel para ver cuánto pagas con la recogida.`;
+
+export const catalogDescription = `Compara excursiones${startingPrice}. Filtra por duración y zona del hotel para ver cuánto cuesta cada salida con recogida.`;
 
 const lowerFirst = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
 
@@ -75,10 +81,6 @@ export const catalogGroups: CatalogGroup[] = destinations.map((destination) => {
 	const tours = destinationTourDetails(destination);
 	return { destination, anchor: destination.slug, intro: groupIntro(destination, tours), tours };
 });
-
-const personTours = tourDetails.filter((details) => details.pricePer === 'person');
-
-const lowestPersonPrice = personTours.length > 0 ? Math.min(...personTours.map((details) => details.price)) : 0;
 
 const cheapestTours = personTours.filter((details) => details.price === lowestPersonPrice);
 
