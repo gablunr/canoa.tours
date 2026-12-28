@@ -26,6 +26,7 @@ import { seoImageSource } from '../../../lib/images';
 
 <Layout
 	title={guide.seoTitle ?? guide.title}
+	brandTitle={guide.brandTitle ?? true}
 	description={guide.description}
 	image={{ src: seoImageSource(guide.image), alt: guide.imageAlt }}
 	pageType="WebPage"

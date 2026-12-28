@@ -47,6 +47,7 @@ const comparisonLabel = tourDestination && {
 ---
 
 <div class="px-4 pt-14 pb-4 sm:px-6 md:pt-20 md:pb-8">
+	{guide.slug === zonaColonialSlug && <div class="mx-auto max-w-6xl"><ZonaColonialWalk /></div>}
 	<div data-reveal class="mx-auto grid max-w-6xl grid-cols-1 gap-12 lg:grid-cols-[15rem_minmax(0,48rem)] lg:justify-center lg:gap-20">
 		<aside class="mx-auto w-full min-w-0 max-w-3xl lg:sticky lg:top-36 lg:mx-0 lg:self-start">
 			<nav
@@ -85,10 +86,9 @@ const comparisonLabel = tourDestination && {
 			</div>
 
 			<div class="document-content">
-				{content.sections.map((section, index) => (
+				{content.sections.map((section) => (
 					<Fragment>
 						<h2 id={anchorFor(section.title)}>{section.title}</h2>
-						{guide.slug === zonaColonialSlug && index === 0 && <ZonaColonialWalk />}
 						<GuideBlocks blocks={section.blocks} />
 					</Fragment>
 				))}

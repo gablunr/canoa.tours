@@ -1,17 +1,11 @@
 import { fiestaGuideSlug } from './fiesta';
 import { samanaGuideSlug } from './samana';
 import { planningSlug, buggyGuideSlug } from './planning';
-import { catalinaContentDate } from '../tours/catalina';
-import { fiestaContentDate } from '../tours/fiesta';
-import { samanaContentDate } from '../tours/samana';
-import { adventureContentDate } from '../tours/aventura';
 import type { SiteImage } from '../../lib/images';
 import { latestDate } from '../../lib/format';
 import { publishedGuideRows } from '../../lib/guides/published-guides';
 import { destinationHref, destinations, findDestination, type DestinationId } from '../tours/destinations';
-import { santoContentDate } from '../tours/santo-domingo';
-import { needsZonaColonialUpdate, zonaColonialSlug } from './zona-colonial';
-import { saonaContentDate } from '../tours/saona';
+import { zonaColonialSlug } from './zona-colonial';
 import { routes } from '../site/routes';
 
 export type GuideSilo = DestinationId | 'general';
@@ -21,6 +15,7 @@ export interface Guide {
 	silo: GuideSilo;
 	title: string;
 	seoTitle?: string;
+	brandTitle?: boolean;
 	description: string;
 	image: SiteImage;
 	imageAlt: string;
@@ -38,43 +33,50 @@ export interface GuideGroup {
 }
 
 export const guidesIntro =
-	'Organiza tus días en Punta Cana, compara rutas y prepara la mochila. Consulta los días de salida y qué llevar en cada salida.';
+	'Planifica tus días en Punta Cana, descubre qué llevar a Isla Saona y compara el snorkel y el buceo en Catalina antes de elegir excursión.';
 
 const siloIds = new Set<string>(['general', ...destinations.map((destination) => destination.id)]);
 const isGuideSilo = (silo: string): silo is GuideSilo => siloIds.has(silo);
 
-const editorialUpdates = new Map([
-	[samanaGuideSlug, samanaContentDate],
-	[fiestaGuideSlug, fiestaContentDate],
-	['snorkel-o-buceo-en-isla-catalina', catalinaContentDate],
-	[planningSlug, adventureContentDate],
-	[buggyGuideSlug, adventureContentDate],
-	['que-llevar-a-isla-saona', saonaContentDate],
-	[zonaColonialSlug, santoContentDate],
-]);
+const editorialDate = new Date('2026-12-28');
 
-const copy: Record<string, Partial<Pick<Guide, 'title' | 'seoTitle' | 'description' | 'readingMinutes'>>> = {
+const copy: Record<string, Partial<Pick<Guide, 'title' | 'seoTitle' | 'brandTitle' | 'description' | 'readingMinutes'>>> = {
 	[samanaGuideSlug]: {
-		title: 'Un día en Samaná desde Punta Cana, El Limón o 3 Maravillas',
-		seoTitle: '¿Vale la pena ir a Samaná desde Punta Cana?',
-		description: 'Compara las dos rutas en barco a Cayo Levantado. Elige entre la cascada El Limón y Montaña Redonda con Playa Esmeralda o ballenas en temporada.',
+		title: 'Cómo es un día en Samaná desde Punta Cana',
+		description: 'La excursión dura de 12 a 13 horas. Descubre cuánto tiempo pasas en Cayo Levantado y cómo cambia el día si eliges la cascada El Limón o Montaña Redonda.',
 		readingMinutes: 4,
 	},
 	[fiestaGuideSlug]: {
 		title: 'Qué llevar a Coco Bongo Punta Cana y a qué hora llegar',
-		seoTitle: 'Coco Bongo Punta Cana, horarios, ropa y documentos',
-		description: 'Antes de salir de fiesta en Punta Cana, revisa qué ropa y documento llevar a Coco Bongo, qué incluye tu entrada y cómo volver al hotel.',
+		seoTitle: 'Qué llevar a Coco Bongo Punta Cana y a qué hora ir',
+		brandTitle: false,
+		description: 'Para la sesión nocturna necesitas tener al menos 18 años. Lleva un documento vigente con foto y consulta cómo vestir y cuándo te recogen en el hotel.',
 		readingMinutes: 3,
 	},
 	'snorkel-o-buceo-en-isla-catalina': {
-		description: 'Compara snorkel, bautismo y buceo certificado en Isla Catalina. Qué ves en cada parada, cuánto tiempo tienes en la playa y cómo organizar un grupo mixto.',
+		seoTitle: '¿Snorkel o buceo en Isla Catalina?',
+		description: 'Para ver peces desde la superficie, elige snorkel en El Acuario. Si prefieres bajar con botella, descubre cuándo pedir un bautismo y cuándo necesitas el PADI.',
 		readingMinutes: 4,
 	},
-	[buggyGuideSlug]: { readingMinutes: 2 },
+	[buggyGuideSlug]: {
+		description: 'Ponte ropa oscura y calzado cerrado. Si vas a Macao, lleva el traje de baño debajo. Consulta qué guardar en la mochila para cada ruta.',
+		readingMinutes: 2,
+	},
 	[planningSlug]: {
-		seoTitle: 'Excursiones en Punta Cana en 5, 7 o 10 días',
-		description: 'Cuántas excursiones hacer en Punta Cana en 5, 7 o 10 días. Organiza tu semana según los días de salida y la duración de cada tour.',
+		seoTitle: '¿Cuántas excursiones hacer en Punta Cana en una semana?',
+		brandTitle: false,
+		description: 'Para una semana, combina dos excursiones de día completo con una o dos salidas cortas. Consulta los planes para 5, 7 y 10 días.',
 		readingMinutes: 4,
+	},
+	'que-llevar-a-isla-saona': {
+		seoTitle: 'Qué llevar a Isla Saona en la mochila',
+		description: 'Lleva el bañador puesto, toalla, protector solar biodegradable y efectivo en billetes pequeños. Consulta qué plásticos debes dejar en el hotel.',
+	},
+	[zonaColonialSlug]: {
+		seoTitle: 'Zona Colonial de Santo Domingo a pie en 90 minutos',
+		brandTitle: false,
+		description: 'Sigue el mapa desde la plaza de España por la calle Las Damas hasta la Catedral. Descubre qué ver gratis y qué visitas requieren entrada.',
+		readingMinutes: 6,
 	},
 };
 
@@ -85,16 +87,14 @@ export const guides: Guide[] = publishedGuideRows.flatMap((row) =>
 					slug: row.slug,
 					silo: row.silo,
 					title: row.title,
-					description: needsZonaColonialUpdate(row.slug, row.updatedAt)
-						? 'Ruta a pie de 90 minutos por la Zona Colonial de Santo Domingo, con mapa, paradas gratuitas y excursiones desde Punta Cana.'
-						: row.description,
+					description: row.description,
 					image: row.image,
 					imageAlt: row.imageAlt,
-					readingMinutes: needsZonaColonialUpdate(row.slug, row.updatedAt) ? 6 : row.readingMinutes,
+					readingMinutes: row.readingMinutes,
 					publishedAt: row.publishedAt,
-					updatedAt: latestDate([row.updatedAt, editorialUpdates.get(row.slug) ?? row.updatedAt]),
+					updatedAt: copy[row.slug] ? latestDate([row.updatedAt, editorialDate]) : row.updatedAt,
 					featured: row.featured,
-					...((editorialUpdates.get(row.slug) ?? row.updatedAt) > row.updatedAt && copy[row.slug]),
+					...(editorialDate > row.updatedAt && copy[row.slug]),
 				},
 			]
 		: [],
