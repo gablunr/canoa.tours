@@ -1,3 +1,4 @@
+import { reportIncident } from '../../../lib/incidents/monitor';
 import type { APIRoute } from 'astro';
 import { STRIPE_WEBHOOK_SECRET } from 'astro:env/server';
 import type Stripe from 'stripe';
@@ -105,6 +106,7 @@ export const POST: APIRoute = async ({ request, url }) => {
 	try {
 		await handleEvent(event, siteOrigin(url));
 	} catch (error) {
+		reportIncident('webhook');
 		console.error('stripe_webhook_failed', { eventId: event.id, type: event.type, error });
 		return new Response('Webhook handler failed', { status: 500 });
 	}

@@ -18,3 +18,8 @@ const { footerOverlapsPhoto, ...seo } = Astro.props;
 	<Footer slot="footer" overlapsPhoto={footerOverlapsPhoto} />
 	<CookieNotice slot="footer" publicPage={!seo.noindex} />
 </BaseLayout>
+
+<script>
+	import { watchBrowserErrors } from '../scripts/incidents';
+	watchBrowserErrors();
+</script>

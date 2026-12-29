@@ -1,3 +1,4 @@
+import { reportIncident } from './lib/incidents/monitor';
 import { defineMiddleware } from 'astro:middleware';
 import { isAuthSessionMissingError } from '@supabase/supabase-js';
 import { supabaseAdmin } from './lib/supabase/admin';
@@ -31,7 +32,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 
 	const { pathname, search } = context.url;
 	const supabase = createSupabaseServerClient(context);
-	const analyticsWithCookies = pathname === '/api/analytics' && context.request.headers.has('cookie');
+	const analyticsWithCookies = (pathname === '/api/analytics' || pathname === '/api/incidents') && context.request.headers.has('cookie');
 	const needsSession = analyticsWithCookies || sessionSections.some((section) => isInSection(pathname, section));
 	const auth = needsSession ? await supabase.auth.getUser() : null;
 	const user = auth?.data.user ?? null;
@@ -61,6 +62,13 @@ export const onRequest = defineMiddleware(async (context, next) => {
 		return next();
 	};
 
-	const response = await respond();
-	return noindexSections.some((section) => isInSection(pathname, section)) ? withNoindex(response) : response;
+	const monitor = !['/api/incidents', '/api/analytics', '/api/stripe/webhook'].includes(pathname);
+	try {
+		const response = await respond();
+		if (monitor && response.status >= 500) reportIncident('server');
+		return noindexSections.some((section) => isInSection(pathname, section)) ? withNoindex(response) : response;
+	} catch (error) {
+		if (monitor) reportIncident('server');
+		throw error;
+	}
 });

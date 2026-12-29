@@ -12,6 +12,10 @@ export const GET: APIRoute = async ({ request, url }) => {
 	const headers = { 'Cache-Control': 'private, no-store' };
 	try {
 		const { error } = await supabaseAdmin.rpc(check ? 'analytics_check' : 'analytics_maintain').abortSignal(AbortSignal.timeout(30000));
+		if (!check && !error) {
+			const { maintainIncidents } = await import('../../../lib/incidents/service');
+			await maintainIncidents();
+		}
 		return Response.json({ ok: !error }, { status: error ? 503 : 200, headers });
 	} catch {
 		return Response.json({ ok: false }, { status: 503, headers });

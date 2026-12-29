@@ -1,3 +1,4 @@
+import { reportIncident } from '../incidents/monitor';
 import { TEAM_EMAIL } from 'astro:env/server';
 import { loadBookingDetails, type BookingDetails } from '../booking/booking-details';
 import { reviewUrl, ticketUrl } from '../booking/tokens';
@@ -56,6 +57,15 @@ export function renderBookingEmail(kind: BookingEmailKind, details: BookingDetai
 }
 
 export async function sendBookingEmail(kind: BookingEmailKind, bookingId: string, options: BookingEmailOptions): Promise<void> {
+	try {
+		await deliverBookingEmail(kind, bookingId, options);
+	} catch (error) {
+		reportIncident('email');
+		throw error;
+	}
+}
+
+async function deliverBookingEmail(kind: BookingEmailKind, bookingId: string, options: BookingEmailOptions) {
 	const details = await loadBookingDetails({ id: bookingId });
 	if (!details) throw new Error('booking_not_found');
 	if (!details.customerEmail) throw new Error('customer_email_missing');

@@ -1,3 +1,4 @@
+import { reportIncident } from '../lib/incidents/monitor';
 import { acceptsAttribution, attributeBooking } from '../lib/analytics/link';
 import { campaignCode } from '../lib/analytics/ingest';
 import type { AstroCookies } from 'astro';
@@ -478,6 +479,7 @@ export const bookings = {
 						browserKey,
 					});
 				} catch (checkoutError) {
+					reportIncident('checkout');
 					await expireBooking(created.id);
 					throw checkoutError;
 				}

@@ -1,0 +1,85 @@
+---
+import { BellRing, ChevronDown, CircleCheck, Monitor, Server, Smartphone, Tablet, TriangleAlert } from '@lucide/astro';
+import { canOpenSection } from '../../../data/manage/sections';
+import { periodFor } from '../../../lib/analytics/aggregate';
+import { categories, isCritical } from '../../../lib/incidents/categories';
+import { emailEnabled, loadIncidents } from '../../../lib/incidents/service';
+import { count, heading, localTime, panel } from './display';
+
+const { days } = periodFor(Astro.url.searchParams, Date.now());
+const report = canOpenSection(Astro.locals.staffRole, 'analytics') ? await loadIncidents(days).catch(() => null) : null;
+const labels = { server: 'Servidor', mobile: 'Móvil', desktop: 'Escritorio', tablet: 'Tableta' };
+const icons = { server: Server, mobile: Smartphone, desktop: Monitor, tablet: Tablet };
+const groups = report?.groups ?? [];
+const critical = groups.filter((row) => isCritical(row.category)).reduce((sum, row) => sum + row.hits, 0);
+const total = groups.reduce((sum, row) => sum + row.hits, 0);
+const cards = [
+	{ label: 'Errores del servidor', value: critical, icon: Server },
+	{ label: 'Errores del navegador', value: total - critical, icon: Monitor },
+];
+---
+
+{report ? (
+	<div class="grid min-w-0 gap-4">
+		<div class="grid grid-cols-2 gap-3 md:grid-cols-3">
+			<section class:list={['col-span-2 min-w-0 rounded-3xl p-4 sm:p-5 md:col-span-1', report.pending ? 'bg-sun-soft' : 'bg-primary']}>
+				<h2 class:list={['flex items-center gap-2 text-sm font-medium', report.pending ? 'text-sun-800' : 'text-white']}>
+					{report.pending ? <TriangleAlert size={18} aria-hidden="true" /> : <CircleCheck size={18} aria-hidden="true" />}
+					Cobros sin confirmar
+				</h2>
+				<p class:list={['mt-3 text-3xl font-semibold tabular-nums', report.pending ? 'text-sun-800' : 'text-white']}>{count(report.pending)}</p>
+				{report.pending > 0 && (
+					<a href="/manage/bookings?status=pending_payment&view=all" class="inline-flex min-h-11 items-center text-sm text-sun-800 underline underline-offset-4">Ver reservas pendientes</a>
+				)}
+			</section>
+			{cards.map(({ label, value, icon: Icon }) => (
+				<section class="min-w-0 rounded-3xl border border-border bg-white p-4 sm:p-5">
+					<h2 class="flex items-start gap-2 text-sm font-medium text-secondary">
+						<Icon class="hidden shrink-0 sm:block" size={18} aria-hidden="true" />
+						{label}
+					</h2>
+					<p class="mt-3 text-3xl font-semibold text-primary tabular-nums">{count(value)}</p>
+				</section>
+			))}
+		</div>
+		{report.deliveryFailed && (
+			<p role="status" class="rounded-2xl bg-sun-soft px-4 py-3 text-sm text-sun-800">Falló un envío de alertas en las últimas 24 horas. Revisa la configuración.</p>
+		)}
+		<section class={panel}>
+			<h2 class={heading}>Incidencias recientes</h2>
+			{groups.length ? (
+				<ul class="mt-3 divide-y divide-border">
+					{groups.map((row) => {
+						const Icon = icons[row.device];
+						return (
+							<li class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 py-3 text-sm sm:grid-cols-[minmax(0,1fr)_8rem_9rem_4rem]">
+								<div class="min-w-0">
+									<p class="font-semibold text-primary">{categories[row.category]}</p>
+									{row.page && <p class="mt-0.5 text-xs break-all text-muted">{row.page}</p>}
+								</div>
+								<span class="flex items-center gap-1.5 text-xs text-secondary max-sm:col-start-1 max-sm:row-start-2">
+									<Icon size={15} aria-hidden="true" />{labels[row.device]}
+								</span>
+								<time class="text-right text-xs text-secondary tabular-nums max-sm:col-start-2 max-sm:row-start-2" datetime={row.latest}>{localTime(row.latest)}</time>
+								<span class="text-right font-semibold text-primary tabular-nums max-sm:col-start-2 max-sm:row-start-1">
+									<span class="sr-only">Casos </span>{count(row.hits)}
+								</span>
+							</li>
+						);
+					})}
+				</ul>
+			) : <p class="mt-2 text-sm text-secondary">Sin incidencias registradas en este periodo.</p>}
+		</section>
+	</div>
+) : (
+	<p role="status" class="rounded-2xl bg-sun-soft px-4 py-3 text-sm text-sun-800">No pudimos consultar las incidencias. Vuelve a intentarlo en unos minutos.</p>
+)}
+<details class="group/alerts mt-4 border-y border-border px-1 text-sm text-secondary">
+	<summary class="flex min-h-14 cursor-pointer list-none items-center gap-2 font-medium [&::-webkit-details-marker]:hidden">
+		<BellRing size={17} aria-hidden="true" /> Alertas y seguimiento
+		<ChevronDown class="ml-auto transition-transform group-open/alerts:rotate-180" size={16} aria-hidden="true" />
+	</summary>
+	<p class="pb-4 font-medium text-primary">{emailEnabled ? 'Avisos por correo configurados para errores del servidor.' : 'Avisos por correo sin configurar.'}</p>
+	<p class="pb-4 leading-relaxed">Los cobros sin confirmar incluyen las reservas que siguen pendientes más de 10 minutos después del pago. Esta cifra refleja los casos abiertos ahora.</p>
+	<p class="pb-5 leading-relaxed">Los avisos se agrupan por tipo durante 30 minutos. Las horas corresponden a Santo Domingo.</p>
+</details>

@@ -1,3 +1,4 @@
+import { reportIncident } from '../incidents/monitor';
 import type Stripe from 'stripe';
 import { claimBookingEmail, releaseBookingEmailClaim } from '../email/booking-email-claims';
 import { sendBookingEmail, type BookingEmailKind, type BookingEmailOptions } from '../email/booking-emails';
@@ -73,6 +74,7 @@ export async function fulfillDepositCheckout(session: Stripe.Checkout.Session, o
 
 	const booking = await loadBookingState(bookingId);
 	if (!booking) {
+		reportIncident('confirmation');
 		console.error('deposit_fulfillment_booking_missing', { bookingId, sessionId: session.id });
 		return;
 	}
@@ -88,7 +90,10 @@ export async function fulfillDepositCheckout(session: Stripe.Checkout.Session, o
 	});
 	await saveSavedCard(booking, paymentIntentId);
 
-	if (booking.status === 'cancelled') console.error('deposit_paid_for_cancelled_booking', { bookingId, paymentIntentId });
+	if (booking.status === 'cancelled') {
+		reportIncident('confirmation');
+		console.error('deposit_paid_for_cancelled_booking', { bookingId, paymentIntentId });
+	}
 	if (booking.status === 'confirmed' || booking.status === 'cancelled') return;
 
 	const { data: confirmedNow, error: confirmError } = await supabaseAdmin.rpc('confirm_booking', { p_booking_id: bookingId });
