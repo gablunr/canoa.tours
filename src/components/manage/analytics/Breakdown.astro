@@ -1,0 +1,123 @@
+---
+import { ChevronDown, Search } from '@lucide/astro';
+import type { AnalyticsReport } from '../../../lib/analytics/report';
+import { count, heading, money, panel, percent } from './display';
+import Ranking from './Ranking.astro';
+
+interface Props {
+	report: AnalyticsReport;
+	by: 'tours' | 'channels';
+}
+
+const { report, by } = Astro.props;
+const tours = by === 'tours';
+const showsConversion = tours && report.sales?.reconciled === true;
+const columns = [
+	'Sesiones',
+	'Reservas',
+	...(showsConversion ? ['Conversión'] : []),
+	...(report.sales ? ['Vendido'] : []),
+	...(tours ? ['Selecciones', 'Con fecha', 'WhatsApp'] : []),
+];
+const rows = report[by].map((row) => {
+	const cells = [
+		{ value: row.sessions, text: count(row.sessions) },
+		{ value: row.bookings, text: count(row.bookings) },
+	];
+	if ('converted' in row && showsConversion) cells.push({ value: row.sessions ? row.converted / row.sessions : -1, text: percent(row.converted, row.sessions) });
+	if (report.sales) cells.push({ value: row.total, text: money(row.total, report.sales.currency) });
+	if ('converted' in row) cells.push(...[row.selected, row.dates, row.whatsapp].map((value) => ({ value, text: count(value) })));
+	return { label: row.label, cells };
+}).sort((a, b) => b.cells[0].value - a.cells[0].value);
+const title = tours ? 'Por excursión' : 'Por canal';
+---
+
+<section class={panel} data-analytics-table>
+	<div class="flex flex-wrap items-center justify-between gap-3">
+		<h2 class={heading}>{title}</h2>
+		{rows.length > 1 && (
+			<div class="flex min-w-0 flex-wrap items-center gap-2 max-sm:w-full" hidden data-sort-control>
+				{tours && (
+					<label class="relative min-w-0 max-sm:flex-[1_1_9rem]">
+						<Search class="pointer-events-none absolute top-3.5 left-3 text-muted" size={16} aria-hidden="true" />
+						<input type="search" class="h-11 w-full rounded-2xl border border-border bg-white pr-2 pl-9 text-base text-primary placeholder:text-muted focus-visible:outline-accent sm:w-52 sm:text-sm" aria-label="Buscar excursión" placeholder="Buscar excursión" />
+					</label>
+				)}
+				<label class="flex items-center gap-2 text-sm text-secondary">
+					<span class:list={[tours && 'max-sm:sr-only']}>Ordenar por</span>
+					<select class="h-11 max-w-full rounded-2xl border border-border bg-white px-2 text-sm font-medium text-primary focus-visible:outline-accent" aria-description="De mayor a menor">
+						{columns.map((column, i) => <option value={i}>{column}</option>)}
+					</select>
+				</label>
+			</div>
+		)}
+	</div>
+	{rows.length ? (
+		<table role="table" class:list={['mt-4 w-full text-sm', tours ? 'max-lg:block' : 'max-sm:block']} aria-label={title}>
+			<thead class:list={[tours ? 'max-lg:sr-only' : 'max-sm:sr-only']} role="rowgroup">
+				<tr class="border-b border-border text-right text-xs text-muted" role="row">
+					<th role="columnheader" scope="col" class="pb-3 text-left font-medium">{tours ? 'Excursión' : 'Canal'}</th>
+					{columns.map((column, i) => (
+						<th role="columnheader" scope="col" aria-sort={i === 0 ? 'descending' : undefined} class="pb-3 pl-3 font-medium">{column}</th>
+					))}
+				</tr>
+			</thead>
+			<tbody class:list={[tours ? 'max-lg:grid max-lg:gap-2 sm:max-lg:grid-cols-2 lg:divide-y lg:divide-border' : 'divide-y divide-border max-sm:block']} role="rowgroup">
+				{rows.map(({ label, cells }) => (
+					<tr
+						role="row"
+						class:list={[
+							'gap-x-2 gap-y-2 hover:bg-white/60',
+							tours ? 'max-lg:grid max-lg:grid-cols-3 max-lg:content-start max-lg:rounded-2xl max-lg:bg-white max-lg:px-3 max-lg:pb-3' : 'max-sm:grid max-sm:grid-cols-3 max-sm:py-3',
+						]}
+					>
+						<th scope="row" role="rowheader" class:list={['text-left font-medium wrap-anywhere text-primary', tours ? 'max-lg:col-span-full max-lg:pt-3 lg:py-3.5' : 'max-sm:col-span-full sm:py-3.5']}>
+							{tours && (
+								<button type="button" class="group/expand -mt-2 flex min-h-11 w-full cursor-pointer items-center justify-between gap-1 text-left lg:hidden" hidden aria-expanded="false" data-tour-expand>
+									{label}
+									<ChevronDown class="shrink-0 text-accent-strong transition-transform group-aria-expanded/expand:rotate-180" size={16} aria-hidden="true" />
+								</button>
+							)}
+							<span>{label}</span>
+						</th>
+						{cells.map(({ value, text }, i) => (
+							<td role="cell" data-value={value} data-extra={tours && i >= cells.length - 3 ? '' : undefined}
+								class:list={[
+									'min-w-0 wrap-anywhere text-secondary tabular-nums',
+									tours ? 'lg:pl-3 lg:text-right' : 'sm:pl-3 sm:text-right',
+									columns[i] === 'Vendido' && 'font-semibold text-primary',
+									tours && columns[i] === 'Vendido' && 'max-lg:order-last max-lg:col-span-full max-lg:flex max-lg:items-center max-lg:justify-between max-lg:border-t max-lg:border-border max-lg:pt-2',
+								]}>
+								<span aria-hidden="true" class:list={['block text-xs font-normal text-muted', tours ? 'lg:hidden' : 'sm:hidden']}>{columns[i]}</span>
+								{text}
+							</td>
+						))}
+					</tr>
+				))}
+			</tbody>
+		</table>
+	) : <p class="mt-4 text-sm text-muted">Sin actividad en este periodo.</p>}
+	{tours && <p class="py-4 text-center text-sm text-secondary" hidden role="status" data-no-matches>No hay excursiones con ese nombre.</p>}
+	{!report.sales && <p class="mt-3 text-sm text-secondary">Consulta las ventas por moneda en Resumen.</p>}
+</section>
+{!tours && (
+	<div class="grid min-w-0 items-start gap-3 sm:gap-4 md:grid-cols-2">
+		<Ranking title="Páginas de entrada" unit="Sesiones" rows={report.entries} />
+		<Ranking title="Sitios de origen" unit="Sesiones" rows={report.referrers} />
+		<Ranking title="Países" unit="Sesiones" rows={report.countries} />
+		<div class="grid gap-3 sm:gap-4">
+			<Ranking title="Dispositivos" unit="Sesiones" rows={report.devices} />
+			<Ranking title="Campañas de entrada" unit="Sesiones" rows={report.campaigns} empty="Sin campañas identificadas." />
+			{report.laterCampaigns.length > 0 && <Ranking title="Campañas posteriores" unit="Sesiones" rows={report.laterCampaigns} />}
+		</div>
+	</div>
+)}
+
+<style>
+	@media (width < 64rem) {
+		[data-tour-expand]:not([hidden]) + span,
+		tr:has([data-tour-expand][aria-expanded="false"]:not([hidden])) [data-extra] {
+			display: none;
+		}
+	}
+</style>

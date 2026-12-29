@@ -14,7 +14,11 @@ export const glassTile = 'liquid-glass rounded-[1.25rem] bg-ink-300/40 [--glass-
 
 export const glassControl = `${glassSurface} flex h-9 items-center bg-ink-200/60 text-[13px] font-medium text-primary`;
 
-export const glassOption = `${glassSurface} ${focusRing} flex h-9 cursor-pointer items-center justify-center gap-1.5 bg-ink-200/60 px-3 text-xs font-medium whitespace-nowrap text-secondary hover:bg-ink-200/90 hover:text-primary sm:px-4 sm:text-[13px] aria-[current=page]:bg-primary/90 aria-[current=page]:text-white aria-pressed:bg-primary/90 aria-pressed:text-white`;
+const glassChoice = `${glassSurface} ${focusRing} flex cursor-pointer items-center justify-center gap-1.5 bg-ink-200/60 font-medium whitespace-nowrap text-secondary hover:bg-ink-200/90 hover:text-primary aria-[current=page]:bg-primary/90 aria-[current=page]:text-white aria-pressed:bg-primary/90 aria-pressed:text-white`;
+
+export const glassOption = `${glassChoice} h-9 px-3 text-xs sm:px-4 sm:text-[13px]`;
+
+export const glassTab = `${glassChoice} min-h-11 min-w-0 px-1 text-xs min-[390px]:text-[13px] lg:text-sm motion-reduce:transition-none`;
 
 export const glassRadioOption = `${glassSurface} flex h-8 cursor-pointer items-center justify-center bg-ink-200/60 px-3.5 text-xs font-medium whitespace-nowrap text-secondary hover:bg-ink-200/90 hover:text-primary has-[:checked]:bg-primary/90 has-[:checked]:text-white has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent`;
 

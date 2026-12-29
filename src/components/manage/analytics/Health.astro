@@ -1,0 +1,46 @@
+---
+import type { AnalyticsReport } from '../../../lib/analytics/report';
+import { ChevronDown, Settings2 } from '@lucide/astro';
+import { count, localTime, ratio } from './display';
+
+interface Props {
+	report: AnalyticsReport;
+}
+
+const { report } = Astro.props;
+const values = [
+	['Primera medición', localTime(report.first)],
+	['Último evento', localTime(report.last)],
+	['Última consolidación', localTime(report.aggregated)],
+	['Prueba de escritura', localTime(report.checked ?? null)],
+	['Espacio en la base de datos', report.status === 'unavailable' || report.status === 'limit' ? '—' : report.bytes < 1024 ** 2 ? count(Math.ceil(report.bytes / 1024)) + ' KB' : ratio(report.bytes, 1024 ** 2) + ' MB'],
+	['Envíos rechazados', count(report.rejected)],
+	['Errores de recogida', count(report.failures)],
+];
+---
+
+<details class="group/status px-1">
+	<summary class="flex min-h-14 cursor-pointer list-none items-center gap-2 py-3 text-sm font-medium text-secondary [&::-webkit-details-marker]:hidden">
+		<Settings2 size={17} aria-hidden="true" />
+		Medición y preferencias
+		<ChevronDown class="ml-auto shrink-0 transition-transform group-open/status:rotate-180" size={16} aria-hidden="true" />
+	</summary>
+	<div class="border-t border-border py-5">
+		<dl data-analytics-health class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+			{values.map(([label, value]) => (
+				<div>
+					<dt class="text-xs text-muted">{label}</dt>
+					<dd class="mt-1 text-sm font-semibold text-primary tabular-nums">{value}</dd>
+				</div>
+			))}
+		</dl>
+		<p class="mt-4 text-xs leading-relaxed text-muted">Hora de Santo Domingo. Los rechazos y errores se cuentan desde el último inicio de este servidor.</p>
+		<div class="mt-5 border-t border-border pt-3">
+			<label class="inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium text-primary">
+				<input type="checkbox" class="size-4 shrink-0 accent-accent-strong" data-analytics-exclude disabled />
+				Excluir mis visitas desde este navegador
+			</label>
+			<p class="text-xs leading-relaxed text-muted" role="status" data-exclusion-status>Activa JavaScript para cambiar esta preferencia.</p>
+		</div>
+	</div>
+</details>

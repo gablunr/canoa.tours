@@ -1,0 +1,78 @@
+---
+import { Monitor, Smartphone, Tablet } from '@lucide/astro';
+import type { AnalyticsReport, Device } from '../../../lib/analytics/report';
+import { count, heading, linkTo, localTime, note, panel, vitalNames, vitalStatus, vitalValue } from './display';
+import { glassPrimaryButton } from '../glass-classes';
+
+interface Props {
+	report: AnalyticsReport;
+}
+
+const { report } = Astro.props;
+const devices: Record<Device, string> = { mobile: 'Móvil', desktop: 'Escritorio', tablet: 'Tableta' };
+const icons = { mobile: Smartphone, desktop: Monitor, tablet: Tablet };
+const field = 'mt-1 block h-11 w-full min-w-0 appearance-auto rounded-2xl border border-border bg-white px-3 text-base text-primary focus-visible:outline-accent sm:text-sm';
+const targets = { LCP: '2,5 s', INP: '200 ms', CLS: '0,1', FCP: null, TTFB: null };
+---
+
+<section class={panel} aria-label="Filtros de rendimiento">
+	<form class="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-end gap-3 sm:grid-cols-[minmax(0,1fr)_10rem_auto]" action="/manage/analytics" method="get">
+		<input type="hidden" name="tab" value="performance" />
+		<input type="hidden" name="range" value={report.days} />
+		<label class="min-w-0 text-sm font-medium text-secondary max-sm:col-span-full">Página
+			<select class={field} name="path">
+				<option value="">Todas las páginas</option>
+				{report.paths.map((path) => <option value={path} selected={path === report.path}>{path === '/' ? 'Inicio' : path}</option>)}
+			</select>
+		</label>
+		<label class="min-w-0 text-sm font-medium text-secondary">Dispositivo
+			<select class={field} name="device">
+				<option value="">Todos</option>
+				{Object.entries(devices).map(([id, label]) => <option value={id} selected={report.device === id}>{label}</option>)}
+			</select>
+		</label>
+		<button class:list={[glassPrimaryButton, 'min-h-11']} type="submit">Aplicar</button>
+	</form>
+	<div class="mt-3 flex flex-wrap items-baseline justify-between gap-2 text-xs text-secondary sm:text-sm">
+		<p>{report.lastVital ? 'Última medición el ' + localTime(report.lastVital) : 'Sin mediciones'}</p>
+		{(report.device || report.path) && <a class="font-medium text-accent-strong hover:underline" href={linkTo('performance', report.days)}>Quitar filtros</a>}
+	</div>
+</section>
+{report.vitals.some(({ samples }) => samples.some((sample) => sample.count > 0)) ? (
+	<div class:list={['grid min-w-0 gap-3 sm:gap-4', !report.device && 'lg:grid-cols-3']}>
+		{report.vitals.map(({ device, samples }) => {
+			const Icon = icons[device];
+			return (
+				<section class={panel}>
+					<h2 class:list={[heading, 'flex items-center gap-2']}>
+						<Icon size={18} aria-hidden="true" />{devices[device]}
+						<span class="ml-auto text-xs font-medium text-muted">Percentil 75</span>
+					</h2>
+					<dl class="mt-3 divide-y divide-border border-t border-border">
+						{samples.map(({ name, value, count: size }) => {
+							const status = vitalStatus(name, value, size);
+							return (
+								<div class:list={['grid gap-x-3 gap-y-1 py-3 last:pb-0 sm:grid-cols-[1fr_auto] sm:items-center', !report.device && 'lg:grid-cols-1']}>
+									<dt class="flex flex-wrap items-baseline gap-x-2 text-[13px] text-secondary">
+										<span class="text-sm font-semibold text-primary">{name}</span>
+										<span>{vitalNames[name]}</span>
+									</dt>
+									<dd class:list={['flex flex-wrap items-baseline justify-between gap-2 sm:row-span-2 sm:justify-end sm:gap-4', !report.device && 'lg:row-span-1 lg:justify-between lg:gap-2']}>
+										<span class="text-xl font-semibold tracking-tight text-primary tabular-nums">{size && value !== null ? vitalValue(name, value) : '—'}</span>
+										{status.meets !== null || !size || size < 30 ? (
+											<span class:list={['text-xs font-medium', status.meets === null ? 'text-muted' : status.meets ? 'text-success' : 'text-sun-800']}>{status.text}</span>
+										) : null}
+									</dd>
+									<dd class="flex flex-wrap justify-between gap-x-4 gap-y-1 text-xs text-muted sm:justify-start">
+										<span>{count(size)} {size === 1 ? 'muestra' : 'muestras'}</span>
+										{targets[name] && <span>Objetivo ≤ {targets[name]}</span>}
+									</dd>
+								</div>
+							);
+						})}
+					</dl>
+				</section>
+			);
+		})}
+	</div>
+) : <p class:list={[panel, note]}>No hay mediciones con estos filtros.</p>}

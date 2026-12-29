@@ -1,0 +1,36 @@
+---
+import type { Ranking } from '../../../lib/analytics/report';
+import RankingRows from './RankingRows.astro';
+import { count, heading, panel } from './display';
+
+interface Props {
+	title: string;
+	unit: string;
+	rows: Ranking;
+	limit?: number;
+	empty?: string;
+}
+
+const { title, unit, rows, limit = 6, empty = 'Sin actividad en este periodo.' } = Astro.props;
+const maximum = Math.max(1, ...rows.map(({ value }) => value));
+const more = rows.length - limit;
+---
+
+<section class={panel}>
+	<div class="flex flex-wrap items-baseline justify-between gap-2">
+		<h2 class={heading}>{title}</h2>
+		<span class="text-xs text-muted">{unit}</span>
+	</div>
+	{rows.length > 0 ? (
+		<RankingRows rows={rows.slice(0, limit)} maximum={maximum} />
+	) : <p class="mt-3 text-sm text-muted">{empty}</p>}
+	{more > 0 && (
+		<details class="group/more mt-2">
+			<summary class="w-fit cursor-pointer py-2 text-sm font-medium text-accent-strong">
+				<span class="group-open/more:hidden">Ver {count(more)} más</span>
+				<span class="hidden group-open/more:inline">Ver menos</span>
+			</summary>
+			<RankingRows rows={rows.slice(limit)} start={limit + 1} maximum={maximum} />
+		</details>
+	)}
+</section>

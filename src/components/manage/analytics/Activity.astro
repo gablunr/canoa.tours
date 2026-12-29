@@ -1,0 +1,28 @@
+---
+import type { AnalyticsReport } from '../../../lib/analytics/report';
+import { count, localTime } from './display';
+import Ranking from './Ranking.astro';
+
+interface Props {
+	report: AnalyticsReport;
+}
+
+const { report } = Astro.props;
+---
+
+<div class="grid gap-3 sm:gap-4">
+	<section class="flex flex-wrap items-center justify-between gap-3 rounded-3xl bg-primary p-5 sm:p-6 text-white">
+		<div>
+			<h2 class="flex items-center gap-2 text-sm text-ink-100">
+				<span class:list={['size-2 rounded-full', report.active ? 'bg-teal-300' : 'bg-ink-400']}></span>
+				Sesiones activas
+			</h2>
+			<p class="mt-3 text-4xl font-semibold tracking-tight tabular-nums" aria-live="polite" aria-label="Sesiones con actividad">{count(report.active)}</p>
+		</div>
+		<p class="text-xs text-ink-100 sm:text-sm">Actualizado el {localTime(new Date().toISOString())}</p>
+	</section>
+	<div class="grid min-w-0 items-start gap-4 md:grid-cols-2">
+		<Ranking title="Última página visitada" unit="Sesiones" rows={report.activePages} empty="Sin visitas recientes." />
+		<Ranking title="Dispositivos" unit="Sesiones" rows={report.activeDevices} empty="Sin actividad reciente." />
+	</div>
+</div>

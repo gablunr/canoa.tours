@@ -1,6 +1,6 @@
 ---
 import { Image } from 'astro:assets';
-import { ArrowUpRight, BookOpenText, CalendarDays, CalendarRange, ChartNoAxesColumn, ChevronDown, ListChecks, LogOut, MapPinned, MessageSquareText, Sailboat, TicketPercent, UsersRound } from '@lucide/astro';
+import { ArrowUpRight, BookOpenText, CalendarDays, CalendarRange, ChartLine, ChartNoAxesColumn, ChevronDown, ListChecks, LogOut, MapPinned, MessageSquareText, Sailboat, TicketPercent, UsersRound } from '@lucide/astro';
 import logo from '../../assets/images/brand/logo-dark.svg';
 import { company } from '../../data/site/company';
 import { manageSections, menuForRole, panelHomeHref, type ManageSectionId } from '../../data/manage/sections';
@@ -16,6 +16,7 @@ const currentGroup = manageSections.find((section) => section.id === current)?.g
 
 const sectionIcons: Record<ManageSectionId, typeof ListChecks> = {
 	overview: ChartNoAxesColumn,
+	analytics: ChartLine,
 	bookings: ListChecks,
 	departures: CalendarDays,
 	capacity: CalendarRange,

@@ -1,0 +1,25 @@
+---
+import type { Ranking } from '../../../lib/analytics/report';
+import { count } from './display';
+
+interface Props {
+	rows: Ranking;
+	start?: number;
+	maximum: number;
+}
+
+const { rows, maximum, start = 1 } = Astro.props;
+---
+<ol class="mt-4 space-y-3" start={start}>
+	{rows.map(({ label, value }) => (
+		<li>
+			<div class="flex items-baseline justify-between gap-3 text-sm">
+				<span class="wrap-anywhere text-secondary">{label === '/' ? 'Inicio' : label}</span>
+				<span class="shrink-0 font-semibold text-primary tabular-nums">{count(value)}</span>
+			</div>
+			<div class="mt-1.5 h-1.5 overflow-hidden rounded-full bg-ink-200" aria-hidden="true">
+				<div class="h-full rounded-full bg-teal-500" style={{ width: (100 * value / maximum) + '%' }}></div>
+			</div>
+		</li>
+	))}
+</ol>

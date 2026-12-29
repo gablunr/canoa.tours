@@ -1,0 +1,59 @@
+---
+import { ChevronDown, CircleQuestionMark } from '@lucide/astro';
+import type { Section } from './display';
+
+interface Props {
+	tab: Section;
+}
+
+const definitions = {
+	overview: [
+		['Sesiones', 'Se cuentan las visitas con permiso. Tras 30 minutos sin actividad empieza otra sesión.'],
+		['Conversión', 'Porcentaje de sesiones iniciadas en el periodo que confirmaron al menos una reserva.'],
+		['Acciones', 'Cada acción cuenta una vez por sesión. Un clic en WhatsApp no implica una venta.'],
+		['Ventas', 'Incluyen las reservas sin sesión vinculada y se agrupan por fecha de creación de la reserva. Los cobros y reembolsos cuentan el día en que se procesan.'],
+	],
+	live: [
+		['Sesiones activas', 'Sesiones con actividad registrada en los últimos cinco minutos.'],
+		['Última página', 'La página del evento más reciente de cada sesión.'],
+	],
+	acquisition: [
+		['Canal', 'Origen de la sesión cuando el viajero entró en la web.'],
+		['Sin atribución', 'Reservas que no se pudieron vincular a una sesión.'],
+		['Otros', 'Los países con menos de tres sesiones se agrupan para proteger la privacidad.'],
+	],
+	tours: [
+		['Sesiones', 'Visitas a la excursión, una por sesión.'],
+		['Selecciones', 'Sesiones en las que se eligió la excursión desde otra página.'],
+		['Con fecha', 'Sesiones en las que se eligió una fecha para la excursión.'],
+		['Conversión', 'Porcentaje de sesiones que vieron la excursión y confirmaron una reserva para ella.'],
+		['Vendido', 'Importe de las reservas confirmadas en el periodo, incluidas las que no tienen sesión vinculada.'],
+	],
+	funnel: [
+		['Avance', 'Cada sesión cuenta una vez por excursión. El porcentaje se calcula sobre las visitas al primer paso.'],
+		['Pago', 'Abrir la pantalla de pago y cargar el formulario son pasos distintos. Algunas sesiones siguen abiertas.'],
+		['Confirmación', 'Solo cuenta cuando se confirma la reserva en el servidor.'],
+	],
+	performance: [
+		['Percentil 75', 'El 75 % de las mediciones registró ese valor o uno menor.'],
+		['Muestra pequeña', 'Con menos de 30 mediciones aún no evaluamos si se cumple el objetivo.'],
+		['Sin mediciones', 'Algunas métricas requieren interacción. Si no hay datos, dejamos el valor en blanco.'],
+	],
+};
+---
+
+<details class="group/definitions px-1">
+	<summary class="flex min-h-14 cursor-pointer list-none items-center gap-2 text-sm font-medium text-secondary [&::-webkit-details-marker]:hidden">
+		<CircleQuestionMark size={17} aria-hidden="true" />
+		Cómo se calcula
+		<ChevronDown class="ml-auto transition-transform group-open/definitions:rotate-180" size={16} aria-hidden="true" />
+	</summary>
+	<dl class="grid gap-4 pb-5 text-sm sm:grid-cols-2 sm:gap-x-8">
+		{definitions[Astro.props.tab].map(([label, explanation]) => (
+			<div>
+				<dt class="font-semibold text-primary">{label}</dt>
+				<dd class="mt-1 leading-relaxed text-secondary">{explanation}</dd>
+			</div>
+		))}
+	</dl>
+</details>

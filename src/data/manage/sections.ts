@@ -1,6 +1,6 @@
 import type { StaffRole } from '../../lib/supabase/types';
 
-export type ManageSectionId = 'overview' | 'bookings' | 'departures' | 'capacity' | 'tours' | 'pickup' | 'reviews' | 'guides' | 'coupons' | 'team';
+export type ManageSectionId = 'overview' | 'analytics' | 'bookings' | 'departures' | 'capacity' | 'tours' | 'pickup' | 'reviews' | 'guides' | 'coupons' | 'team';
 
 export type ManageGroupId = 'operations' | 'catalog' | 'marketing' | 'settings';
 
@@ -29,6 +29,7 @@ export const manageGroups: ManageGroup[] = [
 
 export const manageSections: ManageSection[] = [
 	{ id: 'overview', label: 'Resumen', description: 'Ventas, cobros y ocupación', href: '/manage', roles: operationsRoles, group: null },
+	{ id: 'analytics', label: 'Analíticas', description: 'Visitas, eventos y rendimiento web', href: '/manage/analytics', roles: operationsRoles, group: null },
 	{ id: 'bookings', label: 'Reservas', description: 'Busca, cambia o cancela reservas', href: '/manage/bookings', roles: operationsRoles, group: 'operations' },
 	{ id: 'departures', label: 'Salidas', description: 'Listado del día para el proveedor', href: '/manage/departures', roles: operationsRoles, group: 'operations' },
 	{ id: 'capacity', label: 'Cupo', description: 'Plazas por día y días cerrados', href: '/manage/capacity', roles: operationsRoles, group: 'operations' },

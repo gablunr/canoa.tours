@@ -1,0 +1,111 @@
+---
+import { Activity, ChartNoAxesColumn, Compass, Funnel, Gauge, Sailboat } from '@lucide/astro';
+import ManageLayout from '../../layouts/ManageLayout.astro';
+import Definitions from '../../components/manage/analytics/Definitions.astro';
+import Overview from '../../components/manage/analytics/Overview.astro';
+import LiveActivity from '../../components/manage/analytics/Activity.astro';
+import Breakdown from '../../components/manage/analytics/Breakdown.astro';
+import BookingFunnel from '../../components/manage/analytics/Funnel.astro';
+import Performance from '../../components/manage/analytics/Performance.astro';
+import Health from '../../components/manage/analytics/Health.astro';
+import { currentSection, linkTo, localTime, panel, sections, type Section } from '../../components/manage/analytics/display';
+import { glassGroup, glassOption, glassTab } from '../../components/manage/glass-classes';
+import { canOpenSection } from '../../data/manage/sections';
+import { formatAxisDay } from '../../lib/manage/charts';
+import { loadAnalytics } from '../../lib/manage/analytics';
+import type { AnalyticsReport } from '../../lib/analytics/report';
+
+export const prerender = false;
+if (!['GET', 'HEAD'].includes(Astro.request.method)) return new Response(null, { status: 405 });
+if (!canOpenSection(Astro.locals.staffRole, 'analytics')) return new Response(null, { status: 404 });
+Astro.response.headers.set('Cache-Control', 'private, no-store');
+
+const report: AnalyticsReport = await loadAnalytics(Astro);
+const tab = currentSection(Astro.url.searchParams.get('tab'));
+const tabs = Object.keys(sections) as Section[];
+const icons = { overview: ChartNoAxesColumn, live: Activity, acquisition: Compass, tours: Sailboat, funnel: Funnel, performance: Gauge };
+const rangeLabel = tab === 'live' ? 'Últimos 5 minutos' : `Del ${formatAxisDay(report.from)} al ${formatAxisDay(report.to)} (hoy en curso)`;
+const notice = {
+	ok: '',
+	paused: 'La medición está pausada. Los informes solo incluyen los datos recibidos hasta la pausa.',
+	limit: report.days === 30 ? 'Hay demasiados datos para esta consulta. Prueba con un periodo de 7 días.' : 'Hay demasiados datos para esta consulta. Revisa la consolidación diaria.',
+	unavailable: 'No se pudieron consultar las analíticas. Vuelve a intentarlo en unos minutos.',
+}[report.status];
+---
+
+<ManageLayout title="Analíticas" section="analytics">
+	<header class="-mt-4 grid grid-cols-[1fr_auto] items-center gap-x-2 gap-y-1 sm:mt-0">
+		<h1 class="text-[clamp(1.5rem,7.5vw,2.25rem)] leading-tight font-semibold tracking-[-0.04em] text-primary">Analíticas</h1>
+		{tab !== 'live' && (
+			<nav aria-label="Periodo" class:list={[glassGroup, 'flex gap-1 p-1 sm:row-span-2 sm:p-1.5']}>
+				{[7, 30].map((days) => (
+					<a href={linkTo(tab, days, report)} class:list={[glassOption, 'min-h-10 max-sm:px-2.5']} aria-current={report.days === days ? 'page' : undefined}>
+						{days} días
+					</a>
+				))}
+			</nav>
+		)}
+		<p class="text-[13px] text-secondary max-sm:col-span-full sm:text-sm">{rangeLabel}</p>
+	</header>
+
+	<nav class:list={[glassGroup, 'mt-4 grid grid-cols-3 gap-1 rounded-[1.65rem] p-1.5 sm:mt-5 md:sticky md:top-16 md:z-20 md:grid-cols-6 md:rounded-full md:bg-ink-100/85']} aria-label="Informes de analíticas">
+		{tabs.map((key) => {
+			const Icon = icons[key];
+			return (
+				<a
+					href={linkTo(key, report.days)}
+					aria-current={tab === key ? 'page' : undefined}
+					class={glassTab}
+				>
+					<Icon class="hidden shrink-0 min-[520px]:max-md:block lg:block" size={16} aria-hidden="true" />
+					{sections[key]}
+				</a>
+			);
+		})}
+	</nav>
+
+	<div data-analytics-live={tab === 'live' ? '' : undefined}>
+		{report.first && <p class="mt-3 text-xs text-muted">Datos desde el {localTime(report.first)} (hora de Santo Domingo)</p>}
+		<div class="mt-4 grid min-w-0 gap-3 sm:gap-4 md:[&_:is(button,summary,input,select,a)]:scroll-mt-36">
+			{notice && <p role="status" class="rounded-2xl bg-sun-soft px-4 py-3 text-sm text-sun-800">{notice}</p>}
+			{report.sales?.reconciled === false && (
+				<p role="status" class="rounded-2xl bg-sun-soft px-4 py-3 text-sm text-sun-800">
+					Conversión en revisión. Las ventas difieren del <a href="/manage" class="font-medium underline">Resumen comercial</a>.
+				</p>
+			)}
+			{report.status !== 'unavailable' && report.status !== 'limit' && (report.first ? (
+				<>
+					{!report.sessions && tab !== 'live' && tab !== 'performance' && <p class="text-sm text-secondary">Sin sesiones medidas durante este periodo.</p>}
+					{tab === 'overview' && <Overview report={report} />}
+					{tab === 'live' && <LiveActivity report={report} />}
+					{tab === 'acquisition' && <Breakdown report={report} by="channels" />}
+					{tab === 'tours' && <Breakdown report={report} by="tours" />}
+					{tab === 'funnel' && <BookingFunnel report={report} />}
+					{tab === 'performance' && <Performance report={report} />}
+				</>
+			) : (
+				<section class={panel}>
+					<h2 class="text-lg font-semibold text-primary">Aún no hay mediciones</h2>
+					<p class="mt-1 text-sm text-secondary">El informe comenzará con la primera visita que acepte la medición.</p>
+				</section>
+			))}
+		</div>
+	</div>
+	{tab === 'live' && (
+		<div class="mt-4">
+			<label class="inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium text-primary">
+				<input class="size-4 shrink-0 accent-accent-strong" type="checkbox" checked disabled data-analytics-refresh /> Actualizar cada minuto
+			</label>
+			<p role="status" class="text-sm text-sun-800" data-refresh-status></p>
+		</div>
+	)}
+	<div class="mt-5 divide-y divide-border border-y border-border">
+		<Definitions tab={tab} />
+		<Health report={report} />
+	</div>
+</ManageLayout>
+
+<script>
+	import { initAnalyticsControls } from '../../scripts/manage/analytics';
+	initAnalyticsControls();
+</script>

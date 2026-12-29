@@ -1,0 +1,152 @@
+---
+import type { AnalyticsReport } from '../../../lib/analytics/report';
+import { ArrowUpRight } from '@lucide/astro';
+import { formatAxisDay } from '../../../lib/manage/charts';
+import { Eye, Layers, MousePointerClick, Tickets } from '@lucide/astro';
+import DailyColumnChart from '../overview/DailyColumnChart.astro';
+import SegmentedToggle from '../overview/SegmentedToggle.astro';
+import Ranking from './Ranking.astro';
+import { change, count, heading, linkTo, money, note, panel, percent, ratio } from './display';
+
+interface Props {
+	report: AnalyticsReport;
+}
+
+const { report } = Astro.props;
+const { daily, sessions, views, converted, previous, sales } = report;
+const reconciles = sales?.reconciled === true;
+const points = (key: 'views' | 'sessions') => daily.map((row) => ({
+	date: row.date,
+	value: row[key],
+	tooltip: formatAxisDay(row.date) + ', ' + count(row[key]) + (key === 'views' ? ' vistas' : ' sesiones'),
+}));
+const closedPeriods = previous ? [
+	{ label: 'Sesiones', before: previous.sessions, after: previous.currentSessions },
+	{ label: 'Páginas vistas', before: previous.views, after: previous.currentViews },
+] : [];
+const metrics = [
+	{ label: 'Sesiones', value: count(sessions), icon: MousePointerClick },
+	{ label: 'Páginas vistas', value: count(views), icon: Eye },
+	{ label: 'Vistas por sesión', value: ratio(views, sessions), icon: Layers },
+	{ label: 'Conversión', value: reconciles ? percent(converted, sessions) : 'En revisión', icon: Tickets },
+];
+const actions = [
+	{ label: 'Usaron el comparador', value: report.comparisons },
+	{ label: 'Pulsaron WhatsApp', value: report.whatsapp },
+	{ label: 'Confirmaron una reserva', value: converted },
+];
+const figures = (row: AnalyticsReport['salesByCurrency'][number]) => [
+	{ label: 'Vendido', value: row.total },
+	{ label: 'Cobrado online', value: row.paid },
+	{ label: 'Pendiente', value: row.balance },
+	{ label: 'Reembolsado', value: row.refunded },
+];
+---
+
+<dl class="grid min-w-0 grid-cols-2 gap-2 sm:gap-3 md:grid-cols-4 lg:gap-4">
+	{metrics.map(({ label, value, icon: Icon }, index) => (
+		<div class:list={['relative isolate flex min-w-0 flex-col justify-between gap-3 overflow-hidden rounded-3xl p-4 sm:p-5 lg:p-6', index ? 'bg-surface text-primary' : 'bg-primary text-white']}>
+			<dt class="flex items-center justify-between gap-1 text-[13px] font-medium lg:text-sm">
+				{label}
+				<Icon class="hidden shrink-0 opacity-70 min-[430px]:max-md:block lg:block" size={17} aria-hidden="true" />
+			</dt>
+			<dd class="text-[1.65rem] leading-tight font-semibold tracking-tight wrap-anywhere tabular-nums lg:text-3xl">{value}</dd>
+			{!index && <span class="glass-rim opacity-60 [--rim-width:2px]" aria-hidden="true" />}
+		</div>
+	))}
+</dl>
+
+<div class="grid min-w-0 gap-3 sm:gap-4 md:grid-cols-[minmax(0,1.8fr)_minmax(16rem,1fr)]">
+	<section class:list={[panel, 'group/daily']}>
+		<div class="flex flex-wrap items-center justify-between gap-3">
+			<h2 class={heading}>Tráfico diario</h2>
+			<SegmentedToggle
+				name="traffic"
+				legend="Dato del gráfico"
+				options={[{ id: 'sessions', label: 'Sesiones' }, { id: 'views', label: 'Vistas' }]}
+			/>
+		</div>
+		{daily.length > 0 ? (
+			<>
+				<DailyColumnChart
+					id="traffic-sessions-chart"
+					class="mt-3 group-has-[#traffic-views:checked]/daily:hidden"
+					summary={count(sessions) + ' sesiones iniciadas'}
+					valueLabel="Sesiones"
+					points={points('sessions')}
+					formatValue={count}
+				/>
+				<DailyColumnChart
+					id="traffic-views-chart"
+					class="mt-3 hidden group-has-[#traffic-views:checked]/daily:block"
+					summary={count(views) + ' páginas vistas'}
+					valueLabel="Vistas"
+					points={points('views')}
+					formatValue={count}
+				/>
+			</>
+		) : <p class="mt-3 text-sm text-muted">Sin datos diarios en este periodo.</p>}
+	</section>
+	<section class:list={[panel, 'flex flex-col']}>
+		<h2 class={heading}>Acciones</h2>
+		<p class="mt-1 text-sm text-muted">Sesiones</p>
+		<dl class="mt-3 grow divide-y divide-border">
+			{actions.map(({ label, value }) => (
+				<div class="flex items-baseline justify-between gap-4 py-3.5 text-sm">
+					<dt class="text-secondary">{label}</dt>
+					<dd class="font-semibold text-primary tabular-nums">{count(value)}</dd>
+				</div>
+			))}
+		</dl>
+		<a class="mt-2 inline-flex min-h-10 w-fit items-center gap-1 text-sm font-medium text-accent-strong hover:underline" href={linkTo('funnel', report.days)}>
+			Ver el embudo <ArrowUpRight size={16} aria-hidden="true" />
+		</a>
+	</section>
+</div>
+
+{previous && (
+	<section class:list={[panel, 'grid items-center gap-5 md:grid-cols-3']}>
+		<div>
+			<h2 class={heading}>Comparativa</h2>
+			<p class="mt-1 text-sm text-secondary">Últimos {report.days} días completos frente a los {report.days} anteriores.</p>
+		</div>
+		<dl class="grid grid-cols-2 gap-3 md:col-span-2">
+			{closedPeriods.map(({ label, before, after }) => (
+				<div>
+					<dt class="text-sm text-secondary">{label}</dt>
+					<dd class="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-1 tabular-nums">
+						<span class="text-xl font-semibold text-primary">{count(after)}</span>
+						<span class:list={['text-sm font-medium', after > before ? 'text-success' : after < before ? 'text-error' : 'text-muted']}>{change(after, before)}</span>
+					</dd>
+					<dd class="mt-1 text-xs text-muted">Antes, {count(before)}</dd>
+				</div>
+			))}
+		</dl>
+	</section>
+)}
+
+<section class={panel}>
+	<div class="flex flex-wrap items-baseline justify-between gap-2">
+		<h2 class={heading}>Ventas</h2>
+		{sales && <p class="text-sm text-secondary">{count(sales.linked)} de {count(sales.bookings)} reservas atribuidas</p>}
+	</div>
+	{report.salesByCurrency.map((row) => (
+		<div>
+			{!sales && <h3 class="mt-4 font-medium text-secondary">{row.currency} ({count(row.linked)} de {count(row.bookings)} reservas atribuidas)</h3>}
+			<dl class="mt-4 grid grid-cols-2 gap-x-3 gap-y-4 md:grid-cols-4">
+				{figures(row).map(({ label, value }) => (
+					<div>
+						<dt class="text-xs text-muted">{label}</dt>
+						<dd class="mt-1 text-lg font-semibold tracking-tight wrap-anywhere text-primary tabular-nums sm:text-xl">{value === null ? '—' : money(value, row.currency)}</dd>
+					</div>
+				))}
+			</dl>
+		</div>
+	))}
+	{sales?.reconciled == null && <p class:list={[note, 'mt-2']}>Conversión pendiente de verificar con el Resumen comercial.</p>}
+</section>
+
+<div class="grid min-w-0 items-start gap-3 sm:gap-4 md:grid-cols-[minmax(0,1.8fr)_minmax(16rem,1fr)]">
+	<Ranking title="Páginas más vistas" unit="Vistas" rows={report.pages} />
+	<Ranking title="Dispositivos" unit="Sesiones" rows={report.devices} />
+</div>
