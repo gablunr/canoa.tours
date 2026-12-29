@@ -81,6 +81,7 @@ export default defineConfig({
       TEAM_EMAIL: envField.string({ context: 'server', access: 'public', default: 'hola@canoa.tours' }),
       CRON_SECRET: envField.string({ context: 'server', access: 'secret' }),
       TICKET_SIGNING_SECRET: envField.string({ context: 'server', access: 'secret' }),
+      CANOA_ANALYTICS_ENABLED: envField.boolean({ context: 'server', access: 'secret', default: false }),
       VERCEL_DEPLOY_HOOK_URL: envField.string({ context: 'server', access: 'secret', optional: true }),
     },
   },
