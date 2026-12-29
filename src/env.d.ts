@@ -5,5 +5,6 @@ declare namespace App {
 		supabase: import('@supabase/supabase-js').SupabaseClient<import('./lib/supabase/database.types').Database>;
 		user: import('@supabase/supabase-js').User | null;
 		staffRole: import('./lib/supabase/types').StaffRole | null;
+		analyticsAudience: 'visitor' | 'internal' | 'unknown';
 	}
 }

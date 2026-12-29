@@ -123,8 +123,8 @@ const baseHeaders = { origin: production, 'content-type': 'application/json', 'x
 const request = (payload: string, headers = {}, origin = production) =>
 	new Request(origin + '/api/analytics', { method: 'POST', headers: { ...baseHeaders, ...headers }, body: payload });
 
-async function post(req = request(JSON.stringify(body(event()))), ip = '192.0.2.31') {
-	return await POST({ request: req, url: new URL(req.url), clientAddress: ip } as APIContext);
+async function post(req = request(JSON.stringify(body(event()))), ip = '192.0.2.31', analyticsAudience: App.Locals['analyticsAudience'] = 'visitor') {
+	return await POST({ request: req, url: new URL(req.url), clientAddress: ip, locals: { analyticsAudience } } as APIContext);
 }
 
 describe('POST /api/analytics', () => {
@@ -146,6 +146,15 @@ describe('POST /api/analytics', () => {
 			p_events: [{ ...eventIdentity(data.events[0]), path: tour, name: 'page_view', campaign: 'navidad', referrer: 'facebook.com', tour, device: 'mobile', channel: 'paid', country: 'DO' }],
 		});
 		expect(backend.abortSignal).toHaveBeenCalledWith(expect.any(AbortSignal));
+	});
+
+	it.each(['internal', 'unknown'] as const)('descarta el lote completo de tráfico %s sin registrar datos', async (audience) => {
+		const batch = body(event(), event({ name: 'date_selected' }), event({ name: 'web_vital', metric: 'LCP', value: 1500 }));
+		const res = await post(request(JSON.stringify(batch)), undefined, audience);
+		expect(res.status).toBe(204);
+		expect(await res.text()).toBe('');
+		expect(backend.catalog).not.toHaveBeenCalled();
+		expect(backend.rpc).not.toHaveBeenCalled();
 	});
 
 	it('la pausa detiene la escritura antes de consultar el catálogo', async () => {

@@ -32,7 +32,7 @@ async function submit(batch: AnalyticsBatch, signal: AbortSignal, allowed: () =>
 				body,
 				headers: { 'Content-Type': 'application/json', 'X-Canoa-Analytics': '1' },
 				referrerPolicy: 'origin',
-				credentials: 'omit',
+				credentials: 'same-origin',
 				keepalive: true,
 				redirect: 'error',
 				signal,

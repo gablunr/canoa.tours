@@ -1,4 +1,5 @@
 import { defineMiddleware } from 'astro:middleware';
+import { isAuthSessionMissingError } from '@supabase/supabase-js';
 import { supabaseAdmin } from './lib/supabase/admin';
 import { createSupabaseServerClient } from './lib/supabase/server';
 
@@ -30,18 +31,23 @@ export const onRequest = defineMiddleware(async (context, next) => {
 
 	const { pathname, search } = context.url;
 	const supabase = createSupabaseServerClient(context);
-	const needsSession = sessionSections.some((section) => isInSection(pathname, section));
-	const user = needsSession ? (await supabase.auth.getUser()).data.user : null;
+	const analyticsWithCookies = pathname === '/api/analytics' && context.request.headers.has('cookie');
+	const needsSession = analyticsWithCookies || sessionSections.some((section) => isInSection(pathname, section));
+	const auth = needsSession ? await supabase.auth.getUser() : null;
+	const user = auth?.data.user ?? null;
+	let verified = !auth?.error || isAuthSessionMissingError(auth.error);
 
 	let staffRole: App.Locals['staffRole'] = null;
 	if (user) {
-		const { data: staffMember } = await supabaseAdmin.from('staff').select('role').eq('user_id', user.id).maybeSingle();
+		const { data: staffMember, error } = await supabaseAdmin.from('staff').select('role').eq('user_id', user.id).maybeSingle();
+		if (error) verified = false;
 		staffRole = staffMember?.role ?? null;
 	}
 
 	context.locals.supabase = supabase;
 	context.locals.user = user;
 	context.locals.staffRole = staffRole;
+	context.locals.analyticsAudience = !verified ? 'unknown' : staffRole === 'admin' ? 'internal' : 'visitor';
 
 	const respond = async () => {
 		if ((isInSection(pathname, '/manage') || isInSection(pathname, '/api/manage')) && !staffRole) {

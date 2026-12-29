@@ -406,6 +406,7 @@ export const bookings = {
 				if (input.couponCode && !couponValid) throw bookingActionError('coupon_not_valid');
 
 				const email = input.email.trim().toLowerCase();
+				const analyticsSession = context.locals.analyticsAudience === 'visitor' && acceptsAttribution() ? input.analyticsSession : undefined;
 				const browserKey = bookingBrowserKey(context.cookies);
 				const ip = clientIp(context);
 				const existingCustomer = await findCustomerByEmail(email);
@@ -449,7 +450,7 @@ export const bookings = {
 						total: quote.total,
 						deposit_amount: quote.depositAmount,
 						terms_version: termsVersion,
-						utm: input.analyticsSession && acceptsAttribution() ? input.utm ?? null : null,
+						utm: analyticsSession ? input.utm ?? null : null,
 					},
 				});
 				if (createError) throw createError;
@@ -457,7 +458,7 @@ export const bookings = {
 				const created = (createdRows as { id: string; code: string }[] | null)?.[0];
 				if (!created) throw new Error('booking_not_created');
 
-				const attribution = attributeBooking(input.analyticsSession, created.id, bookable.tourPath);
+				const attribution = attributeBooking(analyticsSession, created.id, bookable.tourPath);
 				let checkout: { id: string; clientSecret: string };
 				try {
 					checkout = await createCheckoutSession({

@@ -67,6 +67,7 @@ vi.mock('./catalog', () => ({
 }));
 
 const context = {
+	locals: { analyticsAudience: 'visitor' },
 	url: new URL('https://example.test/'),
 	clientAddress: '192.0.2.1',
 	cookies: { get: () => ({ value: 'browser' }) },
@@ -221,6 +222,16 @@ describe('Reserva y confirmación de pago', () => {
 	it.each([undefined, 'invalida'])('ignora las campañas sin sesión válida (%s) y permite reservar', async (analyticsSession) => {
 		tables.bookings.not.mockResolvedValueOnce({ data: [] });
 		await bookings.create.orThrow.call(context, { ...selection, analyticsSession, utm: { source: 'google' } });
+		expect(service.rpc).toHaveBeenCalledWith('create_booking', { p_booking: expect.objectContaining({ utm: null }) });
+		expect(service.link).not.toHaveBeenCalled();
+		expect((await webhook(session)).status).toBe(200);
+		expect(booking.status).toBe('confirmed');
+	});
+
+	it.each(['internal', 'unknown'])('confirma el pago sin atribución para tráfico %s', async (analyticsAudience) => {
+		tables.bookings.not.mockResolvedValueOnce({ data: [] });
+		const actor = { ...context, locals: { analyticsAudience } };
+		await bookings.create.orThrow.call(actor, { ...selection, analyticsSession: crypto.randomUUID(), utm: { source: 'google' } });
 		expect(service.rpc).toHaveBeenCalledWith('create_booking', { p_booking: expect.objectContaining({ utm: null }) });
 		expect(service.link).not.toHaveBeenCalled();
 		expect((await webhook(session)).status).toBe(200);

@@ -82,9 +82,9 @@ describe('preferencias de analítica', () => {
 		expect(bookingAttribution()).toEqual({});
 	});
 
-	it.each(['privada', 'equipo', 'preview'])('omite la medición en %s aunque hubiera permiso', async (context) => {
+	it.each(['privada', 'exclusión anterior', 'preview'])('omite la medición en %s aunque hubiera permiso', async (context) => {
 		savePreference('allow');
-		if (context === 'equipo') localStorage.setItem('canoa:exclude-analytics', '1');
+		if (context === 'exclusión anterior') localStorage.setItem('canoa:exclude-analytics', '1');
 		if (context === 'preview') vi.stubGlobal('location', new URL('https://preview.vercel.app' + path));
 		prepareNotice(context !== 'privada');
 		await vi.dynamicImportSettled();
@@ -113,8 +113,8 @@ describe('preferencias de analítica', () => {
 		window.dispatchEvent(Object.assign(new Event('storage'), { key: 'canoa:analytics-choice-v1' }));
 		await vi.dynamicImportSettled();
 		expect(currentSession()).toBeDefined();
-		localStorage.setItem('canoa:exclude-analytics', '1');
-		window.dispatchEvent(Object.assign(new Event('storage'), { key: 'canoa:exclude-analytics' }));
+		savePreference('deny');
+		window.dispatchEvent(Object.assign(new Event('storage'), { key: 'canoa:analytics-choice-v1' }));
 		expect(currentSession()).toBeUndefined();
 	});
 
@@ -244,7 +244,7 @@ describe('captura de visitas y compra', () => {
 		await vi.runAllTimersAsync();
 		expect(send).toHaveBeenCalledTimes(2);
 		expect(read(0)).toEqual(read(1));
-		expect(send.mock.calls[0][1]).toMatchObject({ credentials: 'omit', keepalive: true, referrerPolicy: 'origin' });
+		expect(send.mock.calls[0][1]).toMatchObject({ credentials: 'same-origin', keepalive: true, referrerPolicy: 'origin' });
 		capture.stop();
 	});
 

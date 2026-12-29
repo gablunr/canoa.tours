@@ -22,6 +22,7 @@ export const POST: APIRoute = async (context) => {
 	if (headers.get('x-canoa-analytics') !== '1') return reply(403);
 	if (headers.get('sec-fetch-site') && headers.get('sec-fetch-site') !== 'same-origin') return reply(403);
 	if (headers.get('content-type')?.split(';')[0].trim() !== 'application/json') return reply(415);
+	if (context.locals.analyticsAudience !== 'visitor') return reply(204);
 	if (/bot\b|crawl|spider|lighthouse|headlesschrome|pagespeed|prerender|facebookexternalhit/i.test(headers.get('user-agent') ?? '')) return reply(204);
 	try {
 		const key = createHmac('sha256', salt).update(context.clientAddress).digest('hex');
