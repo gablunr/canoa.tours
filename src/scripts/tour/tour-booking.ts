@@ -7,7 +7,7 @@ import { localToday, monthBounds, monthOf, shiftMonth } from '../../lib/calendar
 import { formatPrice } from '../../lib/format';
 import { clearErrorOnInput, setFieldError, validateFields } from '../ui/form-validation';
 import { initPhoneField } from '../ui/phone-field';
-import { readUtm } from '../ui/utm';
+import { bookingAttribution, bookingStep } from '../analytics/preferences';
 import { createQuoteClient, renderSummary, selectionKey, type BookingSelection, type QuoteOutcome } from './booking-quote';
 import { loadStripeClient, mountPayment, paymentFailedMessage, paymentUnavailableMessage, type MountedPayment } from './booking-payment';
 import { initDatePicker, type CalendarDay } from './date-picker';
@@ -144,8 +144,12 @@ export function initTourBooking(form: HTMLFormElement) {
 	}
 
 	async function fetchDays(from: string, to: string): Promise<CalendarDay[]> {
-		const { data: result, error } = await actions.bookings.availability({ productKey, from, to });
+		const { data: result, error } = await actions.bookings.availability({ productKey, from, to }).catch((failure) => {
+			bookingStep('checkout_error', 'availability');
+			throw failure;
+		});
 		if (error) {
+			bookingStep('checkout_error', 'availability');
 			if (error.code === 'NOT_FOUND') showUnavailable();
 			throw error;
 		}
@@ -196,11 +200,12 @@ export function initTourBooking(form: HTMLFormElement) {
 					hotelPicker.setOptions(options);
 					lastKey = null;
 					update();
-				} else if (error?.code === 'NOT_FOUND') {
-					showUnavailable();
+				} else {
+					bookingStep('checkout_error', 'pickup');
+					if (error?.code === 'NOT_FOUND') showUnavailable();
 				}
 			})
-			.catch(() => undefined);
+			.catch(() => bookingStep('checkout_error', 'pickup'));
 	}
 
 	const datePicker = initDatePicker(dateRoot, {
@@ -209,6 +214,7 @@ export function initTourBooking(form: HTMLFormElement) {
 		loadMonth,
 		onChange: () => {
 			form.dispatchEvent(new Event('booking:date'));
+			bookingStep('date_selected');
 			setFieldError(dateRoot, null);
 			update();
 		},
@@ -326,6 +332,7 @@ export function initTourBooking(form: HTMLFormElement) {
 			return;
 		}
 
+		if (outcome.kind === 'network') bookingStep('checkout_error', 'quote');
 		if (outcome.kind === 'error') {
 			if (outcome.code === 'NOT_FOUND') {
 				showUnavailable();
@@ -439,6 +446,7 @@ export function initTourBooking(form: HTMLFormElement) {
 		}
 
 		showStep(2);
+		bookingStep('details_step');
 	}
 
 	function setContinueBusy(busy: boolean) {
@@ -481,7 +489,9 @@ export function initTourBooking(form: HTMLFormElement) {
 		try {
 			mounted = await mountPayment(paymentContainer!, clientSecret, {
 				onReady: () => {
-					if (isCurrent() && paymentLoading) paymentLoading.hidden = true;
+					if (!isCurrent()) return;
+					if (paymentLoading) paymentLoading.hidden = true;
+					bookingStep('payment_ready');
 				},
 				onCanConfirmChange: (ready) => {
 					if (!isCurrent()) return;
@@ -490,6 +500,7 @@ export function initTourBooking(form: HTMLFormElement) {
 				},
 				onLoadError: (message) => {
 					if (!isCurrent()) return;
+					bookingStep('checkout_error', 'payment_load');
 					if (paymentLoading) paymentLoading.hidden = true;
 					showPaymentError(message);
 				},
@@ -503,6 +514,7 @@ export function initTourBooking(form: HTMLFormElement) {
 			return;
 		}
 		if (!mounted) {
+			bookingStep('checkout_error', 'payment_load');
 			if (paymentLoading) paymentLoading.hidden = true;
 			showPaymentError(paymentUnavailableMessage);
 			return;
@@ -521,7 +533,7 @@ export function initTourBooking(form: HTMLFormElement) {
 			if (currentQuote?.pickupPending) paymentIntro.textContent += ' La recogida está pendiente de confirmar y no se incluye en estos importes.';
 		}
 		showStep(3);
-		form.dispatchEvent(new Event('booking:payment'));
+		bookingStep('payment_step');
 		void startPaymentElement(clientSecret);
 	}
 
@@ -540,6 +552,7 @@ export function initTourBooking(form: HTMLFormElement) {
 		}
 
 		if (ticket !== paymentTicket || !message) return;
+		bookingStep('checkout_error', 'payment_confirm');
 		confirming = false;
 		syncConfirmButton();
 		showPaymentError(message);
@@ -615,7 +628,7 @@ export function initTourBooking(form: HTMLFormElement) {
 				phone: phoneField.value(),
 				country: countrySelect?.value || undefined,
 				acceptTerms: true,
-				utm: readUtm(),
+				...bookingAttribution(),
 			});
 		} catch {
 			result = null;
@@ -627,6 +640,7 @@ export function initTourBooking(form: HTMLFormElement) {
 			openPayment(result.data.amount, result.data.clientSecret, option);
 			return;
 		}
+		bookingStep('checkout_error', 'booking_create');
 		if (result?.error) handleCreateError(result.error);
 		else showError(connectionMessage);
 	}

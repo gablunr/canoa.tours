@@ -3,13 +3,17 @@ import Stripe from 'stripe';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { bookings } from '../../actions/bookings';
 import { POST } from '../../pages/api/stripe/webhook';
+import { diagnostics } from '../analytics/ingest';
 
 const service = vi.hoisted(() => ({
+	enabled: true,
 	rpc: vi.fn(),
 	from: vi.fn(),
 	checkout: vi.fn(),
 	intent: vi.fn(),
 	refund: vi.fn(),
+	listRefunds: vi.fn(),
+	link: vi.fn(),
 	send: vi.fn(),
 }));
 
@@ -26,14 +30,20 @@ vi.mock('astro:actions', () => ({
 		},
 	}),
 }));
-vi.mock('astro:env/server', () => ({ STRIPE_WEBHOOK_SECRET: 'test-only', TICKET_SIGNING_SECRET: 'test-only' }));
+vi.mock('astro:env/server', () => ({
+	STRIPE_WEBHOOK_SECRET: 'test-only',
+	TICKET_SIGNING_SECRET: 'test-only',
+	get CANOA_ANALYTICS_ENABLED() {
+		return service.enabled;
+	},
+}));
 vi.mock('../supabase/admin', () => ({ supabaseAdmin: { rpc: service.rpc, from: service.from } }));
 vi.mock('../stripe', async () => ({
 	stripe: {
 		webhooks: (await import('stripe')).default.webhooks,
 		checkout: { sessions: { create: service.checkout } },
 		paymentIntents: { retrieve: service.intent },
-		refunds: { create: service.refund },
+		refunds: { create: service.refund, list: service.listRefunds },
 	},
 }));
 vi.mock('../email/booking-emails', () => ({ sendBookingEmail: service.send }));
@@ -49,6 +59,7 @@ vi.mock('./catalog', () => ({
 			max_group_size: 15,
 		},
 		name: 'Santo Domingo Clásica',
+		tourPath: '/santo-domingo/clasica',
 		prices: { adult: 85, child: 45 },
 		schedule: { id: 'schedule' },
 		pickupZones: [{ slug: 'bavaro', id: 'pickup', name: 'Bávaro', fee: 10 }],
@@ -130,13 +141,20 @@ describe('Reserva y confirmación de pago', () => {
 	};
 
 	beforeEach(() => {
+		vi.stubEnv('DEV', false);
+		vi.stubEnv('SITE', context.url.href);
+		service.enabled = true;
+		diagnostics.failures = 0;
 		booking.status = 'pending_payment';
 		service.from.mockImplementation((table: keyof typeof tables) => tables[table]);
 		service.checkout.mockResolvedValue({ id: session.id, client_secret: 'test-session' });
 		service.intent.mockResolvedValue({ payment_method: 'pm_test', customer: customer.stripe_customer_id });
-		service.rpc.mockImplementation(async (name: string) => {
+		service.link.mockResolvedValue({ error: null });
+		service.rpc.mockImplementation((name: string) => {
 			if (name === 'create_booking') return { data: [{ id: booking.id, code: 'TEST' }] };
+			if (name === 'analytics_link') return { abortSignal: service.link };
 			if (name === 'confirm_booking') {
+				if (booking.status === 'confirmed') return { data: false };
 				booking.status = 'confirmed';
 				return { data: true };
 			}
@@ -148,6 +166,7 @@ describe('Reserva y confirmación de pago', () => {
 	afterEach(() => {
 		vi.restoreAllMocks();
 		vi.clearAllMocks();
+		vi.unstubAllEnvs();
 	});
 
 	it.each([
@@ -177,6 +196,88 @@ describe('Reserva y confirmación de pago', () => {
 		expect((await webhook(event)).status).toBe(200);
 		expect(service.rpc.mock.calls.filter(([name]) => name === 'confirm_booking')).toHaveLength(1);
 		expect(service.send).toHaveBeenCalledExactlyOnceWith('confirmed', booking.id, { origin: context.url.origin });
+	});
+
+	it.each(['deposit', 'full'] as const)('atribuye una sola vez sin enviar la sesión analítica a Stripe (%s)', async (paymentOption) => {
+		tables.bookings.not.mockResolvedValueOnce({ data: [] });
+		const analyticsSession = crypto.randomUUID();
+		const utm = { source: 'google', medium: 'organic', campaign: 'excursiones' };
+		const checkout = await bookings.create.orThrow.call(context, { ...selection, analyticsSession, utm, paymentOption });
+		expect(service.rpc).toHaveBeenCalledWith('create_booking', { p_booking: expect.objectContaining({ utm }) });
+		expect(service.rpc).toHaveBeenCalledWith('analytics_link', {
+			p_session: analyticsSession, p_booking: booking.id, p_tour: '/santo-domingo/clasica',
+		});
+		expect(service.link).toHaveBeenCalledWith(expect.any(AbortSignal));
+		expect(JSON.stringify(service.checkout.mock.calls)).not.toContain(analyticsSession);
+		const event = { ...session, amount_total: Math.round(checkout.amount * 100) };
+		expect((await webhook({ ...event, payment_status: 'unpaid' })).status).toBe(200);
+		expect(service.send).not.toHaveBeenCalled();
+		for (let i = 0; i < 2; i++) expect((await webhook(event, 'checkout.session.async_payment_succeeded')).status).toBe(200);
+		expect(service.link).toHaveBeenCalledTimes(1);
+		expect(service.send).toHaveBeenCalledExactlyOnceWith('confirmed', booking.id, { origin: context.url.origin });
+		expect(diagnostics.failures).toBe(0);
+	});
+
+	it.each([undefined, 'invalida'])('ignora las campañas sin sesión válida (%s) y permite reservar', async (analyticsSession) => {
+		tables.bookings.not.mockResolvedValueOnce({ data: [] });
+		await bookings.create.orThrow.call(context, { ...selection, analyticsSession, utm: { source: 'google' } });
+		expect(service.rpc).toHaveBeenCalledWith('create_booking', { p_booking: expect.objectContaining({ utm: null }) });
+		expect(service.link).not.toHaveBeenCalled();
+		expect((await webhook(session)).status).toBe(200);
+		expect(booking.status).toBe('confirmed');
+	});
+
+	it('respeta la pausa del servidor aunque el navegador conserve una sesión anterior', async () => {
+		service.enabled = false;
+		tables.bookings.not.mockResolvedValueOnce({ data: [] });
+		await bookings.create.orThrow.call(context, { ...selection, analyticsSession: crypto.randomUUID(), utm: { source: 'google' } });
+		expect(service.rpc).toHaveBeenCalledWith('create_booking', { p_booking: expect.objectContaining({ utm: null }) });
+		expect(service.link).not.toHaveBeenCalled();
+		expect((await webhook(session)).status).toBe(200);
+		expect(booking.status).toBe('confirmed');
+	});
+
+	it.each(['denegado', 'sin conexión', 'timeout'])('confirma el pago aunque falle la atribución (%s)', async (failure) => {
+		tables.bookings.not.mockResolvedValueOnce({ data: [] });
+		if (failure === 'denegado') service.link.mockResolvedValueOnce({ error: { message: 'analytics_unmatched_booking' } });
+		else service.link.mockRejectedValueOnce(failure === 'timeout' ? new DOMException('timeout', 'TimeoutError') : new Error('offline'));
+		const checkout = await bookings.create.orThrow.call(context, { ...selection, analyticsSession: crypto.randomUUID() });
+		expect(checkout.clientSecret).toBe('test-session');
+		expect(diagnostics.failures).toBe(1);
+		expect((await webhook(session)).status).toBe(200);
+		expect(service.send).toHaveBeenCalledExactlyOnceWith('confirmed', booking.id, { origin: context.url.origin });
+		expect(booking.status).toBe('confirmed');
+	});
+
+	it('procesa confirmaciones solapadas con el mismo identificador de Stripe sin duplicar el correo', async () => {
+		tables.bookings.maybeSingle.mockReturnValueOnce({ data: { ...booking } }).mockReturnValueOnce({ data: { ...booking } });
+		const responses = await Promise.all([webhook(session), webhook(session, 'checkout.session.async_payment_succeeded')]);
+		expect(responses.map((response) => response.status)).toEqual([200, 200]);
+		const payments = service.rpc.mock.calls.filter(([name]) => name === 'record_payment');
+		expect(payments).toHaveLength(2);
+		for (const [, params] of payments) expect(params).toMatchObject({ p_provider_ref: session.payment_intent, p_booking_id: booking.id });
+		expect(service.send).toHaveBeenCalledExactlyOnceWith('confirmed', booking.id, { origin: context.url.origin });
+		expect(service.link).not.toHaveBeenCalled();
+	});
+
+	it.each(['checkout.session.expired', 'checkout.session.async_payment_failed'])('caduca solo los intentos pendientes (%s)', async (type) => {
+		expect((await webhook({ ...session, payment_status: 'unpaid' }, type)).status).toBe(200);
+		expect(tables.bookings.update).toHaveBeenCalledWith({ status: 'expired' });
+		expect(tables.bookings.eq).toHaveBeenCalledWith('status', 'pending_payment');
+		expect(service.rpc).not.toHaveBeenCalled();
+		expect(service.send).not.toHaveBeenCalled();
+	});
+
+	it.each([2500, 7497])('registra una sola devolución ante una notificación repetida (%i céntimos)', async (amount) => {
+		tables.payments.maybeSingle.mockReturnValueOnce({ data: null });
+		service.intent.mockResolvedValue({ metadata: session.metadata });
+		service.listRefunds.mockResolvedValue({ data: [{ id: 're_test', status: 'succeeded', amount, currency: 'usd' }] });
+		for (let i = 0; i < 2; i++) {
+			expect((await webhook({ id: 'ch_test', payment_intent: session.payment_intent }, 'charge.refunded')).status).toBe(200);
+		}
+		expect(service.rpc).toHaveBeenCalledExactlyOnceWith('record_payment', expect.objectContaining({
+			p_provider_ref: 're_test', p_kind: 'refund', p_booking_id: booking.id, p_status: 'succeeded', p_amount: amount / 100,
+		}));
 	});
 
 	it('rechaza una zona sin cobertura antes de crear la reserva', async () => {

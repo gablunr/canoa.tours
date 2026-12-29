@@ -1,3 +1,5 @@
+import { acceptsAttribution, attributeBooking } from '../lib/analytics/link';
+import { campaignCode } from '../lib/analytics/ingest';
 import type { AstroCookies } from 'astro';
 import { ActionError, defineAction, type ActionAPIContext, type ActionErrorCode } from 'astro:actions';
 import { z } from 'astro/zod';
@@ -35,7 +37,7 @@ const bookingSelectionShape = {
 	paymentOption: z.enum(['deposit', 'full']).default('deposit'),
 };
 
-const optionalUtmValue = z.string().trim().max(200).optional();
+const optionalUtmValue = campaignCode.optional().catch(undefined);
 
 const bookingContactShape = {
 	leadName: z.string().trim().min(2).max(120),
@@ -47,15 +49,14 @@ const bookingContactShape = {
 		.transform((country) => country.toUpperCase())
 		.optional(),
 	acceptTerms: z.literal(true),
+	analyticsSession: z.uuid().optional().catch(undefined),
 	utm: z
 		.object({
 			source: optionalUtmValue,
 			medium: optionalUtmValue,
 			campaign: optionalUtmValue,
-			term: optionalUtmValue,
-			content: optionalUtmValue,
 		})
-		.optional(),
+		.optional().catch(undefined),
 };
 
 const hasPayingPeople = (selection: { adults: number; children: number }) => selection.adults + selection.children > 0;
@@ -448,7 +449,7 @@ export const bookings = {
 						total: quote.total,
 						deposit_amount: quote.depositAmount,
 						terms_version: termsVersion,
-						utm: input.utm ?? null,
+						utm: input.analyticsSession && acceptsAttribution() ? input.utm ?? null : null,
 					},
 				});
 				if (createError) throw createError;
@@ -456,6 +457,7 @@ export const bookings = {
 				const created = (createdRows as { id: string; code: string }[] | null)?.[0];
 				if (!created) throw new Error('booking_not_created');
 
+				const attribution = attributeBooking(input.analyticsSession, created.id, bookable.tourPath);
 				let checkout: { id: string; clientSecret: string };
 				try {
 					checkout = await createCheckoutSession({
@@ -484,6 +486,7 @@ export const bookings = {
 					.insert({ booking_id: created.id, type: 'checkout_created', data: { session_id: checkout.id, amount: quote.depositAmount, ip } });
 				if (eventError) console.error('checkout_event_not_recorded', { bookingId: created.id, eventError });
 
+				await attribution;
 				return {
 					code: created.code,
 					clientSecret: checkout.clientSecret,
