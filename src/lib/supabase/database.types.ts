@@ -1201,7 +1201,17 @@ export type Database = {
           seats_sold: number
         }[]
       }
+      analytics_search: { Args: { p_days: number }; Returns: Json }
+      analytics_save_search: { Args: { p_reports: Json }; Returns: undefined }
       analytics_check: { Args: never; Returns: undefined }
+      analytics_dashboard: {
+        Args: { p_coupons?: boolean; p_from: string; p_to: string }
+        Returns: Json
+      }
+      analytics_history: {
+        Args: { p_from: string; p_to: string }
+        Returns: Json
+      }
       analytics_ingest: {
         Args: { p_events: Json; p_session: string }
         Returns: undefined
@@ -1211,6 +1221,10 @@ export type Database = {
         Returns: undefined
       }
       analytics_maintain: { Args: never; Returns: undefined }
+      analytics_mark_test: {
+        Args: { p_booking: string; p_test: boolean }
+        Returns: undefined
+      }
       analytics_recent: { Args: never; Returns: Json }
       analytics_report: {
         Args: { p_from: string; p_mode?: string; p_to: string }

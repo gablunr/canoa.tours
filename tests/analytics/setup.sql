@@ -35,3 +35,18 @@ create table public.payments (
 	status text not null default 'succeeded',
 	currency text not null default 'USD'
 );
+
+create table public.coupons (
+	id uuid primary key default gen_random_uuid(),
+	code text not null unique
+);
+
+alter table public.product_translations add column name text;
+alter table public.bookings
+	add column seats integer not null default 1,
+	add column tour_date date not null default current_date,
+	add column utm jsonb,
+	add column has_insurance boolean not null default false,
+	add column coupon_id uuid references public.coupons,
+	add column stripe_checkout_session_id text,
+	add column discount_total numeric not null default 0;
