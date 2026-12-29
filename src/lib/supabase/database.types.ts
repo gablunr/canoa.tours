@@ -1201,6 +1201,21 @@ export type Database = {
           seats_sold: number
         }[]
       }
+      analytics_check: { Args: never; Returns: undefined }
+      analytics_ingest: {
+        Args: { p_events: Json; p_session: string }
+        Returns: undefined
+      }
+      analytics_link: {
+        Args: { p_booking: string; p_session: string; p_tour: string }
+        Returns: undefined
+      }
+      analytics_maintain: { Args: never; Returns: undefined }
+      analytics_recent: { Args: never; Returns: Json }
+      analytics_report: {
+        Args: { p_from: string; p_mode?: string; p_to: string }
+        Returns: Json
+      }
       assert_staff: {
         Args: { p_roles?: Database["public"]["Enums"]["staff_role"][] }
         Returns: undefined
