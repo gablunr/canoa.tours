@@ -34,7 +34,44 @@ function initLiveRefresh(content: HTMLElement) {
 	schedule();
 }
 
+export function returnOnAdSpend(total: number, spend: number) {
+	if (!Number.isFinite(total) || !Number.isFinite(spend) || spend <= 0) return '—';
+	return (total / spend).toLocaleString('es', { maximumFractionDigits: 2 }) + '×';
+}
+
+function initCalculator(section: HTMLElement) {
+	const campaign = section.querySelector('select');
+	const spend = section.querySelector('input');
+	const result = section.querySelector('output');
+	if (!campaign || !spend || !result) return;
+	const update = () => { result.value = returnOnAdSpend(Number(campaign.value), spend.valueAsNumber); };
+	campaign.addEventListener('change', update);
+	spend.addEventListener('input', update);
+	update();
+}
+
+function initDateRange(form: HTMLFormElement) {
+	const from = form.querySelector<HTMLInputElement>('[name="from"]');
+	const to = form.querySelector<HTMLInputElement>('[name="to"]');
+	if (!from || !to) return;
+	const earliest = from.min;
+	const today = to.max;
+	const update = () => {
+		to.min = from.value || earliest;
+		from.max = to.value || today;
+		to.required = !!from.value;
+		from.required = !!to.value;
+	};
+	from.addEventListener('input', update);
+	to.addEventListener('input', update);
+	update();
+}
+
 export function initAnalyticsControls() {
+	const calculator = document.querySelector<HTMLElement>('[data-campaign-calculator]');
+	if (calculator) initCalculator(calculator);
+	const dates = document.querySelector<HTMLFormElement>('[data-traffic-filters]');
+	if (dates) initDateRange(dates);
 	const liveContent = document.querySelector<HTMLElement>('[data-analytics-live]');
 	if (liveContent) initLiveRefresh(liveContent);
 

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { initAnalyticsControls } from './analytics';
+import { initAnalyticsControls, returnOnAdSpend } from './analytics';
 
 function setup(live = true) {
 	vi.useFakeTimers();
@@ -58,4 +58,10 @@ describe('controles del informe de actividad', () => {
 		await vi.advanceTimersByTimeAsync(120_000);
 		expect(send).not.toHaveBeenCalled();
 	});
+});
+
+it('calcula el ROAS con el gasto introducido y evita resultados sin inversión', () => {
+	expect(returnOnAdSpend(900, 200)).toBe('4,5×');
+	expect(returnOnAdSpend(0, 100)).toBe('0×');
+	for (const invalid of [-1, 0, NaN, Infinity]) expect(returnOnAdSpend(1, invalid)).toBe('—');
 });

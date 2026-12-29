@@ -3,12 +3,13 @@ import { ChevronDown, CircleQuestionMark } from '@lucide/astro';
 import type { Section } from './display';
 
 interface Props {
-	tab: Section;
+	tab: Exclude<Section, 'seo' | 'incidents'>;
 }
 
 const definitions = {
 	overview: [
 		['Sesiones', 'Se cuentan las visitas con permiso. Tras 30 minutos sin actividad empieza otra sesión.'],
+		['Ventas por sesión', 'Ventas atribuidas divididas entre las sesiones iniciadas en el periodo. Se excluyen las reservas sin atribución.'],
 		['Conversión', 'Porcentaje de sesiones iniciadas en el periodo que confirmaron al menos una reserva.'],
 		['Acciones', 'Cada acción cuenta una vez por sesión. Un clic en WhatsApp no implica una venta.'],
 		['Ventas', 'Incluyen las reservas sin sesión vinculada y se agrupan por fecha de creación de la reserva. Los cobros y reembolsos cuentan el día en que se procesan.'],
@@ -19,6 +20,9 @@ const definitions = {
 	],
 	acquisition: [
 		['Canal', 'Origen de la sesión cuando el viajero entró en la web.'],
+		['Fuente', 'El código de campaña tiene prioridad sobre el dominio de referencia. Los anuncios sin etiquetar pueden figurar como tráfico orgánico.'],
+		['Entrada', 'Primera página visitada durante la sesión que originó la reserva.'],
+		['ROAS', 'Valor de las ventas atribuidas dividido entre el gasto indicado, antes de costes y devoluciones. El gasto solo se utiliza en este cálculo.'],
 		['Sin atribución', 'Reservas que no se pudieron vincular a una sesión.'],
 		['Otros', 'Los países con menos de tres sesiones se agrupan para proteger la privacidad.'],
 	],
@@ -30,8 +34,10 @@ const definitions = {
 		['Vendido', 'Importe de las reservas confirmadas en el periodo, incluidas las que no tienen sesión vinculada.'],
 	],
 	funnel: [
+		['Sesiones', 'Se cuenta una vez cada sesión, aunque visite varias excursiones. Al filtrar por destino o excursión solo se cuentan las sesiones que vieron sus fichas.'],
 		['Avance', 'Cada sesión cuenta una vez por excursión. El porcentaje se calcula sobre las visitas al primer paso.'],
-		['Pago', 'Abrir la pantalla de pago y cargar el formulario son pasos distintos. Algunas sesiones siguen abiertas.'],
+		['Sin avanzar', 'Visitas que alcanzaron el paso anterior y aún no llegaron al siguiente. Algunas pueden seguir abiertas.'],
+		['Pago', 'Abrir la pantalla de pago y cargar el formulario son pasos distintos.'],
 		['Confirmación', 'Solo cuenta cuando se confirma la reserva en el servidor.'],
 	],
 	performance: [

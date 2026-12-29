@@ -1,12 +1,13 @@
 ---
 import { ChevronDown, Search } from '@lucide/astro';
 import type { AnalyticsReport } from '../../../lib/analytics/report';
-import { count, heading, money, panel, percent } from './display';
+import { count, dimensions, heading, linkTo, money, panel, percent, type Dimension } from './display';
 import Ranking from './Ranking.astro';
+import { glassGroup, glassOption } from '../glass-classes';
 
 interface Props {
 	report: AnalyticsReport;
-	by: 'tours' | 'channels';
+	by: 'tours' | Dimension;
 }
 
 const { report, by } = Astro.props;
@@ -29,10 +30,21 @@ const rows = report[by].map((row) => {
 	if ('converted' in row) cells.push(...[row.selected, row.dates, row.whatsapp].map((value) => ({ value, text: count(value) })));
 	return { label: row.label, cells };
 }).sort((a, b) => b.cells[0].value - a.cells[0].value);
-const title = tours ? 'Por excursión' : 'Por canal';
+const title = tours ? 'Por excursión' : 'Adquisición';
+const campaigns = report.promotions.filter((row) => row.label !== 'Sin campaña' && row.label !== 'Sin atribución');
+const field = 'mt-1 block h-11 w-full min-w-0 appearance-auto rounded-2xl border border-border bg-white px-3 text-base text-primary focus-visible:outline-accent sm:text-sm';
 ---
 
 <section class={panel} data-analytics-table>
+	{!tours && (
+		<nav aria-label="Desglose de adquisición" class:list={[glassGroup, 'mb-4 grid grid-cols-4 gap-1 p-1 sm:w-fit']}>
+			{(Object.keys(dimensions) as Dimension[]).map((key) => (
+				<a class:list={[glassOption, 'min-h-10 max-sm:px-0']} href={linkTo('acquisition', report.days, { ...report, group: key })} aria-current={key === by ? 'page' : undefined}>
+					{dimensions[key]}
+				</a>
+			))}
+		</nav>
+	)}
 	<div class="flex flex-wrap items-center justify-between gap-3">
 		<h2 class={heading}>{title}</h2>
 		{rows.length > 1 && (
@@ -56,7 +68,7 @@ const title = tours ? 'Por excursión' : 'Por canal';
 		<table role="table" class:list={['mt-4 w-full text-sm', tours ? 'max-lg:block' : 'max-sm:block']} aria-label={title}>
 			<thead class:list={[tours ? 'max-lg:sr-only' : 'max-sm:sr-only']} role="rowgroup">
 				<tr class="border-b border-border text-right text-xs text-muted" role="row">
-					<th role="columnheader" scope="col" class="pb-3 text-left font-medium">{tours ? 'Excursión' : 'Canal'}</th>
+					<th role="columnheader" scope="col" class="pb-3 text-left font-medium">{by === 'tours' ? 'Excursión' : dimensions[by]}</th>
 					{columns.map((column, i) => (
 						<th role="columnheader" scope="col" aria-sort={i === 0 ? 'descending' : undefined} class="pb-3 pl-3 font-medium">{column}</th>
 					))}
@@ -67,7 +79,7 @@ const title = tours ? 'Por excursión' : 'Por canal';
 					<tr
 						role="row"
 						class:list={[
-							'gap-x-2 gap-y-2 hover:bg-white/60',
+							'gap-x-2 gap-y-2 wrap-anywhere hover:bg-white/60',
 							tours ? 'max-lg:grid max-lg:grid-cols-3 max-lg:content-start max-lg:rounded-2xl max-lg:bg-white max-lg:px-3 max-lg:pb-3' : 'max-sm:grid max-sm:grid-cols-3 max-sm:py-3',
 						]}
 					>
@@ -84,7 +96,7 @@ const title = tours ? 'Por excursión' : 'Por canal';
 							<td role="cell" data-value={value} data-extra={tours && i >= cells.length - 3 ? '' : undefined}
 								class:list={[
 									'min-w-0 wrap-anywhere text-secondary tabular-nums',
-									tours ? 'lg:pl-3 lg:text-right' : 'sm:pl-3 sm:text-right',
+									tours ? 'lg:pl-3 lg:text-right' : 'sm:pl-3 sm:text-right sm:whitespace-nowrap',
 									columns[i] === 'Vendido' && 'font-semibold text-primary',
 									tours && columns[i] === 'Vendido' && 'max-lg:order-last max-lg:col-span-full max-lg:flex max-lg:items-center max-lg:justify-between max-lg:border-t max-lg:border-border max-lg:pt-2',
 								]}>
@@ -100,16 +112,32 @@ const title = tours ? 'Por excursión' : 'Por canal';
 	{tours && <p class="py-4 text-center text-sm text-secondary" hidden role="status" data-no-matches>No hay excursiones con ese nombre.</p>}
 	{!report.sales && <p class="mt-3 text-sm text-secondary">Consulta las ventas por moneda en Resumen.</p>}
 </section>
+{by === 'promotions' && report.sales && campaigns.length > 0 && (
+	<section class={panel} data-campaign-calculator>
+		<h2 class={heading}>Retorno de la publicidad</h2>
+		<div class="mt-3 grid min-w-0 grid-cols-2 items-end gap-3 text-sm text-secondary md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]">
+			<label class="min-w-0 max-md:col-span-full">Campaña
+				<select class={field}>
+					{campaigns.map((row) => <option value={row.total}>{row.label}</option>)}
+				</select>
+			</label>
+			<label class="min-w-0">Gasto ({report.sales.currency})
+				<input class={field} type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="0,00" />
+			</label>
+			<div class="flex min-h-11 items-center justify-between gap-2 rounded-2xl bg-primary px-3 text-white">
+				<span>ROAS</span>
+				<output class="font-semibold wrap-anywhere tabular-nums">—</output>
+			</div>
+		</div>
+		<p class="mt-2 text-xs text-muted">Ventas atribuidas por cada {report.sales.currency} invertido. No incluye costes ni devoluciones.</p>
+	</section>
+)}
 {!tours && (
 	<div class="grid min-w-0 items-start gap-3 sm:gap-4 md:grid-cols-2">
-		<Ranking title="Páginas de entrada" unit="Sesiones" rows={report.entries} />
-		<Ranking title="Sitios de origen" unit="Sesiones" rows={report.referrers} />
 		<Ranking title="Países" unit="Sesiones" rows={report.countries} />
-		<div class="grid gap-3 sm:gap-4">
-			<Ranking title="Dispositivos" unit="Sesiones" rows={report.devices} />
-			<Ranking title="Campañas de entrada" unit="Sesiones" rows={report.campaigns} empty="Sin campañas identificadas." />
-			{report.laterCampaigns.length > 0 && <Ranking title="Campañas posteriores" unit="Sesiones" rows={report.laterCampaigns} />}
-		</div>
+		<Ranking title="Dispositivos" unit="Sesiones" rows={report.devices} />
+		{!report.historical && <Ranking title="Sitios de origen" unit="Sesiones" rows={report.referrers} />}
+		{report.laterCampaigns.length > 0 && <Ranking title="Campañas posteriores" unit="Sesiones" rows={report.laterCampaigns} />}
 	</div>
 )}
 

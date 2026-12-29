@@ -11,6 +11,15 @@ describe('presentación de las analíticas', () => {
 		expect(linkTo('performance', 30, filters)).toBe('/manage/analytics?tab=performance&range=30&path=%2Fisla-saona%2Fprivada&device=mobile');
 	});
 
+	it('conserva los filtros comerciales al cambiar de vista sin trasladarlos a las incidencias', () => {
+		const filters = { scope: '/isla-saona', channel: 'search', country: 'ES', device: 'mobile' };
+		const selection = { custom: true, from: '2026-03-01', to: '2026-03-15', filters };
+		const url = new URL(linkTo('acquisition', 15, { ...selection, group: 'sources' }), 'https://canoa.tours');
+		expect(Object.fromEntries(url.searchParams)).toMatchObject({ from: selection.from, to: selection.to, group: 'sources', ...filters });
+		expect(linkTo('incidents', 90, selection)).toBe('/manage/analytics?tab=incidents&range=90');
+		expect(linkTo('performance', 365, selection)).toBe('/manage/analytics?tab=performance&range=30&device=mobile');
+	});
+
 	it('distingue la ausencia de cobertura y cuenta las sesiones convertidas', () => {
 		expect(ratio(0, 0)).toBe('—');
 		expect(percent(0, 0)).toBe('—');

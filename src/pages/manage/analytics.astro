@@ -1,5 +1,9 @@
 ---
-import { Activity, ChartNoAxesColumn, Compass, Funnel, Gauge, Sailboat } from '@lucide/astro';
+import { Activity, ChartNoAxesColumn, Compass, Funnel, Gauge, Sailboat, Search, TriangleAlert } from '@lucide/astro';
+import Seo from '../../components/manage/analytics/Seo.astro';
+import Incidents from '../../components/manage/analytics/Incidents.astro';
+import Filters from '../../components/manage/analytics/Filters.astro';
+import { periodFor } from '../../lib/analytics/aggregate';
 import ManageLayout from '../../layouts/ManageLayout.astro';
 import Definitions from '../../components/manage/analytics/Definitions.astro';
 import Overview from '../../components/manage/analytics/Overview.astro';
@@ -8,7 +12,7 @@ import Breakdown from '../../components/manage/analytics/Breakdown.astro';
 import BookingFunnel from '../../components/manage/analytics/Funnel.astro';
 import Performance from '../../components/manage/analytics/Performance.astro';
 import Health from '../../components/manage/analytics/Health.astro';
-import { currentSection, linkTo, localTime, panel, sections, type Section } from '../../components/manage/analytics/display';
+import { currentDimension, currentSection, linkTo, localTime, panel, sections, type Section } from '../../components/manage/analytics/display';
 import { glassGroup, glassOption, glassTab } from '../../components/manage/glass-classes';
 import { canOpenSection } from '../../data/manage/sections';
 import { formatAxisDay } from '../../lib/manage/charts';
@@ -20,27 +24,34 @@ if (!['GET', 'HEAD'].includes(Astro.request.method)) return new Response(null, {
 if (!canOpenSection(Astro.locals.staffRole, 'analytics')) return new Response(null, { status: 404 });
 Astro.response.headers.set('Cache-Control', 'private, no-store');
 
-const report: AnalyticsReport = await loadAnalytics(Astro);
-const tab = currentSection(Astro.url.searchParams.get('tab'));
+const params = Astro.url.searchParams;
+const tab = currentSection(params.get('tab'));
+const group = currentDimension(params.get('group'));
+const report: AnalyticsReport | null = tab === 'seo' || tab === 'incidents' ? null : await loadAnalytics(Astro);
+const period = report ?? periodFor(params, Date.now());
 const tabs = Object.keys(sections) as Section[];
-const icons = { overview: ChartNoAxesColumn, live: Activity, acquisition: Compass, tours: Sailboat, funnel: Funnel, performance: Gauge };
-const rangeLabel = tab === 'live' ? 'Últimos 5 minutos' : `Del ${formatAxisDay(report.from)} al ${formatAxisDay(report.to)} (hoy en curso)`;
-const notice = {
+const icons = { overview: ChartNoAxesColumn, live: Activity, acquisition: Compass, tours: Sailboat, funnel: Funnel, performance: Gauge, seo: Search, incidents: TriangleAlert };
+const rangeLabel = tab === 'live' ? 'Últimos 5 minutos' : !report ? 'Últimos ' + period.days + ' días' :
+	`Del ${formatAxisDay(period.from)} al ${formatAxisDay(period.to)}${period.custom ? '' : ' (hoy en curso)'}`;
+const notice = report && {
 	ok: '',
-	paused: 'La medición está pausada. Los informes solo incluyen los datos recibidos hasta la pausa.',
-	limit: report.days === 30 ? 'Hay demasiados datos para esta consulta. Prueba con un periodo de 7 días.' : 'Hay demasiados datos para esta consulta. Revisa la consolidación diaria.',
+	paused: 'La medición está pausada.',
+	limit: 'Hay demasiados datos. Prueba con un periodo más corto.',
 	unavailable: 'No se pudieron consultar las analíticas. Vuelve a intentarlo en unos minutos.',
 }[report.status];
+const traffic = tab === 'overview' || tab === 'acquisition' || tab === 'tours' || tab === 'funnel';
+const hasSales = traffic && tab !== 'funnel' && report?.salesByCurrency.some(row => row.bookings || row.paid || row.refunded);
+const ranges = tab === 'performance' ? [7, 30] : [7, 30, 90, 365];
 ---
 
 <ManageLayout title="Analíticas" section="analytics">
-	<header class="-mt-4 grid grid-cols-[1fr_auto] items-center gap-x-2 gap-y-1 sm:mt-0">
+	<header class="-mt-4 grid items-center gap-x-2 gap-y-1 sm:mt-0 sm:grid-cols-[1fr_auto]">
 		<h1 class="text-[clamp(1.5rem,7.5vw,2.25rem)] leading-tight font-semibold tracking-[-0.04em] text-primary">Analíticas</h1>
 		{tab !== 'live' && (
-			<nav aria-label="Periodo" class:list={[glassGroup, 'flex gap-1 p-1 sm:row-span-2 sm:p-1.5']}>
-				{[7, 30].map((days) => (
-					<a href={linkTo(tab, days, report)} class:list={[glassOption, 'min-h-10 max-sm:px-2.5']} aria-current={report.days === days ? 'page' : undefined}>
-						{days} días
+			<nav aria-label="Periodo" class:list={[glassGroup, 'flex gap-1 p-1 max-sm:order-last max-sm:mt-2 sm:row-span-2 sm:p-1.5']}>
+				{ranges.map((days) => (
+					<a href={linkTo(tab, days, { ...report, custom: false, group })} class:list={[glassOption, 'min-h-10 max-sm:flex-1 max-sm:px-1']} aria-current={!period.custom && period.days === days ? 'page' : undefined}>
+						{days === 365 ? '1 año' : days + ' días'}
 					</a>
 				))}
 			</nav>
@@ -48,54 +59,60 @@ const notice = {
 		<p class="text-[13px] text-secondary max-sm:col-span-full sm:text-sm">{rangeLabel}</p>
 	</header>
 
-	<nav class:list={[glassGroup, 'mt-4 grid grid-cols-3 gap-1 rounded-[1.65rem] p-1.5 sm:mt-5 md:grid-cols-6 md:rounded-full']} aria-label="Informes de analíticas">
-		{tabs.map((key) => {
+	<nav class:list={[glassGroup, 'mt-3 grid grid-cols-2 gap-1 rounded-[1.65rem] p-1.5 min-[350px]:grid-cols-6 min-[500px]:grid-cols-4 sm:mt-5 lg:grid-cols-8 lg:rounded-full']} aria-label="Informes de analíticas">
+		{tabs.map((key, index) => {
 			const Icon = icons[key];
 			return (
 				<a
-					href={linkTo(key, report.days)}
+					href={linkTo(key, period.days, report ?? undefined)}
 					aria-current={tab === key ? 'page' : undefined}
-					class={glassTab}
+					class:list={[glassTab, index < 6 ? 'min-[350px]:max-[500px]:col-span-2' : 'min-[350px]:max-[500px]:col-span-3']}
 				>
-					<Icon class="hidden shrink-0 min-[520px]:max-md:block lg:block" size={16} aria-hidden="true" />
+					<Icon class="hidden shrink-0 min-[640px]:max-lg:block xl:block" size={16} aria-hidden="true" />
 					{sections[key]}
 				</a>
 			);
 		})}
 	</nav>
 
-	<div data-analytics-live={tab === 'live' ? '' : undefined}>
-		{report.first && <p class="mt-3 text-xs text-muted">Datos desde el {localTime(report.first)} (hora de Santo Domingo)</p>}
-		<div class="mt-4 grid min-w-0 gap-3 sm:gap-4 [&_:is(button,summary,input,select,a)]:scroll-mt-20">
-			{notice && <p role="status" class="rounded-2xl bg-sun-soft px-4 py-3 text-sm text-sun-800">{notice}</p>}
-			{report.sales?.reconciled === false && (
-				<p role="status" class="rounded-2xl bg-sun-soft px-4 py-3 text-sm text-sun-800">
-					Conversión en revisión. Las ventas difieren del <a href="/manage" class="font-medium underline">Resumen comercial</a>.
-				</p>
-			)}
-			{report.status !== 'unavailable' && report.status !== 'limit' && (report.first ? (
-				<>
-					{!report.sessions && tab !== 'live' && tab !== 'performance' && <p class="text-sm text-secondary">Sin sesiones medidas durante este periodo.</p>}
-					{tab === 'overview' && <Overview report={report} />}
-					{tab === 'live' && <LiveActivity report={report} />}
-					{tab === 'acquisition' && <Breakdown report={report} by="channels" />}
-					{tab === 'tours' && <Breakdown report={report} by="tours" />}
-					{tab === 'funnel' && <BookingFunnel report={report} />}
-					{tab === 'performance' && <Performance report={report} />}
-				</>
-			) : (
-				<section class={panel}>
-					<h2 class="text-lg font-semibold text-primary">Aún no hay mediciones</h2>
-					<p class="mt-1 text-sm text-secondary">El informe comenzará con la primera visita que acepte la medición.</p>
-				</section>
-			))}
+	{tab === 'seo' && <div class="mt-4"><Seo /></div>}
+	{tab === 'incidents' && <div class="mt-4"><Incidents /></div>}
+	{report && tab !== 'seo' && tab !== 'incidents' && <>
+		{traffic && <Filters report={report} tab={tab} group={group} />}
+		<div data-analytics-live={tab === 'live' ? '' : undefined}>
+			{report.first && period.from < new Date(Date.parse(report.first) - 14400000).toISOString().slice(0, 10) && tab !== 'live' &&
+				<p class="mt-3 text-xs text-muted">Datos desde el {localTime(report.first)} (hora de Santo Domingo)</p>}
+			<div class="mt-4 grid min-w-0 gap-3 sm:gap-4 [&_:is(button,summary,input,select,a)]:scroll-mt-20">
+				{notice && <p role="status" class="rounded-2xl bg-sun-soft px-4 py-3 text-sm text-sun-800">{notice}</p>}
+				{report.sales?.reconciled === false && (
+					<p role="status" class="rounded-2xl bg-sun-soft px-4 py-3 text-sm text-sun-800">
+						Conversión en revisión. Las ventas difieren del <a href="/manage" class="font-medium underline">Resumen comercial</a>.
+					</p>
+				)}
+				{report.status !== 'unavailable' && report.status !== 'limit' && (report.first || hasSales ? (
+					<>
+						{!report.sessions && tab !== 'live' && tab !== 'performance' && <p class="text-sm text-secondary">Sin sesiones medidas durante este periodo.</p>}
+						{tab === 'overview' && <Overview report={report} />}
+						{tab === 'live' && <LiveActivity report={report} />}
+						{tab === 'acquisition' && <Breakdown report={report} by={group} />}
+						{tab === 'tours' && <Breakdown report={report} by="tours" />}
+						{tab === 'funnel' && <BookingFunnel report={report} />}
+						{tab === 'performance' && <Performance report={report} />}
+					</>
+				) : (
+					<section class={panel}>
+						<h2 class="text-lg font-semibold text-primary">Aún no hay mediciones</h2>
+						<p class="mt-1 text-sm text-secondary">El informe comenzará con la primera visita que acepte la medición.</p>
+					</section>
+				))}
+			</div>
 		</div>
-	</div>
-	{tab === 'live' && <p role="status" class="mt-4 text-sm text-sun-800 empty:hidden" data-refresh-status></p>}
-	<div class="mt-5 divide-y divide-border border-y border-border">
-		<Definitions tab={tab} />
-		<Health report={report} />
-	</div>
+		{tab === 'live' && <p role="status" class="mt-4 text-sm text-sun-800 empty:hidden" data-refresh-status></p>}
+		<div class="mt-5 divide-y divide-border border-y border-border">
+			<Definitions tab={tab} />
+			<Health report={report} />
+		</div>
+	</>}
 </ManageLayout>
 
 <script>

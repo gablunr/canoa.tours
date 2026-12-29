@@ -9,12 +9,32 @@ interface Props {
 
 const { report } = Astro.props;
 const first = report.funnel[0]?.value ?? 0;
+const sessions = [
+	{ label: 'Sesiones', value: report.sessions },
+	{ label: 'Vieron excursiones', value: report.viewedTours },
+	{ label: 'Reservaron', value: report.converted },
+];
 const reconciles = report.sales?.reconciled === true;
+const abandoned = report.funnel.slice(1).map(({ value }, i) => ({
+	label: 'Antes de ' + ['elegir fecha', 'abrir los datos', 'completar los datos', 'abrir el pago', 'cargar el pago', 'confirmar la reserva'][i],
+	value: Math.max(0, report.funnel[i].value - value),
+})).filter(({ value }) => value > 0).sort((a, b) => b.value - a.value);
 ---
 
+<dl class="grid min-w-0 grid-cols-3 gap-3 rounded-3xl bg-primary p-4 text-white sm:p-5 lg:p-6">
+	{sessions.map(({ label, value }, i) => (
+		<div class="flex min-w-0 flex-col justify-between gap-2">
+			<dt class="text-xs text-ink-100 sm:text-sm">{label}</dt>
+			<dd class="flex flex-wrap items-baseline gap-x-2 tabular-nums">
+				<span class="text-2xl font-semibold tracking-tight sm:text-3xl">{count(value)}</span>
+				{i > 0 && reconciles && <span class="text-xs text-teal-200 sm:text-sm">{percent(value, report.sessions)}</span>}
+			</dd>
+		</div>
+	))}
+</dl>
 <div class="grid min-w-0 items-start gap-3 sm:gap-4 md:grid-cols-[minmax(0,1.8fr)_minmax(15rem,1fr)]">
 	<section class={panel}>
-		<h2 class={heading}>Proceso de reserva</h2>
+		<h2 class={heading}>Avance por excursión</h2>
 		{first ? (
 			<ol class="mt-5 space-y-5">
 				{report.funnel.map(({ label, value }, i) => (
@@ -45,6 +65,7 @@ const reconciles = report.sales?.reconciled === true;
 			<h2 class={heading}>Pendientes de pago</h2>
 			<p class="text-2xl font-semibold tracking-tight text-primary tabular-nums">{count(report.pending)}</p>
 		</section>
+		{first > 0 && <Ranking title="Sin avanzar" unit="Visitas por excursión" rows={abandoned} empty="Todas las visitas han llegado al último paso." />}
 		<Ranking title="Errores" unit="Incidencias" rows={report.errors} empty="Sin errores registrados." />
 	</div>
 </div>

@@ -15,11 +15,14 @@ interface Props {
 const { report } = Astro.props;
 const { daily, sessions, views, converted, previous, sales } = report;
 const reconciles = sales?.reconciled === true;
-const points = (key: 'views' | 'sessions') => daily.map((row) => ({
-	date: row.date,
-	value: row[key],
-	tooltip: formatAxisDay(row.date) + ', ' + count(row[key]) + (key === 'views' ? ' vistas' : ' sesiones'),
-}));
+const interval = daily.length > 90 ? 30 : daily.length > 30 ? 7 : 1;
+const points = (key: 'views' | 'sessions') => Array.from({ length: Math.ceil(daily.length / interval) }, (_, index) => {
+	const rows = daily.slice(index * interval, (index + 1) * interval);
+	const value = rows.reduce((total, row) => total + row[key], 0);
+	const date = rows[0].date;
+	const range = rows.length > 1 ? ' al ' + formatAxisDay(rows[rows.length - 1].date) : '';
+	return { date, value, tooltip: formatAxisDay(date) + range + ', ' + count(value) + (key === 'views' ? ' vistas' : ' sesiones') };
+});
 const closedPeriods = previous ? [
 	{ label: 'Sesiones', before: previous.sessions, after: previous.currentSessions },
 	{ label: 'Páginas vistas', before: previous.views, after: previous.currentViews },
@@ -59,7 +62,7 @@ const figures = (row: AnalyticsReport['salesByCurrency'][number]) => [
 <div class="grid min-w-0 gap-3 sm:gap-4 md:grid-cols-[minmax(0,1.8fr)_minmax(16rem,1fr)]">
 	<section class:list={[panel, 'group/daily']}>
 		<div class="flex flex-wrap items-center justify-between gap-3">
-			<h2 class={heading}>Tráfico diario</h2>
+			<h2 class={heading}>{interval === 1 ? 'Tráfico diario' : interval === 7 ? 'Tráfico semanal' : 'Tráfico por cada 30 días'}</h2>
 			<SegmentedToggle
 				name="traffic"
 				legend="Dato del gráfico"
@@ -98,7 +101,7 @@ const figures = (row: AnalyticsReport['salesByCurrency'][number]) => [
 				</div>
 			))}
 		</dl>
-		<a class="mt-2 inline-flex min-h-10 w-fit items-center gap-1 text-sm font-medium text-accent-strong hover:underline" href={linkTo('funnel', report.days)}>
+		<a class="mt-2 inline-flex min-h-10 w-fit items-center gap-1 text-sm font-medium text-accent-strong hover:underline" href={linkTo('funnel', report.days, report)}>
 			Ver el embudo <ArrowUpRight size={16} aria-hidden="true" />
 		</a>
 	</section>
@@ -108,7 +111,7 @@ const figures = (row: AnalyticsReport['salesByCurrency'][number]) => [
 	<section class:list={[panel, 'grid items-center gap-5 md:grid-cols-3']}>
 		<div>
 			<h2 class={heading}>Comparativa</h2>
-			<p class="mt-1 text-sm text-secondary">Últimos {report.days} días completos frente a los {report.days} anteriores.</p>
+			<p class="mt-1 text-sm text-secondary">{previous.from && previous.to ? 'Frente al periodo del ' + formatAxisDay(previous.from) + ' al ' + formatAxisDay(previous.to) : 'Últimos ' + report.days + ' días completos frente a los ' + report.days + ' anteriores.'}</p>
 		</div>
 		<dl class="grid grid-cols-2 gap-3 md:col-span-2">
 			{closedPeriods.map(({ label, before, after }) => (
@@ -143,10 +146,17 @@ const figures = (row: AnalyticsReport['salesByCurrency'][number]) => [
 			</dl>
 		</div>
 	))}
+	{sales && reconciles && sessions > 0 && (
+		<dl class="mt-4 flex items-center justify-between gap-3 border-t border-border pt-3 text-sm text-secondary">
+			<dt>Ventas por sesión</dt>
+			<dd class="font-semibold tabular-nums text-primary">{money(sales.attributedTotal / sessions, sales.currency)}</dd>
+		</dl>
+	)}
 	{sales?.reconciled == null && <p class:list={[note, 'mt-2']}>Conversión pendiente de verificar con el Resumen comercial.</p>}
 </section>
 
 <div class="grid min-w-0 items-start gap-3 sm:gap-4 md:grid-cols-[minmax(0,1.8fr)_minmax(16rem,1fr)]">
-	<Ranking title="Páginas más vistas" unit="Vistas" rows={report.pages} />
+	{report.historical ? <Ranking title="Páginas de entrada" unit="Sesiones" rows={report.entries} /> :
+		<Ranking title="Páginas más vistas" unit="Vistas" rows={report.pages} />}
 	<Ranking title="Dispositivos" unit="Sesiones" rows={report.devices} />
 </div>

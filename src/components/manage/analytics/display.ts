@@ -1,10 +1,14 @@
+import type { AnalyticsReport } from '../../../lib/analytics/report';
+
 export const sections = {
 	overview: 'Resumen',
 	live: 'Actividad',
 	acquisition: 'Adquisición',
 	tours: 'Excursiones',
 	funnel: 'Embudo',
+	seo: 'SEO',
 	performance: 'Rendimiento',
+	incidents: 'Incidencias',
 } as const;
 
 export type Section = keyof typeof sections;
@@ -13,11 +17,30 @@ export function currentSection(value: string | null): Section {
 	return value && Object.hasOwn(sections, value) ? value as Section : 'overview';
 }
 
-export function linkTo(section: Section, days: number, performance?: { path: string; device: string }) {
-	const query = new URLSearchParams({ tab: section, range: String(days) });
+export const dimensions = { channels: 'Canal', sources: 'Fuente', landings: 'Entrada', promotions: 'Campaña' } as const;
+export type Dimension = keyof typeof dimensions;
+export function currentDimension(value: string | null): Dimension {
+	return value && Object.hasOwn(dimensions, value) ? value as Dimension : 'channels';
+}
+
+type LinkOptions = Partial<Pick<AnalyticsReport, 'filters' | 'from' | 'to' | 'custom'>> & { path?: string; device?: string; group?: Dimension };
+
+export function linkTo(section: Section, days: number, options?: LinkOptions) {
+	const period = [7, 30, 90, 365].includes(days) ? days : 7;
+	const query = new URLSearchParams({ tab: section, range: String(section === 'performance' ? Math.min(30, period) : period) });
 	if (section === 'performance') {
-		if (performance?.path) query.set('path', performance.path);
-		if (performance?.device) query.set('device', performance.device);
+		if (options?.path) query.set('path', options.path);
+		const device = options?.device || options?.filters?.device;
+		if (device) query.set('device', device);
+	} else if (['overview', 'tours', 'acquisition', 'funnel'].includes(section)) {
+		if (options?.from && options.to && options.custom) {
+			query.set('from', options.from);
+			query.set('to', options.to);
+		}
+		for (const [key, value] of Object.entries(options?.filters ?? {})) {
+			if (value) query.set(key, value);
+		}
+		if (section === 'acquisition' && options?.group && options.group !== 'channels') query.set('group', options.group);
 	}
 	return '/manage/analytics?' + query;
 }

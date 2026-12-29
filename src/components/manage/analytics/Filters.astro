@@ -1,0 +1,100 @@
+---
+import { ChevronDown, SlidersHorizontal, X } from '@lucide/astro';
+import { destinationDefinitions } from '../../../data/tours/destination-definitions';
+import { devices } from '../../../lib/analytics/aggregate';
+import type { AnalyticsReport } from '../../../lib/analytics/report';
+import { channels } from '../../../lib/analytics/sources';
+import { glassPrimaryButton } from '../glass-classes';
+import { linkTo, type Dimension, type Section } from './display';
+
+interface Props {
+	report: AnalyticsReport;
+	tab: Section;
+	group: Dimension;
+}
+
+const { report, tab, group } = Astro.props;
+const { filters, catalog, countryOptions } = report;
+const destinations = new Map(destinationDefinitions.map((d) => ['/' + d.slug, d.name]));
+const options = [...new Set(catalog.map(([path]) => '/' + path.split('/')[1]))].map((path) => ({
+	path, name: destinations.get(path) || path, tours: catalog.filter(([key]) => key.startsWith(path + '/')),
+}));
+const select = 'mt-1 block h-11 w-full min-w-0 max-w-full appearance-auto rounded-2xl border border-border bg-white px-2.5 text-base font-normal text-primary focus-visible:outline-accent sm:text-sm';
+const labels = {
+	scope: new Map(catalog).get(filters.scope) ?? destinations.get(filters.scope) ?? 'Excursión',
+	device: devices[filters.device as keyof typeof devices],
+	channel: channels[filters.channel as keyof typeof channels],
+	country: countryOptions.find(({ code }) => code === filters.country)?.name ?? 'País sin datos',
+};
+const active = (Object.keys(filters) as (keyof typeof filters)[]).filter((key) => filters[key]);
+const date = (offset: number) => new Date(Date.now() - 14400000 - offset * 86400000).toISOString().slice(0, 10);
+const today = date(0);
+const earliest = date(364);
+const range = [7, 30, 90, 365].includes(report.days) ? report.days : 7;
+---
+
+<details class="group/filters mt-3 rounded-3xl border border-border text-sm text-secondary open:bg-surface">
+	<summary class="flex min-h-11 cursor-pointer list-none items-center gap-2 px-4 font-medium text-primary focus-visible:outline-accent">
+		<SlidersHorizontal size={16} aria-hidden="true" />
+		Filtros
+		{active.length > 0 && <span class="rounded-full bg-primary px-2 py-0.5 text-xs text-white">{active.length}</span>}
+		<ChevronDown class="ml-auto transition-transform group-open/filters:rotate-180" size={16} aria-hidden="true" />
+	</summary>
+	<form class="grid min-w-0 grid-cols-2 items-end gap-3 p-3 pt-1 font-medium sm:grid-cols-3 sm:p-4 sm:pt-1 lg:grid-cols-6" action="/manage/analytics" method="get" data-traffic-filters>
+		<input type="hidden" name="tab" value={tab} />
+		<input type="hidden" name="range" value={range} />
+		{tab === 'acquisition' && <input type="hidden" name="group" value={group} />}
+		<label class="col-span-2 min-w-0">Destino o excursión
+			<select class={select} name="scope">
+				<option value="">Todos los destinos</option>
+				{options.map(({ path, name, tours }) => (
+					<optgroup label={name}>
+						<option value={path} selected={filters.scope === path}>{name} (todas)</option>
+						{tours.map(([key, title]) => <option value={key} selected={key === filters.scope}>{title}</option>)}
+					</optgroup>
+				))}
+			</select>
+		</label>
+		<label class="min-w-0">Dispositivo
+			<select class={select} name="device">
+				<option value="">Todos</option>
+				{Object.entries(devices).map(([key, title]) => <option value={key} selected={filters.device === key}>{title}</option>)}
+			</select>
+		</label>
+		<label class="min-w-0">País
+			<select class={select} name="country">
+				<option value="">Todos</option>
+				{countryOptions.map(({ code, name }) => <option value={code} selected={filters.country === code}>{name}</option>)}
+			</select>
+		</label>
+		<label class="col-span-2 min-w-0">Canal
+			<select class={select} name="channel">
+				<option value="">Todos los canales</option>
+				{Object.entries(channels).map(([key, title]) => <option value={key} selected={filters.channel === key}>{title}</option>)}
+			</select>
+		</label>
+		<label class="min-w-0 lg:col-span-2">Desde
+			<input type="date" name="from" min={earliest} max={today} value={report.custom ? report.from : ''} class={select} />
+		</label>
+		<label class="min-w-0 lg:col-span-2">Hasta
+			<input type="date" name="to" min={earliest} max={today} value={report.custom ? report.to : ''} class={select} />
+		</label>
+		<div class="flex items-center justify-end gap-3 max-sm:col-span-full lg:col-span-2">
+			<a href={linkTo(tab, range, { group })} class="inline-flex min-h-11 items-center text-accent-strong hover:underline">Limpiar</a>
+			<button class:list={[glassPrimaryButton, 'min-h-11 max-sm:flex-1']} type="submit">Aplicar</button>
+		</div>
+	</form>
+</details>
+{active.length > 0 && (
+	<div class="mt-2 flex flex-wrap gap-1.5">
+		{active.map((key) => (
+			<a
+				class="inline-flex min-h-10 max-w-full items-center gap-1.5 rounded-full bg-teal-50 px-3 text-[13px] font-medium text-accent-strong hover:underline"
+				aria-label={'Quitar filtro ' + labels[key]}
+				href={linkTo(tab, range, { ...report, group, filters: { ...filters, [key]: '' } })}
+			>
+				<span class="truncate">{labels[key]}</span><X size={14} aria-hidden="true" />
+			</a>
+		))}
+	</div>
+)}
