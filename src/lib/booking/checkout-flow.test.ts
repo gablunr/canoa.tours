@@ -153,6 +153,7 @@ describe('Reserva y confirmación de pago', () => {
 		service.link.mockResolvedValue({ error: null });
 		service.rpc.mockImplementation((name: string) => {
 			if (name === 'create_booking') return { data: [{ id: booking.id, code: 'TEST' }] };
+			if (name === 'analytics_mark_test') return { error: null };
 			if (name === 'analytics_link') return { abortSignal: service.link };
 			if (name === 'confirm_booking') {
 				if (booking.status === 'confirmed') return { data: false };
@@ -217,6 +218,14 @@ describe('Reserva y confirmación de pago', () => {
 		expect(service.link).toHaveBeenCalledTimes(1);
 		expect(service.send).toHaveBeenCalledExactlyOnceWith('confirmed', booking.id, { origin: context.url.origin });
 		expect(diagnostics.failures).toBe(0);
+	});
+
+	it.each([true, false])('usa el modo verificado de Stripe para clasificar la reserva (livemode %s)', async (livemode) => {
+		tables.bookings.not.mockResolvedValueOnce({ data: [] });
+		service.checkout.mockResolvedValueOnce({ id: session.id, client_secret: 'test-session', livemode });
+		await bookings.create.orThrow.call(context, selection);
+		const calls = service.rpc.mock.calls.filter(([name]) => name === 'analytics_mark_test');
+		expect(calls).toEqual(livemode ? [] : [['analytics_mark_test', { p_booking: booking.id, p_test: true }]]);
 	});
 
 	it.each([undefined, 'invalida'])('ignora las campañas sin sesión válida (%s) y permite reservar', async (analyticsSession) => {

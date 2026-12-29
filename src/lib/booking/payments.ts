@@ -108,6 +108,10 @@ export async function createCheckoutSession(input: {
 		{ idempotencyKey: `checkout_deposit_${input.bookingId}` },
 	);
 
+	if (session.livemode === false) {
+		const result = await supabaseAdmin.rpc('analytics_mark_test', { p_booking: input.bookingId, p_test: true });
+		if (result.error) throw result.error;
+	}
 	if (!session.client_secret) throw new Error('checkout_client_secret_missing');
 
 	const { error } = await supabaseAdmin.from('bookings').update({ stripe_checkout_session_id: session.id }).eq('id', input.bookingId);

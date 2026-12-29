@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { supabaseAdmin } from '../supabase/admin';
 import { dbErrorCode } from '../booking/errors';
 import type { Database } from '../supabase/types';
 
@@ -36,6 +37,17 @@ export async function loadDashboard(supabase: SupabaseClient<Database>, from: st
 		if (result.error) throw result.error;
 	}
 	if (couponUsage.error && dbErrorCode(couponUsage.error) !== 'forbidden') throw couponUsage.error;
+
+	const filtered = await supabaseAdmin.rpc('analytics_dashboard', { ...range, p_coupons: !couponUsage.error });
+	if (filtered.error) throw filtered.error;
+	if (filtered.data) {
+		const commercial = filtered.data as unknown as Omit<Dashboard, 'occupancy'>;
+		return {
+			...commercial,
+			occupancy: occupancy.data ?? [],
+			couponUsage: couponUsage.error ? [] : commercial.couponUsage,
+		};
+	}
 
 	return {
 		summary: summary.data?.[0] ?? null,
