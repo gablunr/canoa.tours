@@ -7,11 +7,11 @@ import { privacyPolicyHref } from '../../data/site/navigation';
 	hidden
 	data-cookie-notice
 	aria-label="Aviso de cookies"
-	class="relative z-10 -mt-14 bg-notch px-4 pt-14 text-white"
+	class="pointer-events-none sticky bottom-0 z-40 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-white sm:px-6"
 >
-	<div class="mx-auto flex max-w-2xl items-center justify-center gap-3 border-t border-white/15 py-2 sm:gap-5">
-		<p class="text-sm leading-5 text-ink-100">
-			Solo usamos una cookie para mantener tu sesión.{' '}
+	<div class="pointer-events-auto mx-auto flex max-w-md items-center justify-between gap-3 rounded-[1.375rem] bg-notch/95 py-2 pr-2 pl-4 shadow-xl ring-1 ring-inset ring-white/15 backdrop-blur-md transition-transform duration-500 ease-smooth lg:ml-0 motion-reduce:transition-none">
+		<p class="text-[13px] leading-[1.125rem] text-ink-100 sm:text-sm">
+			Solo usamos una cookie de sesión.{' '}
 			<a href={privacyPolicyHref} class="text-white underline underline-offset-2 hover:text-ink-100">Privacidad</a>
 		</p>
 		<Button variant="on-dark" size="sm" class="min-h-11 shrink-0" data-cookie-notice-dismiss>Entendido</Button>
@@ -33,3 +33,11 @@ import { privacyPolicyHref } from '../../data/site/navigation';
 		})();
 	</script>
 </section>
+
+<style>
+	@media (width < 64rem) {
+		:global(body:has([data-booking-bar][data-visible])) [data-cookie-notice] > div {
+			translate: 0 -4.5rem;
+		}
+	}
+</style>

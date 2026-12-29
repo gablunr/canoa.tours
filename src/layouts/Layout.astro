@@ -16,10 +16,10 @@ const { footerOverlapsPhoto, ...seo } = Astro.props;
 
 <BaseLayout {...seo}>
 	<Header slot="header" />
-	<CookieNotice />
 	<slot />
 	<Footer slot="footer" overlapsPhoto={footerOverlapsPhoto} />
 	<Fragment slot="footer">
+		<CookieNotice />
 		<Analytics />
 		{!seo.noindex && (
 			<>
