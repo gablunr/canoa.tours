@@ -1,5 +1,6 @@
 ---
 import type { GetStaticPaths } from 'astro';
+import { contentModifiedAt } from '../lib/seo/content-dates';
 import Layout from '../layouts/Layout.astro';
 import DocumentHeader from '../components/sections/document/DocumentHeader.astro';
 import DocumentBody from '../components/sections/document/DocumentBody.astro';
@@ -29,7 +30,7 @@ const { legalDocument } = Astro.props;
 	title={legalDocument.data.title}
 	description={legalDocument.data.description}
 	breadcrumbs={[{ name: legalDocument.data.title, path: legalHref(legalDocument) }]}
-	modifiedAt={legalDocument.data.updatedAt}
+	modifiedAt={contentModifiedAt('legal', legalDocument.data.updatedAt)}
 >
 	<article data-document>
 		<DocumentHeader entry={legalDocument} />

@@ -4,6 +4,7 @@ const editorialRevisions = {
 	home: '2026-12-28T22:57:47Z',
 	catalog: '2026-12-28T22:57:47Z',
 	about: '2026-12-28T22:57:47Z',
+	legal: '2026-12-28T22:57:47Z',
 	reviews: '2026-12-28T22:57:47Z',
 };
 
