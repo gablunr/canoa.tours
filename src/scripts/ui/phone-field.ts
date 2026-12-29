@@ -12,11 +12,9 @@ export interface PhoneFieldHandle {
 
 const fallbackCountry = 'US';
 
-const prefixChoices = countryOptions
-	.filter((option) => dialCodes[option.value])
-	.map((option) => ({ value: option.value, label: `${option.label} (+${dialCodes[option.value]})` }));
-
-const prefixChoiceFor = (code: string) => prefixChoices.find((choice) => choice.value === code);
+function prefixOption(choice: (typeof countryOptions)[number], selected: boolean) {
+	return new Option(`${choice.label} (+${dialCodes[choice.value]})`, choice.value, selected, selected);
+}
 
 function part<T extends Element>(root: HTMLElement, selector: string): T {
 	const element = root.querySelector<T>(selector);
@@ -66,13 +64,14 @@ export function initPhoneField(root: HTMLElement, options: { countrySelect?: HTM
 		if (prefixOptionsFilled) return;
 		prefixOptionsFilled = true;
 		const selected = prefixSelect.value;
-		prefixSelect.replaceChildren(...prefixChoices.map((choice) => new Option(choice.label, choice.value, false, choice.value === selected)));
+		prefixSelect.replaceChildren(...countryOptions.map((choice) => prefixOption(choice, choice.value === selected)));
 	}
 
 	function setCountry(iso2: string) {
-		const choice = prefixChoiceFor(iso2.trim().toUpperCase());
+		const code = iso2.trim().toUpperCase();
+		const choice = countryOptions.find((option) => option.value === code);
 		if (!choice) return;
-		if (!prefixOptionsFilled) prefixSelect.replaceChildren(new Option(choice.label, choice.value, true, true));
+		if (!prefixOptionsFilled) prefixSelect.replaceChildren(prefixOption(choice, true));
 		prefixSelect.value = choice.value;
 		sync();
 	}

@@ -93,7 +93,8 @@ export function initTourBooking(form: HTMLFormElement) {
 	const couponInput = control('couponCode');
 	const countrySelect = form.elements.namedItem('country') as HTMLSelectElement | null;
 
-	function fillCountryOptions() {
+	function prepareContactOptions() {
+		phoneField.fillPrefixOptions();
 		if (!countrySelect || countrySelect.options.length > 1) return;
 		countrySelect.append(...countryOptions.map((option) => new Option(option.label, option.value)));
 	}
@@ -214,6 +215,10 @@ export function initTourBooking(form: HTMLFormElement) {
 	});
 	const hotelPicker = initHotelPicker(hotelRoot, { perBoat: productKey === 'aventura/speed-boat', onChange: () => update() });
 	const phoneField = initPhoneField(phoneRoot, { countrySelect: countrySelect ?? undefined });
+	form.addEventListener('booking:date', () => {
+		if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(prepareContactOptions);
+		else window.setTimeout(prepareContactOptions, 0);
+	}, { once: true });
 
 	function selection(couponCode = appliedCoupon?.code): BookingSelection {
 		const hotel = hotelPicker.value();
@@ -380,8 +385,7 @@ export function initTourBooking(form: HTMLFormElement) {
 		stepThree!.hidden = next !== 3;
 		if (next !== 3) teardownPayment();
 		if (next === 2) {
-			phoneField.fillPrefixOptions();
-			fillCountryOptions();
+			prepareContactOptions();
 			renderSelectionLine();
 			void loadStripeClient();
 		}
