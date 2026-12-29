@@ -8,11 +8,18 @@ export function initTripComparison(container: HTMLElement) {
 	const travelers = initTravelers(container, maxChildren);
 	const season = select('season');
 	const meeting = container.querySelector<HTMLElement>('[data-trip-meeting]');
-	const cards = Array.from(container.querySelectorAll<HTMLElement>('[data-trip-rate]'));
-	const rates: TripRate[] = cards.map((card) => JSON.parse(card.dataset.tripRate!));
+	const cards = Array.from(container.querySelectorAll<HTMLElement>('[data-trip-rate]'), (card) => ({
+		card,
+		breakdown: card.querySelector<HTMLDetailsElement>('[data-trip-breakdown]')!,
+		total: card.querySelector('[data-trip-total]')!,
+		quote: card.querySelector<HTMLElement>('[data-quoted]')!,
+		childLine: card.querySelector<HTMLElement>('[data-trip-child-line]')!,
+		pickupLines: card.querySelectorAll<HTMLElement>('[data-trip-pickup], [data-trip-window]'),
+		fields: card.querySelectorAll<HTMLElement>('[data-trip-field]'),
+	}));
+	const rates: TripRate[] = cards.map(({ card }) => JSON.parse(card.dataset.tripRate!));
 	const controls = container.querySelectorAll<HTMLSelectElement | HTMLInputElement>('select, input[type="radio"]');
 
-	// Keep the comparison in this page's history entry, without creating crawlable filter URLs.
 	for (const control of controls) {
 		control.disabled = false;
 		const value = history.state?.comparison?.[control.name];
@@ -39,21 +46,21 @@ export function initTripComparison(container: HTMLElement) {
 		container.querySelector('[data-trip-difference]')!.textContent = difference;
 		const empty = container.querySelector<HTMLElement>('[data-trip-empty]')!;
 		empty.hidden = offers.some(({ visible }) => visible);
-		const totals = cards.map((card, i) => {
+		const totals = cards.map(({ card, breakdown, total, quote, childLine, pickupLines, fields }, i) => {
 			const { visible, amounts, unavailable } = offers[i];
 			card.hidden = !visible;
-			const breakdown = card.querySelector<HTMLDetailsElement>('[data-trip-breakdown]')!;
 			breakdown.hidden = !amounts;
 			if (!amounts) breakdown.open = false;
-			const total = amounts?.total ?? unavailable;
-			card.querySelector('[data-trip-total]')!.textContent = total;
-			card.querySelector<HTMLElement>('[data-quoted]')!.dataset.quoted = String(!!amounts);
-			card.querySelector<HTMLElement>('[data-trip-child-line]')!.hidden = !amounts?.childLabel;
-			for (const line of card.querySelectorAll<HTMLElement>('[data-trip-pickup], [data-trip-window]')) line.hidden = ownTransport;
-			for (const field of card.querySelectorAll<HTMLElement>('[data-trip-field]')) {
-				field.textContent = amounts?.[field.dataset.tripField as keyof NonNullable<typeof amounts>] ?? '';
+			const price = amounts?.total ?? unavailable;
+			total.textContent = price;
+			quote.dataset.quoted = String(!!amounts);
+			childLine.hidden = !amounts?.childLabel;
+			for (const line of pickupLines) line.hidden = ownTransport;
+			for (const field of fields) {
+				const value = amounts?.[field.dataset.tripField as keyof NonNullable<typeof amounts>] ?? '';
+				if (field.textContent !== value) field.textContent = value;
 			}
-			return visible ? `${rates[i].name} ${total}` : '';
+			return visible ? `${rates[i].name} ${price}` : '';
 		});
 		container.querySelector('[data-trip-announcement]')!.textContent = empty.hidden
 			? [...totals, difference].filter(Boolean).join('. ')
@@ -69,6 +76,8 @@ export function initTripComparison(container: HTMLElement) {
 		}
 		history.replaceState({ ...history.state, comparison }, '');
 	});
-	window.addEventListener('pageshow', refresh);
+	window.addEventListener('pageshow', (event) => {
+		if (event.persisted) refresh();
+	});
 	refresh();
 }

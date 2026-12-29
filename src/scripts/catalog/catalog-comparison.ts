@@ -47,8 +47,7 @@ export function initCatalogComparison(root: HTMLElement) {
 
 	const selectedDay = () => dayInputs.find((input) => input.checked)?.value ?? '';
 
-	const matches = (row: HTMLTableRowElement) => {
-		const day = selectedDay();
+	const matches = (row: HTMLTableRowElement, day: string) => {
 		if (day && !row.dataset.days?.split(' ').includes(day)) return false;
 		if (pregnancy?.checked && row.dataset.pregnancy !== 'allowed' && row.dataset.pregnancy !== 'limited') return false;
 		if (wheelchair?.checked && row.dataset.wheelchair !== 'true') return false;
@@ -105,6 +104,7 @@ export function initCatalogComparison(root: HTMLElement) {
 		sortRows();
 	};
 
+	let previousDay: string | undefined;
 	const update = () => {
 		for (const group of groups) {
 			const cards = Array.from(group.querySelectorAll<HTMLElement>('[data-catalog-key]:not([hidden])'));
@@ -115,11 +115,14 @@ export function initCatalogComparison(root: HTMLElement) {
 		}
 		const day = selectedDay();
 		for (const row of rows) {
-			row.toggleAttribute('data-excluded', !matches(row));
+			row.toggleAttribute('data-excluded', !matches(row, day));
+			if (day === previousDay) continue;
 			for (const dot of row.querySelectorAll<HTMLElement>('[data-weekday]')) {
 				dot.toggleAttribute('data-selected', dot.dataset.weekday === day);
 			}
 		}
+
+		previousDay = day;
 
 		const visible = Array.from(body.querySelectorAll<HTMLTableRowElement>('[data-comparison-row]')).filter(
 			(row) => !row.hidden && !row.hasAttribute('data-excluded'),
@@ -192,5 +195,7 @@ export function initCatalogComparison(root: HTMLElement) {
 		update();
 	};
 	restore();
-	window.addEventListener('pageshow', restore);
+	window.addEventListener('pageshow', (event) => {
+		if (event.persisted) restore();
+	});
 }
