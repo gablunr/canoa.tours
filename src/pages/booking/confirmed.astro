@@ -31,10 +31,6 @@ const manageHref = isSettled ? ticketUrl(origin, details.code) : undefined;
 ---
 
 <Layout title={`Reserva ${details.code}`} description={`Tu reserva de ${details.productName} con Canoa Tours.`} noindex>
-	<script is:inline>
-		window.webAnalyticsBeforeSend = (event) => ({ ...event, url: window.location.origin + window.location.pathname });
-	</script>
-	{state === 'confirmed' && <span hidden data-tour-confirmed={details.tourPath}></span>}
 	<BookingHero details={details} showBackLink={false} />
 
 	<CheckoutReturnNotice
@@ -72,10 +68,7 @@ const manageHref = isSettled ? ticketUrl(origin, details.code) : undefined;
 </Layout>
 
 <script>
-	import { trackTourConfirmation } from '../../scripts/tour/destination-analytics';
 	import { initProcessingReload } from '../../scripts/booking/checkout-return';
 
 	document.querySelectorAll<HTMLElement>('[data-checkout-state]').forEach(initProcessingReload);
-	const confirmedTour = document.querySelector<HTMLElement>('[data-tour-confirmed]')?.dataset.tourConfirmed;
-	if (confirmedTour) trackTourConfirmation(confirmedTour);
 </script>

@@ -3,8 +3,6 @@ import BaseLayout from './BaseLayout.astro';
 import Header from '../components/layout/Header.astro';
 import Footer from '../components/layout/Footer.astro';
 import CookieNotice from '../components/layout/CookieNotice.astro';
-import Analytics from '@vercel/analytics/astro';
-import SpeedInsights from '@vercel/speed-insights/astro';
 import type { Props as SeoProps } from '../components/layout/Seo.astro';
 
 type Props = SeoProps & {
@@ -18,26 +16,5 @@ const { footerOverlapsPhoto, ...seo } = Astro.props;
 	<Header slot="header" />
 	<slot />
 	<Footer slot="footer" overlapsPhoto={footerOverlapsPhoto} />
-	<Fragment slot="footer">
-		<CookieNotice />
-		<Analytics />
-		{!seo.noindex && (
-			<>
-				<script is:inline>
-					window.speedInsightsBeforeSend = (event) => {
-						if (location.hostname !== 'canoa.tours') return null;
-						return { ...event, url: location.origin + location.pathname };
-					};
-				</script>
-				<SpeedInsights />
-			</>
-		)}
-	</Fragment>
+	<CookieNotice slot="footer" publicPage={!seo.noindex} />
 </BaseLayout>
-
-<script>
-	import { initDestinationAnalytics } from '../scripts/tour/destination-analytics';
-	import { captureUtm } from '../scripts/ui/utm';
-	captureUtm();
-	initDestinationAnalytics();
-</script>

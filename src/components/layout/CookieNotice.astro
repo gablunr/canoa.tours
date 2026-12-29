@@ -1,40 +1,48 @@
 ---
 import Button from '../ui/Button.astro';
 import { privacyPolicyHref } from '../../data/site/navigation';
+import { destinations, tourHref } from '../../data/tours/destinations';
+import { CANOA_ANALYTICS_ENABLED } from 'astro:env/server';
+
+interface Props {
+	publicPage: boolean;
+}
+
+const enabled = !import.meta.env.DEV && CANOA_ANALYTICS_ENABLED === true;
+const tours = enabled && Astro.props.publicPage ? destinations.flatMap((destination) => destination.tours.map((tour) => tourHref(destination, tour))).join(' ') : undefined;
 ---
 
 <section
 	hidden
+	id="analytics-notice"
 	data-cookie-notice
-	aria-label="Aviso de cookies"
+	data-public-tours={tours}
+	aria-label="Preferencias de analítica"
 	class="pointer-events-none sticky bottom-0 z-40 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-white sm:px-6"
 >
-	<div class="pointer-events-auto mx-auto flex max-w-md items-center justify-between gap-3 rounded-[1.375rem] bg-notch/95 py-2 pr-2 pl-4 shadow-xl ring-1 ring-inset ring-white/15 backdrop-blur-md transition-transform duration-500 ease-smooth lg:ml-0 motion-reduce:transition-none">
-		<p class="text-[13px] leading-[1.125rem] text-ink-100 sm:text-sm">
-			Solo usamos una cookie de sesión.{' '}
+	<div class="pointer-events-auto mx-auto flex max-w-md flex-col gap-2 rounded-[1.375rem] bg-notch/95 p-2 text-center shadow-xl ring-1 ring-inset ring-white/15 backdrop-blur-md transition-transform duration-500 ease-smooth lg:ml-0 motion-reduce:transition-none">
+		<p class="px-2 pt-1 text-[13px] leading-[1.125rem] text-ink-100 sm:text-sm">
+			¿Nos permites medir las visitas y relacionarlas con las reservas?{' '}
 			<a href={privacyPolicyHref} class="text-white underline underline-offset-2 hover:text-ink-100">Privacidad</a>
 		</p>
-		<Button variant="on-dark" size="sm" class="min-h-11 shrink-0" data-cookie-notice-dismiss>Entendido</Button>
+		<div class="grid grid-cols-2 gap-2">
+			<Button variant="on-dark" size="sm" class="min-h-11" data-analytics-choice="deny">Rechazar</Button>
+			<Button variant="on-dark" size="sm" class="min-h-11" data-analytics-choice="allow">Aceptar</Button>
+		</div>
 	</div>
-	<script is:inline>
-		(function () {
-			const notice = document.currentScript.parentElement;
-			const key = 'canoa:cookie-notice';
-			try {
-				if (localStorage.getItem(key) !== null) return;
-			} catch {}
-			notice.hidden = false;
-			notice.querySelector('[data-cookie-notice-dismiss]').addEventListener('click', () => {
-				notice.hidden = true;
-				try {
-					localStorage.setItem(key, new Date().toISOString());
-				} catch {}
-			});
-		})();
-	</script>
 </section>
 
+<script>
+	import { initPreferences } from '../../scripts/analytics/preferences';
+
+	initPreferences();
+</script>
+
 <style>
+	:global(body:has([data-step-panel="2"]:not([hidden]), [data-step-panel="3"]:not([hidden]))) [data-cookie-notice]:not([data-opened]) {
+		display: none;
+	}
+
 	@media (width < 64rem) {
 		:global(body:has([data-booking-bar][data-visible])) [data-cookie-notice] > div {
 			translate: 0 -4.5rem;

@@ -1,7 +1,7 @@
 ---
 title: Aviso de privacidad
 description: Consulta qué datos se piden al reservar, con quién se comparten y cómo ejercer tus derechos ante {{legalName}}.
-updatedAt: 2026-12-27
+updatedAt: 2026-12-29
 ---
 
 ## Responsable de tus datos
@@ -10,7 +10,7 @@ El responsable de tus datos es {{legalName}}. {{companyIdentity}} Para cualquier
 
 ## Datos que te pedimos
 
-Cuando reservas te pedimos tu nombre, email, teléfono y alojamiento o punto de recogida, además de los datos de la reserva (excursión, fecha y personas). El país es opcional. Si llegas al sitio desde un anuncio o un enlace de campaña, guardamos con la reserva los datos de esa campaña (las etiquetas UTM, como la fuente o el medio).
+Cuando reservas te pedimos tu nombre, email, teléfono y alojamiento o punto de recogida, además de los datos de la reserva (excursión, fecha y personas). El país es opcional. Si aceptas la analítica y llegas desde una campaña, podemos guardar con la reserva los códigos de origen, medio y campaña del enlace.
 
 Si nos escribes por WhatsApp o por email, tenemos los datos que tú nos envíes.
 
@@ -19,7 +19,7 @@ Si nos escribes por WhatsApp o por email, tenemos los datos que tú nos envíes.
 - Gestionar tu reserva: confirmarla, enviarte el boleto, organizar la recogida y avisarte de cualquier cambio.
 - Procesar el pago de tu reserva. Si pagaste solo el depósito y no contrataste el seguro, también gestionamos el cobro del saldo pendiente en los casos de ausencia o cancelación tardía que recogen los [términos y condiciones](</terminos-y-condiciones>).
 - Responder a tus dudas y atender cancelaciones y cambios.
-- Saber qué campañas nos traen reservas, sin usarlas para seguirte por otros sitios.
+- Si nos das permiso, conocer el rendimiento de la web y saber qué páginas y campañas dan lugar a reservas.
 - Cumplir nuestras obligaciones legales, contables y fiscales.
 
 No vendemos tus datos ni los usamos para enviarte publicidad sin tu permiso.
@@ -29,8 +29,8 @@ No vendemos tus datos ni los usamos para enviarte publicidad sin tu permiso.
 Compartimos lo necesario con el operador local que realiza la excursión (tu nombre, hotel, personas y teléfono) para que pueda recogerte y atenderte. Además, estos proveedores tratan datos por encargo nuestro:
 
 - Stripe, para procesar los pagos y, si pagas solo el depósito, guardar tu tarjeta.
-- Supabase, donde está la base de datos de reservas.
-- Vercel, que aloja este sitio y cuenta las visitas.
+- Supabase, donde guardamos las reservas y las estadísticas de nuestra web.
+- Vercel, que aloja este sitio.
 - Resend, que envía los emails de la reserva.
 
 Algunos de estos proveedores tratan los datos fuera de la República Dominicana, con sus propias medidas de seguridad.
@@ -41,17 +41,21 @@ No guardamos el número de tu tarjeta. Lo recibe y lo guarda Stripe, que cumple 
 
 ## Almacenamiento en tu navegador
 
-No usamos cookies de publicidad ni de analítica. Si inicias sesión en tu cuenta, usamos una cookie técnica para mantener la sesión abierta.
+Al iniciar sesión usamos una cookie técnica para mantener tu cuenta abierta. Al preparar el pago, usamos otra cookie técnica durante 30 días para reconocer los intentos de reserva pendientes en ese navegador. La pestaña puede guardar un contador de reintentos para comprobar el estado del pago. Puedes navegar y reservar aunque rechaces la analítica.
 
-Con Vercel Web Analytics medimos las visitas y el uso de funciones como el comparador y la reserva. Contamos acciones como elegir una excursión, calcular un precio o completar una reserva. Los cálculos pueden incluir la zona, el día de salida y el número de adultos y niños. En esos eventos no enviamos tu nombre, correo ni datos de pago.
+## Analítica opcional
 
-Cuando cierras el aviso de cookies, guardamos en el almacenamiento local del navegador (localStorage) que ya lo viste, para no volver a mostrártelo.
+Si aceptas, medimos las páginas públicas que visitas, el sitio del que vienes, el tipo de dispositivo, el país aproximado cuando está disponible y los tiempos de carga. Contamos acciones como usar el comparador, elegir una fecha o pulsar un enlace a WhatsApp. No leemos tus mensajes.
 
-En el almacenamiento de sesión de la pestaña (sessionStorage) guardamos los datos de la campaña por la que llegaste, la excursión seleccionada al pasar al pago y el contador de intentos de confirmación asociado a la sesión de pago. Estos datos se eliminan al cerrar la pestaña.
+Para saber en qué paso se interrumpe una reserva, registramos los pasos que alcanzas y la categoría de un posible error. Podemos relacionar la sesión con la reserva para saber si se confirmó y medir las ventas por canal. Los eventos de navegación no incluyen los datos que introduces en el formulario ni los de tu tarjeta.
+
+Guardamos tu elección en este navegador durante 180 días. Puedes cambiarla en «Preferencias de analítica», al pie de la página. Si aceptas, guardamos en la pestaña un identificador aleatorio, la procedencia y, si los hay, códigos de campaña. La sesión caduca tras 30 minutos de inactividad. Al retirar tu permiso, dejamos de medir tu actividad y eliminamos los datos de analítica de la pestaña. Esto no afecta a tus reservas.
 
 ## Cuánto tiempo los conservamos
 
 Guardamos los datos de tus reservas mientras las gestionamos y después durante los plazos que exigen las leyes contables y fiscales. Las conversaciones de soporte las conservamos mientras sean útiles para atenderte.
+
+Cada día eliminamos los datos detallados de navegación y rendimiento de más de 35 días y las estadísticas agrupadas de más de 12 meses. Los datos de campaña ya asociados a una reserva siguen los plazos de esa reserva.
 
 ## Tus derechos
 
