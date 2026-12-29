@@ -1,4 +1,5 @@
 ---
+import Dropdown from '../../ui/form/Dropdown.astro';
 import { Monitor, Smartphone, Tablet } from '@lucide/astro';
 import type { AnalyticsReport, Device } from '../../../lib/analytics/report';
 import { count, heading, linkTo, localTime, note, panel, vitalNames, vitalStatus, vitalValue } from './display';
@@ -11,7 +12,7 @@ interface Props {
 const { report } = Astro.props;
 const devices: Record<Device, string> = { mobile: 'Móvil', desktop: 'Escritorio', tablet: 'Tableta' };
 const icons = { mobile: Smartphone, desktop: Monitor, tablet: Tablet };
-const field = 'mt-1 block h-11 w-full min-w-0 appearance-auto rounded-2xl border border-border bg-white px-3 text-base text-primary focus-visible:outline-accent sm:text-sm';
+const field = 'mt-1 block h-11 w-full min-w-0 rounded-2xl border border-border bg-white px-3 text-base text-primary focus-visible:outline-accent sm:text-sm';
 const targets = { LCP: '2,5 s', INP: '200 ms', CLS: '0,1', FCP: null, TTFB: null };
 ---
 
@@ -20,16 +21,16 @@ const targets = { LCP: '2,5 s', INP: '200 ms', CLS: '0,1', FCP: null, TTFB: null
 		<input type="hidden" name="tab" value="performance" />
 		<input type="hidden" name="range" value={report.days} />
 		<label class="min-w-0 text-sm font-medium text-secondary max-sm:col-span-full">Página
-			<select class={field} name="path">
+			<Dropdown class={field} name="path">
 				<option value="">Todas las páginas</option>
 				{report.paths.map((path) => <option value={path} selected={path === report.path}>{path === '/' ? 'Inicio' : path}</option>)}
-			</select>
+			</Dropdown>
 		</label>
 		<label class="min-w-0 text-sm font-medium text-secondary">Dispositivo
-			<select class={field} name="device">
+			<Dropdown class={field} name="device">
 				<option value="">Todos</option>
 				{Object.entries(devices).map(([id, label]) => <option value={id} selected={report.device === id}>{label}</option>)}
-			</select>
+			</Dropdown>
 		</label>
 		<button class:list={[glassPrimaryButton, 'min-h-11']} type="submit">Aplicar</button>
 	</form>

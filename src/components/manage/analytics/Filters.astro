@@ -1,4 +1,5 @@
 ---
+import Dropdown from '../../ui/form/Dropdown.astro';
 import { ChevronDown, SlidersHorizontal, X } from '@lucide/astro';
 import { destinationDefinitions } from '../../../data/tours/destination-definitions';
 import { devices } from '../../../lib/analytics/aggregate';
@@ -19,7 +20,7 @@ const destinations = new Map(destinationDefinitions.map((d) => ['/' + d.slug, d.
 const options = [...new Set(catalog.map(([path]) => '/' + path.split('/')[1]))].map((path) => ({
 	path, name: destinations.get(path) || path, tours: catalog.filter(([key]) => key.startsWith(path + '/')),
 }));
-const select = 'mt-1 block h-11 w-full min-w-0 max-w-full appearance-auto rounded-2xl border border-border bg-white px-2.5 text-base font-normal text-primary focus-visible:outline-accent sm:text-sm';
+const field = 'mt-1 block h-11 w-full min-w-0 max-w-full rounded-2xl border border-border bg-white px-3 text-base text-primary focus-visible:outline-accent sm:text-sm';
 const labels = {
 	scope: new Map(catalog).get(filters.scope) ?? destinations.get(filters.scope) ?? 'Excursión',
 	device: devices[filters.device as keyof typeof devices],
@@ -45,7 +46,7 @@ const range = [7, 30, 90, 365].includes(report.days) ? report.days : 7;
 		<input type="hidden" name="range" value={range} />
 		{tab === 'acquisition' && <input type="hidden" name="group" value={group} />}
 		<label class="col-span-2 min-w-0">Destino o excursión
-			<select class={select} name="scope">
+			<Dropdown class={field} name="scope">
 				<option value="">Todos los destinos</option>
 				{options.map(({ path, name, tours }) => (
 					<optgroup label={name}>
@@ -53,31 +54,31 @@ const range = [7, 30, 90, 365].includes(report.days) ? report.days : 7;
 						{tours.map(([key, title]) => <option value={key} selected={key === filters.scope}>{title}</option>)}
 					</optgroup>
 				))}
-			</select>
+			</Dropdown>
 		</label>
 		<label class="min-w-0">Dispositivo
-			<select class={select} name="device">
+			<Dropdown class={field} name="device">
 				<option value="">Todos</option>
 				{Object.entries(devices).map(([key, title]) => <option value={key} selected={filters.device === key}>{title}</option>)}
-			</select>
+			</Dropdown>
 		</label>
 		<label class="min-w-0">País
-			<select class={select} name="country">
+			<Dropdown class={field} name="country">
 				<option value="">Todos</option>
 				{countryOptions.map(({ code, name }) => <option value={code} selected={filters.country === code}>{name}</option>)}
-			</select>
+			</Dropdown>
 		</label>
 		<label class="col-span-2 min-w-0">Canal
-			<select class={select} name="channel">
+			<Dropdown class={field} name="channel">
 				<option value="">Todos los canales</option>
 				{Object.entries(channels).map(([key, title]) => <option value={key} selected={filters.channel === key}>{title}</option>)}
-			</select>
+			</Dropdown>
 		</label>
 		<label class="min-w-0 lg:col-span-2">Desde
-			<input type="date" name="from" min={earliest} max={today} value={report.custom ? report.from : ''} class={select} />
+			<input type="date" name="from" min={earliest} max={today} value={report.custom ? report.from : ''} class={field} />
 		</label>
 		<label class="min-w-0 lg:col-span-2">Hasta
-			<input type="date" name="to" min={earliest} max={today} value={report.custom ? report.to : ''} class={select} />
+			<input type="date" name="to" min={earliest} max={today} value={report.custom ? report.to : ''} class={field} />
 		</label>
 		<div class="flex items-center justify-end gap-3 max-sm:col-span-full lg:col-span-2">
 			<a href={linkTo(tab, range, { group })} class="inline-flex min-h-11 items-center text-accent-strong hover:underline">Limpiar</a>

@@ -1,4 +1,5 @@
 ---
+import Dropdown from '../../ui/form/Dropdown.astro';
 import { ChevronDown, Search } from '@lucide/astro';
 import type { AnalyticsReport } from '../../../lib/analytics/report';
 import { count, dimensions, heading, linkTo, money, panel, percent, type Dimension } from './display';
@@ -32,7 +33,7 @@ const rows = report[by].map((row) => {
 }).sort((a, b) => b.cells[0].value - a.cells[0].value);
 const title = tours ? 'Por excursión' : 'Adquisición';
 const campaigns = report.promotions.filter((row) => row.label !== 'Sin campaña' && row.label !== 'Sin atribución');
-const field = 'mt-1 block h-11 w-full min-w-0 appearance-auto rounded-2xl border border-border bg-white px-3 text-base text-primary focus-visible:outline-accent sm:text-sm';
+const field = 'mt-1 block h-11 w-full min-w-0 rounded-2xl border border-border bg-white px-3 text-base text-primary focus-visible:outline-accent sm:text-sm';
 ---
 
 <section class={panel} data-analytics-table>
@@ -57,9 +58,9 @@ const field = 'mt-1 block h-11 w-full min-w-0 appearance-auto rounded-2xl border
 				)}
 				<label class="flex items-center gap-2 text-sm text-secondary">
 					<span class:list={[tours && 'max-sm:sr-only']}>Ordenar por</span>
-					<select class="h-11 max-w-full rounded-2xl border border-border bg-white px-2 text-sm font-medium text-primary focus-visible:outline-accent" aria-description="De mayor a menor">
+					<Dropdown class="h-11 max-w-full rounded-2xl border border-border bg-white pl-3 text-sm font-medium text-primary focus-visible:outline-accent" aria-description="De mayor a menor">
 						{columns.map((column, i) => <option value={i}>{column}</option>)}
-					</select>
+					</Dropdown>
 				</label>
 			</div>
 		)}
@@ -117,9 +118,9 @@ const field = 'mt-1 block h-11 w-full min-w-0 appearance-auto rounded-2xl border
 		<h2 class={heading}>Retorno de la publicidad</h2>
 		<div class="mt-3 grid min-w-0 grid-cols-2 items-end gap-3 text-sm text-secondary md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]">
 			<label class="min-w-0 max-md:col-span-full">Campaña
-				<select class={field}>
+				<Dropdown class={field}>
 					{campaigns.map((row) => <option value={row.total}>{row.label}</option>)}
-				</select>
+				</Dropdown>
 			</label>
 			<label class="min-w-0">Gasto ({report.sales.currency})
 				<input class={field} type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="0,00" />

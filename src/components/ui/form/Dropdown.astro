@@ -1,0 +1,29 @@
+---
+import { ChevronDown } from '@lucide/astro';
+import type { HTMLAttributes } from 'astro/types';
+
+interface Props extends HTMLAttributes<'select'> {
+	compact?: boolean;
+}
+
+const { compact = false, class: className, ...attributes } = Astro.props;
+---
+
+<span class="relative block min-w-0 max-w-full">
+	<select
+		{...attributes}
+		class:list={[
+			'block w-full min-w-0 cursor-pointer appearance-none truncate disabled:cursor-default',
+			compact ? 'pr-8' : 'pr-10',
+			className,
+		]}
+	>
+		<slot />
+	</select>
+	<ChevronDown
+		size={compact ? 16 : 18}
+		stroke-width={1.75}
+		class:list={['pointer-events-none absolute top-1/2 -translate-y-1/2 text-muted', compact ? 'right-2.5' : 'right-3.5']}
+		aria-hidden="true"
+	/>
+</span>
