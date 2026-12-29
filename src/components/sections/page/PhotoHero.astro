@@ -10,13 +10,12 @@ interface Props extends Omit<HTMLAttributes<'section'>, 'title' | 'class'> {
 	imageAlt: string;
 	imageClass?: string;
 	sizes?: string;
-	portrait?: boolean;
 	compact?: boolean;
 	introClass?: string;
 	dim?: boolean;
 }
 
-const { title, image, imageAlt, imageClass = 'object-center', sizes, portrait = false, compact = false, introClass = 'max-w-2xl', dim = false, ...attributes } =
+const { title, image, imageAlt, imageClass = 'object-center', sizes, compact = false, introClass = 'max-w-2xl', dim = false, ...attributes } =
 	Astro.props;
 
 const coverSizes = sizes ?? `(max-aspect-ratio: ${image.width}/${image.height}) ${Math.ceil((image.width / image.height) * 100)}vh, 100vw`;
@@ -26,11 +25,16 @@ const modernFormats: ImageOutputFormat[] = ['avif', 'webp'];
 const fallbackWidth = Math.min(1600, image.width);
 const fallbackHeight = Math.round((image.height * fallbackWidth) / image.width);
 
-const portraitImages = portrait
-	? await Promise.all([480, 780, 960].filter((width) => width * 5 / 3 <= image.height && width <= image.width)
-		.map((width) => getImage({ ...heroSource, width, height: width * 5 / 3, format: 'avif', fit: 'cover', position: 'center' })))
-	: [];
-const [modernImages, fallbackImage] = await Promise.all([
+const maxPortraitWidth = Math.min(image.width, Math.floor(image.height * 3 / 5));
+const portraitWidths = [Math.min(480, maxPortraitWidth), ...(dim ? [600] : [780, 960])].filter((width) => width <= maxPortraitWidth);
+const [portraitImages, modernImages, fallbackImage] = await Promise.all([
+	Promise.all(modernFormats.map(async (format) => {
+		const quality = dim ? (format === 'avif' ? 42 : 70) : undefined;
+		const variants = await Promise.all(portraitWidths.map((width) =>
+			getImage({ ...heroSource, width, height: Math.round(width * 5 / 3), format, quality, fit: 'cover', position: 'center' })
+		));
+		return { format, srcset: variants.map(({ src, options }) => `${src} ${options.width}w`).join(', ') };
+	})),
 	Promise.all(modernFormats.map((format) => getImage({ ...heroSource, format, widths }))),
 	getImage({ ...heroSource, width: fallbackWidth, height: fallbackHeight, format: 'jpg', priority: true }),
 ]);
@@ -46,14 +50,9 @@ const [modernImages, fallbackImage] = await Promise.all([
 	]}
 >
 	<picture class="absolute inset-0 -z-20">
-		{portraitImages.length > 0 && (
-			<source
-				media="(max-width: 639px) and (orientation: portrait)"
-				srcset={portraitImages.map(({ src, options }) => `${src} ${options.width}w`).join(', ')}
-				type="image/avif"
-				sizes="100vw"
-			/>
-		)}
+		{portraitImages.map(({ format, srcset }) => srcset && (
+			<source media="(max-width: 639px) and (orientation: portrait)" srcset={srcset} type={`image/${format}`} sizes="100vw" />
+		))}
 		{modernImages.map((modernImage) => (
 			<source srcset={modernImage.srcSet.attribute} type={`image/${modernImage.options.format}`} sizes={coverSizes} />
 		))}
@@ -100,3 +99,11 @@ const [modernImages, fallbackImage] = await Promise.all([
 		<slot name="actions" />
 	</div>
 </section>
+
+<style>
+	@media (width < 40rem) {
+		[data-tour-photo] :global(.animate-fade-up) {
+			animation: none;
+		}
+	}
+</style>

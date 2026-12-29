@@ -14,7 +14,7 @@ const updatedAt = guide.updatedAt ?? guide.publishedAt;
 const siloHref = guide.silo === 'general' ? `${guidesLink.href}#planear-el-viaje` : guideSiloHref(guide.silo);
 ---
 
-<PhotoHero portrait={guide.silo === 'santo-domingo'} title={guide.title} image={guide.image} imageAlt={guide.imageAlt} introClass="max-w-3xl" compact dim>
+<PhotoHero title={guide.title} image={guide.image} imageAlt={guide.imageAlt} introClass="max-w-3xl" compact dim>
 	<HeroBreadcrumb
 		slot="badge"
 		items={[
