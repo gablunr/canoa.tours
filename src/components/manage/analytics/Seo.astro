@@ -1,0 +1,89 @@
+---
+import { MousePointerClick, Eye, Target, ChartNoAxesColumn, ExternalLink } from '@lucide/astro';
+import { supabaseAdmin } from '../../../lib/supabase/admin';
+import { canOpenSection } from '../../../data/manage/sections';
+import { formatAxisDay } from '../../../lib/manage/charts';
+import { searchPoints, summarizeSearch, type SearchData } from '../../../lib/analytics/search';
+import { count, heading, panel, percent, ratio } from './display';
+import DailyColumnChart from '../overview/DailyColumnChart.astro';
+
+const range = Number(Astro.url.searchParams.get('range'));
+const days = [7,30,90,365].includes(range) ? range : 7;
+const result = canOpenSection(Astro.locals.staffRole, 'analytics')
+	? await supabaseAdmin.rpc('analytics_search', { p_days: days }).abortSignal(AbortSignal.timeout(5000))
+	: null;
+const report = result?.data as SearchData | null;
+const total = summarizeSearch(report?.dates ?? []);
+const kpis = [
+	{ label: 'Clics', icon: MousePointerClick, value: count(total.clicks) },
+	{ label: 'Impresiones', icon: Eye, value: count(total.impressions) },
+	{ label: 'CTR', icon: Target, value: percent(total.clicks,total.impressions) },
+	{ label: 'Posición media', icon: ChartNoAxesColumn, value: total.position === null ? '—' : ratio(total.position, 1) },
+];
+const groups = [
+	{ title: 'Páginas de entrada', rows: report?.pages.map(r => ({ ...r, label: r.path === '/' ? 'Inicio' : r.path })) ?? [] },
+	{ title: 'Búsquedas', rows: report?.queries.map(r => ({ ...r, label: r.term })) ?? [] },
+];
+for (const { rows } of groups) rows.sort((a,b) => b.clicks - a.clicks || b.impressions - a.impressions);
+const start = report?.dates.map(row => row.date).sort()[0] ?? report?.from;
+const span = report && start ? (Date.parse(report.to) - Date.parse(start)) / 86400000 + 1 : days;
+const points = report && start ? searchPoints({ ...report, from: start }).map(({date,value,until}) => ({
+	date, value, tooltip: formatAxisDay(date) + (date === until ? '' : ' al ' + formatAxisDay(until)) + ', ' + count(value) + ' clics',
+})) : [];
+const dateText = (date: string) => new Date(date+'T12:00Z').toLocaleDateString('es',{day:'numeric', month:'short',year:'numeric',timeZone:'UTC'});
+---
+
+<div class="grid min-w-0 gap-4">
+	<div class="flex flex-wrap items-center justify-between gap-2">
+		<a href="https://search.google.com/search-console/performance/search-analytics?resource_id=sc-domain%3Acanoa.tours" class="inline-flex min-h-11 items-center gap-2 font-semibold text-accent-strong">Google Search Console <ExternalLink size={16} aria-hidden="true" /></a>
+		{report && <p class="text-sm text-secondary">{dateText(start ?? report.from)} – {dateText(report.to)}</p>}
+	</div>
+	{!report ? <p class={panel}>{result?.error ? 'No se pudo consultar Search Console.' : 'Pendiente de la primera sincronización con Google.'}</p> : (
+		<>
+			<div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+				{kpis.map(({label,icon: Icon,value}) => (
+					<div class="rounded-3xl border border-border bg-white p-4 sm:p-5 first:border-transparent first:bg-primary first:text-white">
+						<p class="flex items-center gap-2 text-sm"><Icon size={16} aria-hidden="true" class="hidden sm:block" />{label}</p>
+						<p class="mt-2 text-3xl font-semibold tracking-tight tabular-nums">{value}</p>
+					</div>
+				))}
+			</div>
+			<section class={panel}>
+				<h2 class={heading}>{span > 90 ? 'Clics por cada 30 días' : span > 31 ? 'Clics por semana' : 'Clics diarios'}</h2>
+				<DailyColumnChart id="search-clicks" class="mt-3" summary={count(total.clicks)+' clics'} valueLabel="Clics" points={points} formatValue={count} />
+			</section>
+			<div class="grid items-start gap-4 xl:grid-cols-2">
+				{groups.map(({title,rows}) => (
+					<section class:list={[panel,'min-w-0']}>
+						<h2 class={heading}>{title}</h2>
+						{!rows.length && <p class="mt-3 text-sm text-secondary">Sin resultados en este periodo.</p>}
+						{[rows.slice(0,5),rows.slice(5)].map((items,i) => {
+							const Wrapper = i ? 'details' : 'div';
+							return items.length > 0 && (
+								<Wrapper class="mt-3">
+									{i === 1 && <summary class="cursor-pointer py-3 text-sm font-medium text-accent-strong">Ver {count(items.length)} más</summary>}
+									<ul class="divide-y divide-border">
+										{items.map(row => (
+											<li class="py-3">
+												<div class="flex items-start justify-between gap-3 text-sm font-medium">
+													<span class="min-w-0 wrap-anywhere">{row.label}</span>
+													<span class="shrink-0 font-semibold text-accent-strong">{count(row.clicks)} {row.clicks===1?'clic':'clics'}</span>
+												</div>
+												<div class="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-secondary tabular-nums">
+													<span>{count(row.impressions)} {row.impressions === 1 ? 'impresión' : 'impresiones'}</span><span>CTR {percent(row.clicks,row.impressions)}</span><span>Posición {ratio(row.position,1)}</span>
+												</div>
+											</li>
+										))}
+									</ul>
+								</Wrapper>
+							);
+						})}
+					</section>
+				))}
+			</div>
+			<details class="text-sm text-secondary"><summary class="cursor-pointer py-3 font-medium">Cómo se calcula</summary>
+				Los clics de Google pueden incluir visitas sin consentimiento. Google oculta algunas búsquedas. Los listados muestran hasta 100 resultados y los totales proceden del informe diario.
+			</details>
+		</>
+	)}
+</div>
