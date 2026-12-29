@@ -16,7 +16,7 @@ const { id, title, intro, compact, class: className } = Astro.props;
 			<h2 id={id} class="scroll-mt-24 text-3xl leading-[1.1] font-semibold tracking-[-0.03em] text-balance text-primary md:text-4xl">{title}</h2>
 			{intro && <p class:list={["max-w-md leading-relaxed text-pretty text-muted lg:text-right", compact && "max-lg:hidden"]}>{intro}</p>}
 		</div>
-		<div class={compact ? 'mt-5 lg:mt-8' : 'mt-10'}>
+		<div class={compact ? 'pt-8' : 'mt-10'}>
 			<slot />
 		</div>
 	</div>
