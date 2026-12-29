@@ -38,7 +38,7 @@ const monthStepButton =
 		aria-describedby={describedBy}
 		class="group/trigger mt-2 flex h-12 w-full cursor-pointer items-center justify-between gap-3 rounded-2xl border border-border-strong bg-background px-4 text-left text-base text-primary transition-colors duration-300 ease-smooth outline-none hover:border-muted focus-visible:border-primary aria-expanded:border-primary group-has-[input[aria-invalid]]/date:border-error"
 	>
-		<span id={valueId} data-date-value data-empty class="truncate data-empty:text-subtle">Elige el día</span>
+		<span id={valueId} data-date-value data-empty class="truncate data-empty:text-muted">Elige el día</span>
 		<ChevronDown size={18} stroke-width={1.75} class="shrink-0 text-muted transition-transform duration-300 ease-smooth group-aria-expanded/trigger:rotate-180" aria-hidden="true" />
 	</button>
 	<input type="hidden" name={name} />
