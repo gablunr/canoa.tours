@@ -119,7 +119,7 @@ const signOutButton =
 							data-mega-panel={group.id}
 							class="invisible absolute inset-x-5 top-3 translate-y-1 opacity-0 transition-[opacity,translate,visibility] duration-150 ease-smooth data-active:visible data-active:delay-100 data-active:duration-300 data-active:static data-active:translate-y-0 data-active:opacity-100"
 						>
-							<ul class="grid grid-cols-3 gap-2">
+							<ul class:list={['grid gap-2', group.sections.length === 4 ? 'grid-cols-4' : group.sections.length === 2 ? 'grid-cols-2' : 'grid-cols-3']}>
 								{group.sections.map((section) => {
 									const Icon = sectionIcons[section.id];
 									return (

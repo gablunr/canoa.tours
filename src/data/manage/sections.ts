@@ -29,12 +29,12 @@ export const manageGroups: ManageGroup[] = [
 
 export const manageSections: ManageSection[] = [
 	{ id: 'overview', label: 'Resumen', description: 'Ventas, cobros y ocupación', href: '/manage', roles: operationsRoles, group: null },
-	{ id: 'analytics', label: 'Analíticas', description: 'Visitas, eventos y rendimiento web', href: '/manage/analytics', roles: operationsRoles, group: null },
 	{ id: 'bookings', label: 'Reservas', description: 'Busca, cambia o cancela reservas', href: '/manage/bookings', roles: operationsRoles, group: 'operations' },
 	{ id: 'departures', label: 'Salidas', description: 'Listado del día para el proveedor', href: '/manage/departures', roles: operationsRoles, group: 'operations' },
 	{ id: 'capacity', label: 'Cupo', description: 'Plazas por día y días cerrados', href: '/manage/capacity', roles: operationsRoles, group: 'operations' },
 	{ id: 'tours', label: 'Excursiones', description: 'Crea y edita las excursiones', href: '/manage/tours', roles: ['admin', 'editor'], group: 'catalog' },
 	{ id: 'pickup', label: 'Zonas y hoteles', description: 'Dónde recogemos y cuánto cuesta', href: '/manage/pickup', roles: operationsRoles, group: 'catalog' },
+	{ id: 'analytics', label: 'Analíticas', description: 'Visitas, reservas y rendimiento', href: '/manage/analytics', roles: operationsRoles, group: 'marketing' },
 	{ id: 'reviews', label: 'Opiniones', description: 'Modera y responde a los viajeros', href: '/manage/reviews', roles: ['admin', 'operations', 'editor'], group: 'marketing' },
 	{ id: 'guides', label: 'Guías', description: 'Escribe y publica las guías de viaje', href: '/manage/guides', roles: ['admin', 'editor'], group: 'marketing' },
 	{ id: 'coupons', label: 'Cupones', description: 'Descuentos para campañas y socios', href: '/manage/coupons', roles: ['admin'], group: 'marketing' },
