@@ -42,11 +42,19 @@ describe('Informes por fecha de Santo Domingo', () => {
 		expect(report.channels[0].label).toBe('Buscadores');
 	});
 
+	it('conserva la fuente de las ventas cuando la página de entrada se vio antes del periodo', () => {
+		const attributed = { ...sale, channel: 'search' as const, source: 'google.es', campaign: 'islas', entry: '/guias/llegar' };
+		const report = aggregate({ ...data, events: [], sales: [attributed] }, options);
+		expect(report.landings[0]).toMatchObject({ label: '/guias/llegar', sessions: 0, bookings: 1 });
+		expect(report.sources[0]).toMatchObject({ label: 'Google orgánico', total: 99 });
+		expect(report.promotions[0]).toMatchObject({ label: 'islas', total: 99 });
+	});
+
 	it('separa ventas, saltos y conversiones sin duplicar al comprar dos veces', () => {
 		const result = aggregate({ ...data, events: [event, event, { ...event, name: 'details_step' }], sales: [sale, sale] }, options);
 		expect(result.sales).toMatchObject({ linked: 2, total: 198 });
 		expect(result).toMatchObject({ converted: 1, directEntries: 1, skippedSteps: 1 });
-		expect(result.funnel.map((row) => row.value)).toEqual([1, 0, 0, 0, 0, 0]);
+		expect(result.funnel.map((row) => row.value)).toEqual([1, 0, 0, 0, 0, 0, 0]);
 	});
 
 	it('evita sumar divisas y conserva las devoluciones aunque se cancele la reserva', () => {

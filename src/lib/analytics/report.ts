@@ -2,7 +2,10 @@ import type { VitalName } from './events';
 
 export type Ranking = { label: string; value: number }[];
 export type Device = 'mobile' | 'desktop' | 'tablet';
+export type Attribution = { label: string; sessions: number; bookings: number; total: number };
+export type TrafficFilter = { scope: string; country: string; channel: string; device: string };
 export type Sales = {
+	attributedTotal: number;
 	currency: string;
 	bookings: number;
 	linked: number;
@@ -15,7 +18,15 @@ export type Sales = {
 };
 export type AnalyticsReport = {
 	status: 'ok' | 'paused' | 'unavailable' | 'limit';
-	days: 7 | 30;
+	days: number;
+	custom: boolean;
+	historical: boolean;
+	filters: TrafficFilter;
+	countryOptions: { code: string; name: string }[];
+	catalog: [string, string][];
+	sources: Attribution[];
+	landings: Attribution[];
+	promotions: Attribution[];
 	from: string;
 	to: string;
 	first: string | null;
@@ -28,11 +39,12 @@ export type AnalyticsReport = {
 	lastVital: string | null;
 	sessions: number;
 	views: number;
+	viewedTours: number;
 	converted: number;
 	whatsapp: number;
 	comparisons: number;
 	daily: { date: string; views: number; sessions: number }[];
-	previous: { sessions: number; views: number; currentSessions: number; currentViews: number } | null;
+	previous: { from?: string; to?: string; sessions: number; views: number; currentSessions: number; currentViews: number } | null;
 	pages: Ranking;
 	devices: Ranking;
 	countries: Ranking;
@@ -44,7 +56,7 @@ export type AnalyticsReport = {
 	activePages: Ranking;
 	activeDevices: Ranking;
 	tours: { path: string; label: string; sessions: number; selected: number; dates: number; whatsapp: number; converted: number; bookings: number; total: number }[];
-	channels: { label: string; sessions: number; bookings: number; total: number }[];
+	channels: Attribution[];
 	sales: Sales | null;
 	salesByCurrency: Sales[];
 	directEntries: number;

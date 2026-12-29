@@ -1,6 +1,7 @@
+import { attribution, countryOptions } from './aggregate-attribution';
 import { vitalNames, type EventName, type VitalName } from './events';
 import type { AnalyticsReport, Device, Ranking } from './report';
-import { channels, type Channel } from './sources';
+import type { Channel } from './sources';
 import type { DashboardSummary } from '../manage/stats';
 
 export interface Observation {
@@ -13,6 +14,7 @@ export interface Observation {
 	country?: string;
 	referrer?: string;
 	channel: Channel;
+	source?: string;
 	campaign?: string;
 	metric?: VitalName;
 	value?: number;
@@ -23,6 +25,9 @@ export interface Sale {
 	session?: string;
 	tour: string;
 	channel?: Channel;
+	entry?: string;
+	source?: string;
+	campaign?: string;
 	created: string;
 	confirmed: string | null;
 	status: string;
@@ -31,8 +36,9 @@ export interface Sale {
 	balance: number;
 }
 
-export type ReportMode = 'traffic' | 'vitals' | 'live';
+export type ReportMode = 'traffic' | 'vitals' | 'live' | 'history';
 export type Dataset = {
+	testSummary?: Summary;
 	vitalGroups?: { path: string; device: Device; metric: VitalName; samples: number[]; last: string }[];
 	events: Observation[];
 	sales: Sale[];
@@ -42,21 +48,46 @@ export type Dataset = {
 
 const dayMs = 86400000;
 const day = (ms: number) => new Date(ms - 4 * 3600000).toISOString().slice(0, 10);
-const devices: Record<Device, string> = { mobile: 'Móvil', desktop: 'Escritorio', tablet: 'Tableta' };
+export const devices: Record<Device, string> = { mobile: 'Móvil', desktop: 'Escritorio', tablet: 'Tableta' };
 const countryNames = new Intl.DisplayNames('es', { type: 'region' });
-const failures = new Map([
+export const failures = new Map([
 	['availability', 'Disponibilidad'], ['pickup', 'Recogida'], ['quote', 'Presupuesto'],
 	['booking_create', 'Crear la reserva'], ['payment_load', 'Cargar el pago'], ['payment_confirm', 'Confirmar el pago'],
 ]);
-const steps = ['page_view', 'date_selected', 'details_step', 'payment_step', 'payment_ready'] as const;
-const funnelLabels = ['Excursión vista', 'Fecha elegida', 'Datos del viajero', 'Pago abierto', 'Formulario cargado', 'Reserva confirmada'];
+const steps = ['page_view', 'date_selected', 'details_step', 'details_completed', 'payment_step', 'payment_ready'] as const;
+export const funnelLabels = ['Excursión vista', 'Fecha elegida', 'Formulario abierto', 'Datos completados', 'Pago abierto', 'Formulario cargado', 'Reserva confirmada'];
 
 export function periodFor(params: URLSearchParams, now: number) {
-	const days = params.get('range') === '30' ? 30 : 7;
-	const from = day(now - (days - 1) * dayMs);
-	const to = day(now);
+	const today = day(now);
+	const limited = ['performance', 'live'].includes(params.get('tab') ?? '');
+	const requested = Number(params.get('range'));
+	const preset = [7, 30, 90, 365].includes(requested) ? Math.min(requested, limited ? 30 : 365) : 7;
+	const fromDate = params.get('from') ?? '';
+	const toDate = params.get('to') ?? '';
+	const valid = (date: string) => /^\d{4}-\d{2}-\d{2}$/.test(date) && Number.isFinite(Date.parse(date)) && new Date(date).toISOString().startsWith(date);
+	const custom = !limited && !['seo', 'incidents'].includes(params.get('tab') ?? '') && valid(fromDate) && valid(toDate)
+		&& fromDate <= toDate && fromDate >= day(now - 364 * dayMs) && toDate <= today;
+	const from = custom ? fromDate : day(now - (preset - 1) * dayMs);
+	const to = custom ? toDate : today;
 	const start = Date.parse(from + 'T04:00:00Z');
-	return { days, from, to, start } as const;
+	const days = 1 + (Date.parse(to) - Date.parse(from)) / dayMs;
+	return { days, from, to, start, custom };
+}
+
+export function wantsHistory(params: URLSearchParams, now: number) {
+	const period = periodFor(params, now);
+	return period.days > 30 || period.custom || ['scope', 'channel', 'device', 'country'].some((key) => params.get(key));
+}
+
+export function netSummary(summary: Summary | null, tests?: Summary): Summary | null {
+	if (!summary || !tests) return summary;
+	return {
+		bookings_sold: summary.bookings_sold - tests.bookings_sold,
+		gross_sales: summary.gross_sales - tests.gross_sales,
+		balance_to_collect: summary.balance_to_collect - tests.balance_to_collect,
+		deposits_collected: summary.deposits_collected - tests.deposits_collected,
+		refunds: summary.refunds - tests.refunds,
+	};
 }
 
 function rank(values: string[], groupSmall = false): Ranking {
@@ -82,7 +113,7 @@ export function percentile75(values: number[]) {
 }
 
 export type Summary = Pick<DashboardSummary, 'bookings_sold' | 'gross_sales' | 'balance_to_collect' | 'deposits_collected' | 'refunds'>;
-type ReportOptions = {
+export type ReportOptions = {
 	now: number;
 	params: URLSearchParams;
 	tours: Map<string, string>;
@@ -92,9 +123,10 @@ type ReportOptions = {
 };
 
 export function aggregate(data: Dataset, options: ReportOptions): AnalyticsReport {
-	const { now, params, tours, summary } = options;
-	const { days, from, to, start } = periodFor(params, now);
-	const inPeriod = (at: string) => Date.parse(at) >= start && Date.parse(at) <= now;
+	const { now, params, tours } = options;
+	const summary = netSummary(options.summary, data.testSummary);
+	const { days, from, to, start, custom } = periodFor(params, now);
+	const inPeriod = (at: string) => Date.parse(at) >= start && Date.parse(at) <= now && Date.parse(at) < start + days * dayMs;
 	const events = data.events.filter((e) => Date.parse(e.at) <= now).sort((a, b) =>
 		Date.parse(a.at) - Date.parse(b.at) || Number(b.name === 'page_view') - Number(a.name === 'page_view'));
 	const current = events.filter((e) => inPeriod(e.at));
@@ -141,7 +173,7 @@ export function aggregate(data: Dataset, options: ReportOptions): AnalyticsRepor
 			cents(reference.gross_sales) === cents(gross) && cents(reference.deposits_collected) === cents(paid) &&
 			cents(reference.refunds) === cents(refunded) && cents(reference.balance_to_collect) === cents(balance) : null;
 		return {
-			currency, bookings: rows.length, linked, unattributed: rows.length - linked, total: gross,
+			currency, attributedTotal: total(rows.filter((s) => s.session), 'total'), bookings: rows.length, linked, unattributed: rows.length - linked, total: gross,
 			paid, refunded, balance, reconciled,
 		};
 	});
@@ -150,6 +182,7 @@ export function aggregate(data: Dataset, options: ReportOptions): AnalyticsRepor
 	let skippedSteps = 0;
 	const funnel = funnelLabels.map((label) => ({ label, value: 0 }));
 	const conversions = new Set<string>();
+	const viewedTours = new Set<string>();
 	const tourStats = Array.from(tours, ([path, label]) => {
 		const reached = new Map<string, number>();
 		const selected = new Set<string>();
@@ -161,6 +194,7 @@ export function aggregate(data: Dataset, options: ReportOptions): AnalyticsRepor
 			if (event.name === 'whatsapp_click') whatsapp.add(event.session);
 			const stage = reached.get(event.session) ?? 0;
 			if (event.path === path && event.name === steps[stage]) {
+				if (!stage) viewedTours.add(event.session);
 				if (!stage && first.get(event.session)?.path === path) directEntries++;
 				reached.set(event.session, stage + 1);
 				funnel[stage].value++;
@@ -186,19 +220,17 @@ export function aggregate(data: Dataset, options: ReportOptions): AnalyticsRepor
 		};
 	}).sort((a, b) => b.sessions - a.sessions || b.bookings - a.bookings);
 
-	const byChannel = new Map<string, { label: string; sessions: number; bookings: number; total: number }>();
-	function channelRow(label: string) {
-		if (!byChannel.has(label)) byChannel.set(label, { label, sessions: 0, bookings: 0, total: 0 });
-		return byChannel.get(label)!;
-	}
-	for (const e of entries) channelRow(channels[e.channel]).sessions++;
-	for (const sale of sold) {
-		const key = sale.channel ?? (sale.session && first.get(sale.session)?.channel);
-		const row = channelRow(key ? channels[key] : 'Sin atribución');
-		row.bookings++;
-		if (sales) row.total = Math.round((row.total + sale.total) * 100) / 100;
-	}
-
+	const attributed = attribution(
+		entries.map((event) => ({ ...event, entry: event.path, source: event.source || event.referrer, sessions: 1 })),
+		sold.map((sale) => {
+			const entry = sale.session ? first.get(sale.session) : undefined;
+			return {
+				channel: entry?.channel ?? sale.channel, entry: entry?.path ?? sale.entry,
+				campaign: entry?.campaign ?? sale.campaign, source: entry?.source || entry?.referrer || sale.source,
+				bookings: 1, total: sales ? sale.total : 0,
+			};
+		}),
+	);
 	const groups = data.vitalGroups ?? [];
 	const paths = [...new Set([...current.map((e) => e.path), ...groups.map((g) => g.path)])].sort();
 	const path = paths.find((p) => p === params.get('path')) ?? '';
@@ -217,9 +249,12 @@ export function aggregate(data: Dataset, options: ReportOptions): AnalyticsRepor
 		}),
 	}));
 	return {
-		status: options.status, days, from, to,
+		status: options.status, days, from, to, custom, historical: false,
+		filters: { scope: '', channel: '', device: '', country: '' },
+		countryOptions: countryOptions(entries.map((e) => ({ country: e.country, sessions: 1 }))),
+		catalog: [...tours],
 		...data.health, previous: data.health.previous ?? null, ...options.diagnostics,
-		views: views.length, sessions: entries.length, converted: conversions.size, daily,
+		views: views.length, sessions: entries.length, viewedTours: viewedTours.size, converted: conversions.size, daily,
 		whatsapp: sessionsFor('whatsapp_click'), comparisons: sessionsFor('comparison_used'),
 		pages: rank(views.map((e) => e.path)),
 		devices: rank(entries.map((e) => devices[e.device])),
@@ -229,7 +264,7 @@ export function aggregate(data: Dataset, options: ReportOptions): AnalyticsRepor
 		campaigns: rank(entries.flatMap((e) => e.campaign ? [e.campaign] : [])),
 		laterCampaigns: rank([...later.values()]),
 		active: recent.length, activePages: rank(recent.map((e) => e.path)), activeDevices: rank(recent.map((e) => devices[e.device])),
-		tours: tourStats, channels: [...byChannel.values()].sort((a, b) => b.sessions - a.sessions),
+		tours: tourStats, ...attributed,
 		sales, salesByCurrency, funnel, directEntries, skippedSteps, pending: data.sales.filter((s) => s.status === 'pending_payment' && inPeriod(s.created)).length,
 		errors: rank(current.filter((e) => e.name === 'checkout_error').map((e) => failures.get(e.reason ?? '') ?? 'Otro error')),
 		paths, device, path, vitals, lastVital,

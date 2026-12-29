@@ -51,6 +51,16 @@ describe('Carga privada de Analíticas', () => {
 		expect(server.summary).toHaveBeenCalledTimes(2);
 	});
 
+	it('solo consulta el histórico para los periodos largos y las selecciones segmentadas', async () => {
+		server.abortSignal.mockResolvedValue({ data: { rows: [], health: data.health } });
+		const historical = await request('tab=tours&range=365');
+		expect(historical).toMatchObject({ days: 365, historical: true });
+		const custom = await request('tab=funnel&country=ES&device=mobile');
+		expect(custom).toMatchObject({ historical: true, filters: { country: 'ES', device: 'mobile' } });
+		expect(server.rpc).toHaveBeenNthCalledWith(1, 'analytics_history', { p_from: historical.from, p_to: historical.to });
+		expect(server.rpc).toHaveBeenNthCalledWith(2, 'analytics_history', { p_from: custom.from, p_to: custom.to });
+	});
+
 	it('habilita la lectura de actividad durante la pausa sin exponer errores internos', async () => {
 		server.enabled = false;
 		server.abortSignal.mockRejectedValueOnce(new Error('database connection failure'));
