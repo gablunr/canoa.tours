@@ -15,17 +15,15 @@ const { footerOverlapsPhoto, ...seo } = Astro.props;
 
 <BaseLayout {...seo}>
 	<Header slot="header" />
+	<CookieNotice />
 	<slot />
 	<Footer slot="footer" overlapsPhoto={footerOverlapsPhoto} />
-	<CookieNotice slot="footer" />
 	<Analytics slot="footer" />
 </BaseLayout>
 
 <script>
 	import { initDestinationAnalytics } from '../scripts/tour/destination-analytics';
 	import { captureUtm } from '../scripts/ui/utm';
-	import { initCookieNotice } from '../scripts/ui/cookie-notice';
 	captureUtm();
-	initCookieNotice();
 	initDestinationAnalytics();
 </script>
