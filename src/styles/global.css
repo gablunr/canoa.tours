@@ -614,6 +614,7 @@
     @apply bg-background font-sans text-primary antialiased;
     text-rendering: optimizeLegibility;
     font-kerning: normal;
+    font-optical-sizing: none;
   }
 
   h1, h2, h3 {
