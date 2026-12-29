@@ -22,7 +22,7 @@ const event = z.strictObject({
 });
 
 const batch = z.strictObject({ session: z.uuid(), events: z.array(event).min(1).max(16) });
-const steps = new Set(['date_selected', 'details_step', 'payment_step', 'payment_ready', 'checkout_error']);
+const steps = new Set(['date_selected', 'details_step', 'details_completed', 'payment_step', 'payment_ready', 'payment_submitted', 'checkout_error']);
 
 function allowed(e: AnalyticsEvent, catalog: Catalog, now: number) {
 	const age = now - Date.parse(e.at);
@@ -53,7 +53,7 @@ export function parseBatch(body: unknown, catalog: Catalog, headers: Headers, no
 	return {
 		session: result.data.session,
 		events: result.data.events.map(({ source, medium, ...rest }) => ({
-			...rest, device, country, channel: acquisitionChannel({ ...rest, source, medium }),
+			...rest, device, country, source: source?.toLowerCase(), channel: acquisitionChannel({ ...rest, source, medium }),
 			tour: rest.tour ?? (catalog.tours.has(rest.path) ? rest.path : undefined),
 		})),
 	};

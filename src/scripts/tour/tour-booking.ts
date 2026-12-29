@@ -546,6 +546,7 @@ export function initTourBooking(form: HTMLFormElement) {
 
 		let message: string | null;
 		try {
+			bookingStep('payment_submitted');
 			message = await payment.confirm(emailInput?.value.trim() ?? '');
 		} catch {
 			message = paymentFailedMessage;
@@ -613,6 +614,7 @@ export function initTourBooking(form: HTMLFormElement) {
 		if (submitting) return;
 		showError(null);
 		if (!validateFields(stepTwo!)) return;
+		bookingStep('details_completed');
 
 		submitting = true;
 		setContinueBusy(true);

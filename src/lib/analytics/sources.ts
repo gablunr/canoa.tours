@@ -22,3 +22,17 @@ export function acquisitionChannel(input: Acquisition): Channel {
 	if (medium === 'organic' || /(^|\.)(google|bing|duckduckgo|yahoo|ecosia|baidu)(\.(com?|org|net))?(\.[a-z]{2})?$/.test(source)) return 'search';
 	return input.campaign || input.source || input.medium ? 'campaign' : input.referrer ? 'referral' : 'direct';
 }
+
+export function sourceName(value?: string | null, channel?: string | null) {
+	if (!channel) return 'Sin atribución';
+	if (channel === 'direct') return channels.direct;
+	const source = value?.toLowerCase().replace(/^www\./, '');
+	if (!source) return 'Origen desconocido';
+	const search = source.match(/^(?:[\w-]+\.)*(google|yahoo|bing|duckduckgo|ecosia|baidu)(?:\.(?:com?|net|org))?(?:\.[a-z]{2})?$/);
+	const name = search && channel !== 'ai'
+		? search[1] === 'duckduckgo' ? 'DuckDuckGo' : search[1][0].toUpperCase() + search[1].slice(1)
+		: source;
+	if (channel === 'search') return name + ' orgánico';
+	if (channel === 'paid') return name + ' de pago';
+	return name;
+}

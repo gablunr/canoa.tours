@@ -78,7 +78,7 @@ export function startCapture(tours: string, allowed: () => boolean) {
 				batch.events.push({ id: crypto.randomUUID(), name, path, tour, at, ...session.entry, ...extras });
 			}
 			if (!batch.events.length) return;
-			if (batch.events.length >= 8 || name === 'details_step' || document.visibilityState === 'hidden') flush();
+			if (batch.events.length >= 8 || name === 'details_step' || name === 'details_completed' || name === 'payment_submitted' || document.visibilityState === 'hidden') flush();
 			else timeout ??= window.setTimeout(flush, 800);
 		} catch {}
 	}

@@ -71,10 +71,10 @@ describe('inventario y contrato de eventos', () => {
 
 	it.each([...catalog.tours.keys()])('asocia los pasos con la ficha %s', (path) => {
 		const batch = body(
-			...['date_selected', 'details_step', 'payment_step', 'payment_ready'].map((name) => event({ path, name })),
+			...['date_selected', 'details_step', 'details_completed', 'payment_step', 'payment_ready', 'payment_submitted'].map((name) => event({ path, name })),
 			...['payment_load', 'payment_confirm', 'booking_create', 'availability', 'pickup', 'quote'].map((reason) => event({ path, name: 'checkout_error', reason })),
 		);
-		expect(parseBatch(batch, catalog, new Headers())?.events.map((item) => item.tour)).toEqual(Array(10).fill(path));
+		expect(parseBatch(batch, catalog, new Headers())?.events.map((item) => item.tour)).toEqual(Array(12).fill(path));
 	});
 
 	it('admite cambios de catálogo sin atribuir pasos a guías o traducciones no publicadas', () => {
@@ -137,13 +137,13 @@ describe('POST /api/analytics', () => {
 	});
 
 	it('envía una escritura privada con el canal y el dispositivo calculados en servidor', async () => {
-		const data = body(event({ source: 'facebook', medium: 'cpc', campaign: 'navidad', referrer: 'facebook.com' }));
+		const data = body(event({ source: 'Facebook', medium: 'cpc', campaign: 'navidad', referrer: 'facebook.com' }));
 		const res = await post(request(JSON.stringify(data), { 'x-vercel-ip-country': 'DO', 'user-agent': 'iPhone Mobile Safari' }));
 		expect(res.status).toBe(204);
 		expect(res.headers.get('Cache-Control')).toBe('no-store');
 		expect(backend.rpc).toHaveBeenCalledExactlyOnceWith('analytics_ingest', {
 			p_session: session,
-			p_events: [{ ...eventIdentity(data.events[0]), path: tour, name: 'page_view', campaign: 'navidad', referrer: 'facebook.com', tour, device: 'mobile', channel: 'paid', country: 'DO' }],
+			p_events: [{ ...eventIdentity(data.events[0]), path: tour, name: 'page_view', campaign: 'navidad', referrer: 'facebook.com', tour, device: 'mobile', channel: 'paid', source: 'facebook', country: 'DO' }],
 		});
 		expect(backend.abortSignal).toHaveBeenCalledWith(expect.any(AbortSignal));
 	});

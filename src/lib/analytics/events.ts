@@ -6,8 +6,10 @@ export const eventNames = [
 	'whatsapp_click',
 	'date_selected',
 	'details_step',
+	'details_completed',
 	'payment_step',
 	'payment_ready',
+	'payment_submitted',
 	'checkout_error',
 	'web_vital',
 ] as const;

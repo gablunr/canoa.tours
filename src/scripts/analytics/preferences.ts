@@ -2,7 +2,7 @@ import type { Campaign, EventReason } from '../../lib/analytics/events';
 import type { startCapture } from './capture';
 
 type Choice = 'allow' | 'deny';
-type BookingStep = 'date_selected' | 'details_step' | 'payment_step' | 'payment_ready' | 'checkout_error';
+type BookingStep = 'date_selected' | 'details_step' | 'details_completed' | 'payment_submitted' | 'payment_step' | 'payment_ready' | 'checkout_error';
 
 const preferenceKey = 'canoa:analytics-choice-v1';
 const excludedKey = 'canoa:exclude-analytics';
