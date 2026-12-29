@@ -48,7 +48,7 @@ const notice = {
 		<p class="text-[13px] text-secondary max-sm:col-span-full sm:text-sm">{rangeLabel}</p>
 	</header>
 
-	<nav class:list={[glassGroup, 'mt-4 grid grid-cols-3 gap-1 rounded-[1.65rem] p-1.5 sm:mt-5 md:sticky md:top-16 md:z-20 md:grid-cols-6 md:rounded-full md:bg-ink-100/85']} aria-label="Informes de analíticas">
+	<nav class:list={[glassGroup, 'mt-4 grid grid-cols-3 gap-1 rounded-[1.65rem] p-1.5 sm:mt-5 md:grid-cols-6 md:rounded-full']} aria-label="Informes de analíticas">
 		{tabs.map((key) => {
 			const Icon = icons[key];
 			return (
@@ -66,7 +66,7 @@ const notice = {
 
 	<div data-analytics-live={tab === 'live' ? '' : undefined}>
 		{report.first && <p class="mt-3 text-xs text-muted">Datos desde el {localTime(report.first)} (hora de Santo Domingo)</p>}
-		<div class="mt-4 grid min-w-0 gap-3 sm:gap-4 md:[&_:is(button,summary,input,select,a)]:scroll-mt-36">
+		<div class="mt-4 grid min-w-0 gap-3 sm:gap-4 [&_:is(button,summary,input,select,a)]:scroll-mt-20">
 			{notice && <p role="status" class="rounded-2xl bg-sun-soft px-4 py-3 text-sm text-sun-800">{notice}</p>}
 			{report.sales?.reconciled === false && (
 				<p role="status" class="rounded-2xl bg-sun-soft px-4 py-3 text-sm text-sun-800">
@@ -91,14 +91,7 @@ const notice = {
 			))}
 		</div>
 	</div>
-	{tab === 'live' && (
-		<div class="mt-4">
-			<label class="inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium text-primary">
-				<input class="size-4 shrink-0 accent-accent-strong" type="checkbox" checked disabled data-analytics-refresh /> Actualizar cada minuto
-			</label>
-			<p role="status" class="text-sm text-sun-800" data-refresh-status></p>
-		</div>
-	)}
+	{tab === 'live' && <p role="status" class="mt-4 text-sm text-sun-800 empty:hidden" data-refresh-status></p>}
 	<div class="mt-5 divide-y divide-border border-y border-border">
 		<Definitions tab={tab} />
 		<Health report={report} />

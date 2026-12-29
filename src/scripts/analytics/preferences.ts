@@ -19,14 +19,6 @@ export function preference() {
 	return null;
 }
 
-function excluded() {
-	try {
-		return localStorage.getItem(excludedKey) === '1';
-	} catch {
-		return true;
-	}
-}
-
 function clearSession() {
 	try {
 		sessionStorage.removeItem(sessionKey);
@@ -65,19 +57,19 @@ export function initPreferences() {
 	if (!notice || !settings) return;
 	const tours = notice.dataset.publicTours;
 	const eligible = !!tours && location.hostname === 'canoa.tours';
-	const enabled = () => eligible && !excluded() && preference() === 'allow';
+	const enabled = () => eligible && preference() === 'allow';
 	let generation = 0;
 
 	function sync() {
 		const ticket = ++generation;
 		const choice = preference();
-		const allowed = choice === 'allow' && !excluded();
+		const allowed = choice === 'allow';
 		if (!allowed) {
 			active?.stop();
 			active = undefined;
 			clearSession();
 		}
-		notice!.hidden = !eligible || !!choice || excluded();
+		notice!.hidden = !eligible || !!choice;
 		if (eligible && allowed && !active) {
 			void import('./capture').then(({ startCapture }) => {
 				if (ticket === generation && enabled()) active = startCapture(tours!, enabled);
@@ -86,6 +78,10 @@ export function initPreferences() {
 	}
 
 	try {
+		if (localStorage.getItem(excludedKey) === '1') {
+			savePreference('deny');
+			localStorage.removeItem(excludedKey);
+		}
 		localStorage.removeItem('canoa:cookie-notice');
 		sessionStorage.removeItem('canoa:utm');
 		for (const key of ['saona', 'samana', 'fiesta', 'catalina', 'aventura', 'santo']) {
@@ -110,7 +106,7 @@ export function initPreferences() {
 	}
 
 	window.addEventListener('storage', (event) => {
-		if (!event.key || event.key === preferenceKey || event.key === excludedKey) sync();
+		if (!event.key || event.key === preferenceKey) sync();
 	});
 	window.addEventListener('pageshow', (event) => {
 		if (event.persisted) sync();

@@ -1,16 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { initAnalyticsControls } from './analytics';
 
-function setup() {
+function setup(live = true) {
 	vi.useFakeTimers();
-	const refresh = Object.assign(new EventTarget(), { checked: true, disabled: true });
-	const exclusion = Object.assign(new EventTarget(), { checked: false, disabled: true });
 	const content = { replaceChildren: vi.fn(), matches: () => false };
 	const status = { textContent: '' };
 	const selectors = new Map<string, unknown>([
-		['[data-analytics-refresh]', refresh],
-		['[data-analytics-exclude]', exclusion],
-		['[data-analytics-live]', content],
+		['[data-analytics-live]', live ? content : null],
 		['[data-refresh-status]', status],
 	]);
 	const page = Object.assign(new EventTarget(), {
@@ -19,8 +15,6 @@ function setup() {
 		querySelectorAll: () => [],
 	});
 	const send = vi.fn(async () => new Response(''));
-	vi.stubGlobal('localStorage', { getItem: vi.fn(), setItem: vi.fn(), removeItem: vi.fn() });
-	vi.stubGlobal('sessionStorage', { removeItem: vi.fn() });
 	vi.stubGlobal('fetch', send);
 	vi.stubGlobal('window', Object.assign(new EventTarget(), { location: new URL('http://localhost/manage/analytics?tab=live') }));
 	vi.stubGlobal('document', page);
@@ -30,7 +24,7 @@ function setup() {
 		}
 	});
 	initAnalyticsControls();
-	return { refresh, exclusion, content, status, page, send };
+	return { content, status, page, send };
 }
 
 afterEach(() => {
@@ -39,8 +33,8 @@ afterEach(() => {
 });
 
 describe('controles del informe de actividad', () => {
-	it('consulta cada minuto solo con la pestaña visible y la actualización activada', async () => {
-		const { refresh, content, page, send, status } = setup();
+	it('consulta cada minuto solo con la pestaña visible', async () => {
+		const { content, page, send, status } = setup();
 		await vi.advanceTimersByTimeAsync(60_000);
 		expect(content.replaceChildren).toHaveBeenCalledWith('lectura');
 		page.hidden = true;
@@ -53,21 +47,15 @@ describe('controles del informe de actividad', () => {
 		await vi.advanceTimersByTimeAsync(1);
 		expect(status.textContent).toContain('No se pudo actualizar');
 		expect(content.replaceChildren).toHaveBeenCalledTimes(1);
-		refresh.checked = false;
-		refresh.dispatchEvent(new Event('change'));
-		await vi.advanceTimersByTimeAsync(120_000);
-		expect(send).toHaveBeenCalledTimes(2);
+		await vi.advanceTimersByTimeAsync(60_000);
+		expect(send).toHaveBeenCalledTimes(3);
+		expect(status.textContent).toBe('');
 	});
 
-	it('al excluir el navegador elimina la sesión y la atribución anteriores', () => {
-		const { exclusion } = setup();
-		exclusion.checked = true;
-		exclusion.dispatchEvent(new Event('change'));
-		expect(localStorage.setItem).toHaveBeenCalledWith('canoa:exclude-analytics', '1');
-		expect(sessionStorage.removeItem).toHaveBeenCalledWith('canoa:metrics-session');
-		expect(sessionStorage.removeItem).toHaveBeenCalledWith('canoa:utm');
-		exclusion.checked = false;
-		exclusion.dispatchEvent(new Event('change'));
-		expect(localStorage.removeItem).toHaveBeenCalledWith('canoa:exclude-analytics');
+	it('no hace consultas automáticas desde los demás informes', async () => {
+		const { send, page } = setup(false);
+		page.dispatchEvent(new Event('visibilitychange'));
+		await vi.advanceTimersByTimeAsync(120_000);
+		expect(send).not.toHaveBeenCalled();
 	});
 });
