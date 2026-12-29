@@ -1,4 +1,5 @@
 ---
+import { contentModifiedAt } from '../lib/seo/content-dates';
 import Layout from '../layouts/Layout.astro';
 import CatalogBrowser from '../components/sections/catalog/CatalogBrowser.astro';
 import CatalogComparison from '../components/sections/catalog/CatalogComparison.astro';
@@ -28,7 +29,7 @@ const tourList = itemListSchema(
 	pageType={['CollectionPage', 'FAQPage']}
 	mainEntity={[tourList, ...faqSchema(catalogFaqs)]}
 	breadcrumbs={[{ name: 'Excursiones', path: routes.catalog }]}
-	modifiedAt={toursUpdatedAt}
+	modifiedAt={contentModifiedAt('catalog', toursUpdatedAt)}
 	footerOverlapsPhoto
 >
 	<EdgeWaves />

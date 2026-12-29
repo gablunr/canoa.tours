@@ -1,4 +1,5 @@
 ---
+import { contentModifiedAt } from '../lib/seo/content-dates';
 import Layout from '../layouts/Layout.astro';
 import PageHeader from '../components/sections/page/PageHeader.astro';
 import ReviewsPage from '../components/sections/reviews/ReviewsPage.astro';
@@ -34,7 +35,7 @@ const canonicalPath = filtered ? reviewsLink.href : reviewPageHref(reviewPage.fi
 	breadcrumbs={[{ name: reviewsLink.label, path: reviewsLink.href }]}
 	noindex={filtered}
 	canonicalPath={canonicalPath}
-	modifiedAt={latestDate(reviewPage.reviews.map((review) => review.date))}
+	modifiedAt={contentModifiedAt('reviews', latestDate(reviewPage.reviews.map((review) => review.date)))}
 >
 	<EdgeWaves />
 	<PageHeader title={heading} intro={intro} />

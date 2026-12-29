@@ -1,4 +1,5 @@
 ---
+import { contentModifiedAt } from '../lib/seo/content-dates';
 import Layout from '../layouts/Layout.astro';
 import PageHeader from '../components/sections/page/PageHeader.astro';
 import AboutTours from '../components/sections/about/AboutTours.astro';
@@ -19,7 +20,7 @@ import { toursUpdatedAt } from '../data/tours/tours';
 	description={aboutIntro}
 	pageType="AboutPage"
 	breadcrumbs={[{ name: aboutLink.label, path: aboutLink.href }]}
-	modifiedAt={toursUpdatedAt}
+	modifiedAt={contentModifiedAt('about', toursUpdatedAt)}
 >
 	<EdgeWaves />
 	<PageHeader title="Quién organiza tu excursión con Canoa Tours" intro={aboutIntro} />

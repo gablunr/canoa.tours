@@ -1,3 +1,4 @@
+import { contentModifiedAt } from './content-dates.ts';
 import { existsSync, readFileSync } from 'node:fs';
 
 interface BuiltPage {
@@ -42,8 +43,10 @@ export function latestReviewDateReader(supabaseUrl?: string, publishableKey?: st
 	let latest: Promise<string | undefined> | undefined;
 
 	return () => {
-		if (!supabaseUrl || !publishableKey) return Promise.resolve(undefined);
-		latest ??= fetchLatestReviewDate(supabaseUrl, publishableKey).catch(() => undefined);
+		if (!supabaseUrl || !publishableKey) return Promise.resolve(contentModifiedAt('reviews').toISOString());
+		latest ??= fetchLatestReviewDate(supabaseUrl, publishableKey)
+			.catch(() => undefined)
+			.then((publishedAt) => contentModifiedAt('reviews', publishedAt).toISOString());
 		return latest;
 	};
 }

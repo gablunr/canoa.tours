@@ -1,4 +1,5 @@
 ---
+import { contentModifiedAt } from '../lib/seo/content-dates';
 import Layout from '../layouts/Layout.astro';
 import Hero from '../components/sections/home/Hero.astro';
 import Destinations from '../components/sections/home/Destinations.astro';
@@ -22,7 +23,7 @@ const homeUpdatedAt = latestDate([...tourDetails.map((details) => details.update
 	description="Elige entre Isla Saona, Samaná, Santo Domingo y más destinos. Consulta la recogida en tu hotel y reserva en línea con un depósito."
 	pageType="FAQPage"
 	mainEntity={faqSchema(faqs)}
-	modifiedAt={homeUpdatedAt}
+	modifiedAt={contentModifiedAt('home', homeUpdatedAt)}
 	footerOverlapsPhoto
 >
 	<Hero />

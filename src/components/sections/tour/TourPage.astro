@@ -1,4 +1,5 @@
 ---
+import { contentModifiedAt } from '../../../lib/seo/content-dates';
 import Layout from '../../../layouts/Layout.astro';
 import LiquidWarpFilter from '../../ui/LiquidWarpFilter.astro';
 import TourHeader from './TourHeader.astro';
@@ -46,7 +47,7 @@ const trip = { ...(await tripNode(details)), mainEntityOfPage: reference(pageNod
 	pageType="WebPage"
 	mainEntity={reference(pageNodeIds(url).trip)}
 	graph={[trip]}
-	modifiedAt={details.updatedAt}
+	modifiedAt={contentModifiedAt('tours', details.updatedAt)}
 	breadcrumbs={[
 		{ name: 'Excursiones', path: routes.catalog },
 		{ name: details.destination.name, path: destinationHref(details.destination) },
