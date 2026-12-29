@@ -22,10 +22,10 @@ const itemClass = [
 ];
 const frameClass = count <= 3 ? 'aspect-[4/5] lg:aspect-auto lg:h-[26rem]' : undefined;
 const sizes = pair
-	? '(min-width: 1024px) 39rem, (min-width: 640px) 84vw, 146vw'
+	? '(min-width: 1024px) 39rem, (min-width: 640px) 50vw, min(20rem, calc(78vw - 1.56rem))'
 	: count === 3
-		? '(min-width: 1024px) 39rem, (min-width: 768px) 71vw, (min-width: 640px) 79vw, 146vw'
-		: '(min-width: 1152px) 43rem, (min-width: 1024px) 62vw, (min-width: 768px) 71vw, (min-width: 640px) 79vw, 146vw';
+		? '(min-width: 1024px) 39rem, (min-width: 768px) 38vw, (min-width: 640px) 42vw, min(20rem, calc(78vw - 1.56rem))'
+		: undefined;
 ---
 
 <PageSection id="excursiones" title={toursTitle}>

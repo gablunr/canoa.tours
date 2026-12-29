@@ -25,9 +25,12 @@ const { href, name, badge, fromPrice, details, links, image, class: className } 
 				src={image}
 				alt=""
 				formats={['avif', 'webp']}
-				widths={[480, 720, 960, 1280, 1600]}
+				width={1200}
+				height={900}
+				fit="cover"
+				widths={[480, 640, 800, 960, 1200]}
 				pictureAttributes={{ class: 'absolute inset-0 -z-10' }}
-				sizes="(min-width: 1152px) 23rem, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+				sizes="(min-width: 1152px) 23rem, (min-width: 1024px) 33vw, (min-width: 640px) calc(50vw - 2.25rem), calc(100vw - 4.5rem)"
 				class="size-full object-cover saturate-150 contrast-105 transition-transform duration-700 ease-smooth group-hover:scale-105"
 			/>
 		)}

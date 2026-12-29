@@ -1,0 +1,25 @@
+---
+import type { GetImageResult } from 'astro';
+
+interface Props {
+	cards: GetImageResult[];
+	wide: GetImageResult[];
+	fallback: GetImageResult;
+	sizes: string;
+	alt?: string;
+	class?: string;
+	imageClass?: string;
+}
+
+const { cards, wide, fallback, sizes, alt = '', class: className, imageClass } = Astro.props;
+---
+
+<picture class={className} aria-hidden={alt ? undefined : 'true'}>
+	{cards.map((image) => (
+		<source media="(max-width: 1023px)" type={`image/${image.options.format}`} srcset={image.srcSet.attribute} sizes={sizes} />
+	))}
+	{wide.map((image) => (
+		<source type={`image/${image.options.format}`} srcset={image.srcSet.attribute} sizes={sizes} />
+	))}
+	<img src={fallback.src} {...fallback.attributes} alt={alt} class:list={['size-full object-cover', imageClass]} />
+</picture>
