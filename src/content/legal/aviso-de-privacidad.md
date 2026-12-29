@@ -51,11 +51,15 @@ Para saber en qué paso se interrumpe una reserva, registramos los pasos que alc
 
 Guardamos tu elección en este navegador durante 180 días. Puedes cambiarla en «Preferencias de analítica», al pie de la página. Si aceptas, guardamos en la pestaña un identificador aleatorio, la procedencia y, si los hay, códigos de campaña. La sesión caduca tras 30 minutos de inactividad. Al retirar tu permiso, dejamos de medir tu actividad y eliminamos los datos de analítica de la pestaña. Esto no afecta a tus reservas.
 
+## Diagnóstico de fallos
+
+Si aceptas la analítica, agrupamos fallos del navegador por categoría, página pública sin parámetros y tipo de dispositivo. Para gestionar las reservas y resolver problemas del servicio también contamos las incidencias del servidor. Si las alertas están activadas, podemos enviar la categoría del fallo por correo al equipo de Canoa, sin adjuntar los datos de tu reserva ni de pago. Conservamos estos recuentos hasta 12 meses.
+
 ## Cuánto tiempo los conservamos
 
 Guardamos los datos de tus reservas mientras las gestionamos y después durante los plazos que exigen las leyes contables y fiscales. Las conversaciones de soporte las conservamos mientras sean útiles para atenderte.
 
-Cada día eliminamos los datos detallados de navegación y rendimiento de más de 35 días y las estadísticas agrupadas de más de 12 meses. Los datos de campaña ya asociados a una reserva siguen los plazos de esa reserva.
+Cada día eliminamos los datos detallados de navegación y rendimiento de más de 35 días y las estadísticas agrupadas de más de 12 meses. Durante un máximo de 12 meses conservamos también el día y las dimensiones de origen vinculadas a la reserva para corregir los informes si cambia su estado. Los datos de campaña ya asociados a una reserva siguen los plazos de esa reserva.
 
 ## Tus derechos
 
