@@ -43,7 +43,7 @@ const field = (name: keyof NonNullable<Props['amounts']>) => marker('field', nam
 					</a>
 				</h3>
 				<p class="mt-1 text-[13px] leading-[1.4] text-pretty text-muted sm:text-sm lg:hidden">
-					{row.days} <span aria-hidden="true">·</span> {duration}
+					{row.days}, {duration.toLocaleLowerCase('es')}
 				</p>
 				<p class="mt-1.5 hidden text-[15px] leading-snug text-pretty text-secondary sm:block">{text}</p>
 			</div>
