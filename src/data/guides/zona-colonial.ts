@@ -26,22 +26,31 @@ export function reviseZonaColonial(content: GuideContent): GuideContent {
 				return {
 					...section,
 					blocks: [
-						paragraph('Si solo tienes **una hora**, empieza en el parque Colón. Rodea la Catedral, camina hasta la calle Las Damas y sigue hacia la plaza de España para ver el Alcázar. Deja las visitas por dentro para cuando tengas una mañana entera.'),
-						paragraph('El **Alcázar de Colón** fue la casa de Diego Colón y María de Toledo. Desde la plaza de España se ven las dos galerías de arcos de la fachada. Si quieres entrar al museo, comprueba los horarios antes de salir.'),
-						paragraph('En la **calle Las Damas**, busca la entrada a la Fortaleza Ozama. Si te interesa la historia militar de la ciudad, puedes comprar una entrada para recorrerla por tu cuenta.'),
-						paragraph('La **Catedral Primada de América** está junto al parque Colón. La fachada que da al parque es lateral. Para ver la portada principal, dobla la esquina hacia la calle Arzobispo Meriño.'),
-						paragraph('Al otro lado del parque empieza el tramo peatonal de la **calle El Conde**, con cafés y tiendas de ámbar y larimar. Si caminas hasta la Puerta del Conde, llegarás al lugar donde se proclamó la independencia dominicana en 1844.'),
+						paragraph('El paseo del mapa es de ida. Si tienes **una hora**, sigue las tres primeras paradas y termina en el parque Colón. Con media hora más puedes seguir por El Conde. Si tienes que volver a la plaza de España, reserva tiempo para desandar el camino.'),
+						paragraph('**Plaza de España.** Aléjate unos pasos del Alcázar de Colón hasta que veas los dos pisos de arcos en una sola mirada. Fue la casa de Diego Colón y María de Toledo. Si te apetece entrar, empieza aquí la mañana y consulta antes el horario del museo.'),
+						paragraph('**Calle Las Damas.** Baja desde la plaza y, a la altura de la calle Las Mercedes, busca la fachada de ladrillo de la [Capilla de los Remedios](https://es.godominicanrepublic.com/que-hacer/capilla-de-los-remedios). Es fácil pasar de largo si vas mirando el mapa. Sigue por Las Damas hasta la entrada de la Fortaleza Ozama.'),
+						paragraph('**Parque Colón y Catedral Primada.** Desde el parque ves un costado de la Catedral. Dale la vuelta por la calle Arzobispo Meriño para ver la portada principal. Si vas con niños, el parque es un buen sitio para hacer una pausa antes del último tramo.'),
+						paragraph('**Calle El Conde.** A la altura del parque puedes tomar la peatonal hacia la Puerta del Conde, donde se proclamó la independencia dominicana en 1844. Si prefieres sentarte a tomar un café, quédate cerca del parque y termina el paseo allí.'),
+						paragraph('**¿Qué puedes ver gratis?** Las plazas, las calles y las fachadas de este recorrido. Las visitas al interior del Alcázar, la Fortaleza y la Catedral requieren entrada. Elige una de las tres si quieres recorrerla con calma.'),
 					],
 				};
 			case 'Qué entra en la Clásica y qué suma la VIP':
 				return {
 					...section,
 					blocks: [
-						paragraph(`Las dos [excursiones a Santo Domingo desde Punta Cana](${href}) incluyen la entrada a Los Tres Ojos y el almuerzo. Elige según los monumentos que quieras ver por dentro.`),
-						paragraph(`La **${classicLink}** cuesta desde ${formatPrice(classic.price)} por persona. Viajas en autobús, ves el Alcázar y la Catedral por fuera y almuerzas en un buffet dominicano. Las bebidas del almuerzo se pagan aparte.`),
-						paragraph(`La **${vipLink}** cuesta desde ${formatPrice(vip.price)} por persona. Compartes el minibús con un grupo de hasta ${santoVipPassengers} personas. Entras al Alcázar y a la Catedral y almuerzas en un restaurante con una bebida incluida.`),
-						paragraph(santoFamilyFare),
-						paragraph(`La recogida está incluida en Bávaro y Arena Gorda. Si te alojas en otra zona, [compara el precio desde tu hotel](${href}#comparar).`),
+						paragraph(`Las dos [excursiones a Santo Domingo desde Punta Cana](${href}) incluyen Los Tres Ojos, un paseo con guía y el almuerzo. Si disfrutas más callejeando, la **${classicLink}** cuesta desde ${formatPrice(classic.price)} por persona. Si quieres visitar el Alcázar y la Catedral por dentro, la **${vipLink}** cuesta desde ${formatPrice(vip.price)} por persona.`),
+						{
+							type: 'table' as const,
+							head: ['En la excursión', 'Clásica', 'VIP'],
+							rows: [
+								['Alcázar y Catedral', 'Por fuera', 'Visita guiada interior'],
+								['Transporte', 'Autobús', `Minibús compartido, hasta ${santoVipPassengers} personas`],
+								['Almuerzo', 'Buffet, bebidas aparte', 'Restaurante con una bebida'],
+								['Anticipo por persona', formatPrice(classic.deposit), formatPrice(vip.deposit)],
+							],
+						},
+						paragraph('El anticipo se descuenta del precio de la excursión. El resto puedes pagarlo el día de la salida.'),
+						paragraph(`${santoFamilyFare} La recogida está incluida en Bávaro y Arena Gorda. Para saber cuánto pagará tu grupo, [compara el precio desde tu hotel](${href}#comparar).`),
 					],
 				};
 			case 'Cuánto se camina y cómo va el día':
@@ -49,7 +58,8 @@ export function reviseZonaColonial(content: GuideContent): GuideContent {
 					...section,
 					blocks: [
 						paragraph('El paseo con guía cubre unos **2 km a pie**. Hay tramos de adoquines irregulares. Los Tres Ojos queda al otro lado del río Ozama y se visita antes de empezar a caminar por la Zona Colonial.'),
-						paragraph('El programa habitual deja **unas cinco horas en la Zona Colonial**, de 11:00 a 16:00. Después del paseo y del almuerzo, tanto en la Clásica como en la VIP tienes una hora y media para recorrer El Conde por tu cuenta. Si quieres visitar un museo, pregunta antes dónde y a qué hora se reúne el grupo.'),
+						paragraph('El horario habitual deja **unas cinco horas en la Zona Colonial**. El paseo empieza hacia las 11:00 y el almuerzo es sobre las 13:00. En ambas excursiones, el tiempo libre suele ir de las 14:30 a las 16:00.'),
+						paragraph('Esos 90 minutos después de comer coinciden con la duración del mapa, pero ya habrás recorrido buena parte del centro con el guía. Aprovecha para volver al rincón que te gustó o pasear por El Conde. Antes de separarte del grupo, confirma el punto de encuentro y calcula la vuelta hasta allí.'),
 						paragraph(`Desde Punta Cana, calcula **${santoDurationLabel(classic)}**. En la Clásica te recogemos entre las ${clockLabel(classic.pickupFrom)} y las ${clockLabel(classic.pickupTo)}. La vuelta al hotel suele ser hacia las ${clockLabel(classic.returnAt)}, según el tráfico.`),
 					],
 				};
@@ -65,7 +75,7 @@ export function reviseZonaColonial(content: GuideContent): GuideContent {
 				return {
 					...section,
 					blocks: [
-						paragraph(`La Clásica sale ${scheduleWhen(classic.days)}. La VIP sale ${scheduleWhen(vip.days)}. Consulta las plazas para tu fecha antes de organizar el resto del viaje.`),
+						paragraph(`La Clásica sale ${scheduleWhen(classic.days)} y la VIP, ${scheduleWhen(vip.days)}. Si solo tienes un día libre, consulta las plazas en la ficha de la excursión antes de organizar el resto del viaje.`),
 						paragraph('Si vas por libre, confirma los horarios de los museos y el acceso turístico a la Catedral, sobre todo los días de culto. Si viajas con el grupo y te interesa especialmente una visita interior, pregunta por posibles cierres antes de reservar.'),
 						paragraph('En [cómo reservar]({{howToBookHref}}) puedes ver los pasos para elegir la fecha y el hotel. Si tus planes pueden cambiar, revisa las [condiciones del seguro de cancelación]({{cancellationsHref}}).'),
 					],
@@ -76,7 +86,7 @@ export function reviseZonaColonial(content: GuideContent): GuideContent {
 	});
 
 	return {
-		answer: 'Empieza en la plaza de España, baja por Las Damas y pasa por la Catedral antes de recorrer El Conde. Si vienes de excursión desde Punta Cana, pasarás unas cinco horas en el casco histórico, con el almuerzo y el paseo por El Conde incluidos.',
+		answer: 'En 90 minutos puedes ver por fuera el Alcázar de Colón, la Fortaleza Ozama y la Catedral Primada, y terminar en la Puerta del Conde. Si quieres entrar a los monumentos, reserva la mañana. Desde Punta Cana, cuenta con un día completo para la excursión.',
 		sections,
 		tour: content.tour && {
 			...content.tour,
@@ -85,6 +95,12 @@ export function reviseZonaColonial(content: GuideContent): GuideContent {
 		faqs: content.faqs.map((faq) => {
 			if (faq.question.startsWith('¿Cuánto tiempo hace falta')) {
 				return { ...faq, answer: 'Para un paseo por las calles y plazas calcula una hora y media. Si quieres entrar a la Catedral y visitar el Alcázar, dedica la mañana entera y comprueba los horarios de cada lugar.' };
+			}
+			if (faq.question.startsWith('¿Hay que pagar entrada')) {
+				return {
+					...faq,
+					answer: 'Pasear por las calles y plazas es gratis. La VIP incluye las entradas al Alcázar de Colón y a la Catedral. En la Clásica ves ambos edificios desde fuera. Si vas por libre, compra las entradas de los lugares que quieras visitar.',
+				};
 			}
 			if (faq.question.includes('silla de ruedas')) {
 				return {
