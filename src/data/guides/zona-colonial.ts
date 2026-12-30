@@ -38,8 +38,8 @@ export function reviseZonaColonial(content: GuideContent): GuideContent {
 					...section,
 					blocks: [
 						paragraph(`Las dos [excursiones a Santo Domingo desde Punta Cana](${href}) incluyen la entrada a Los Tres Ojos y el almuerzo. Elige según los monumentos que quieras ver por dentro.`),
-						paragraph(`**${classicLink}** · Desde ${formatPrice(classic.price)} por persona. Viajas en autobús, ves el Alcázar y la Catedral por fuera y almuerzas en un buffet dominicano. Las bebidas del almuerzo se pagan aparte.`),
-						paragraph(`**${vipLink}** · Desde ${formatPrice(vip.price)} por persona. Compartes el minibús con un grupo de hasta ${santoVipPassengers} personas. Entras al Alcázar y a la Catedral y almuerzas en un restaurante con una bebida incluida.`),
+						paragraph(`La **${classicLink}** cuesta desde ${formatPrice(classic.price)} por persona. Viajas en autobús, ves el Alcázar y la Catedral por fuera y almuerzas en un buffet dominicano. Las bebidas del almuerzo se pagan aparte.`),
+						paragraph(`La **${vipLink}** cuesta desde ${formatPrice(vip.price)} por persona. Compartes el minibús con un grupo de hasta ${santoVipPassengers} personas. Entras al Alcázar y a la Catedral y almuerzas en un restaurante con una bebida incluida.`),
 						paragraph(santoFamilyFare),
 						paragraph(`La recogida está incluida en Bávaro y Arena Gorda. Si te alojas en otra zona, [compara el precio desde tu hotel](${href}#comparar).`),
 					],
@@ -50,7 +50,7 @@ export function reviseZonaColonial(content: GuideContent): GuideContent {
 					blocks: [
 						paragraph('El paseo con guía cubre unos **2 km a pie**. Hay tramos de adoquines irregulares. Los Tres Ojos queda al otro lado del río Ozama y se visita antes de empezar a caminar por la Zona Colonial.'),
 						paragraph('El programa habitual deja **unas cinco horas en la Zona Colonial**, de 11:00 a 16:00. Después del paseo y del almuerzo, tanto en la Clásica como en la VIP tienes una hora y media para recorrer El Conde por tu cuenta. Si quieres visitar un museo, pregunta antes dónde y a qué hora se reúne el grupo.'),
-						paragraph(`**Duración desde Punta Cana · ${santoDurationLabel(classic)}**. En la Clásica te recogemos entre las ${clockLabel(classic.pickupFrom)} y las ${clockLabel(classic.pickupTo)}. La vuelta al hotel suele ser hacia las ${clockLabel(classic.returnAt)}, según el tráfico.`),
+						paragraph(`Desde Punta Cana, calcula **${santoDurationLabel(classic)}**. En la Clásica te recogemos entre las ${clockLabel(classic.pickupFrom)} y las ${clockLabel(classic.pickupTo)}. La vuelta al hotel suele ser hacia las ${clockLabel(classic.returnAt)}, según el tráfico.`),
 					],
 				};
 			case 'Qué ropa llevar para la Catedral y el calor':

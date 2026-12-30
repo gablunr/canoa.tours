@@ -1,6 +1,6 @@
 import { formatPrice } from '../../lib/format';
 import { inlineMarkdown } from '../../lib/guides/inline-markdown';
-import { baptismPrice, catalinaFlightNote, divingPricesFromBavaro } from '../tours/catalina';
+import { baptismPrice, catalinaFlightNote, divingPricesFromBavaro, sharedBoatAnswer } from '../tours/catalina';
 import { destinationHref } from '../tours/destinations';
 import { scheduleLabel, tourDetails, tourDetailsHref } from '../tours/tours';
 import type { GuideContent } from './guide-content';
@@ -29,9 +29,9 @@ export function reviseCatalina(content: GuideContent): GuideContent {
 						type: 'table',
 						head: ['Tu plan', 'Qué haces en el agua', 'Precio sin traslado'],
 						rows: [
-							['Snorkel', 'Una parada en El Acuario con máscara, tubo y chaleco.', formatPrice(snorkel.price) + ' por adulto'],
+							['Snorkel', 'Una hora y media en El Acuario con máscara, tubo y chaleco.', formatPrice(snorkel.price) + ' por adulto'],
 							['Bautismo', 'Instrucción y dos inmersiones adaptadas a principiantes.', baptism ? formatPrice(baptism) + ' por adulto' : 'Consulta la tarifa por WhatsApp'],
-							['Buceo con certificado PADI', 'Dos inmersiones con instructor en El Muro y El Acuario.', formatPrice(dive.price) + ' por persona'],
+							['Buceo con certificado PADI', 'Dos inmersiones con instructor en El Muro (La Pared) y El Acuario.', formatPrice(dive.price) + ' por persona'],
 						],
 					},
 					...(pickup ? [paragraph(pickup)] : []),
@@ -56,9 +56,9 @@ export function reviseCatalina(content: GuideContent): GuideContent {
 				],
 			},
 			{
-				title: '¿Y si uno quiere bucear y el otro hacer snorkel?',
+				title: '¿Vamos en el mismo barco si uno bucea y el otro hace snorkel?',
 				blocks: [
-					paragraph('Que las dos excursiones salgan del río Cumayasa no garantiza que compartan barco ni que coincidan en la playa. Antes de hacer dos reservas, [dinos tu fecha y cuántos van a cada actividad]({{contactHref}}) para confirmar los traslados y el punto de encuentro.'),
+					paragraph(sharedBoatAnswer),
 				],
 			},
 			{
@@ -85,7 +85,7 @@ export function reviseCatalina(content: GuideContent): GuideContent {
 			},
 			{
 				question: '¿Cuánto dura cada parada en el agua?',
-				answer: 'Entre una parada y otra también hay que embarcar, desplazarse y preparar el equipo. Si necesitas saber cuántos minutos estarás en el agua, consulta al centro para tu fecha.',
+				answer: 'La parada de snorkel en El Acuario dura alrededor de una hora y media. Para saber cuánto dura cada inmersión de buceo, consulta al centro antes de reservar.',
 			},
 			{
 				question: '¿Qué debo llevar a Isla Catalina?',

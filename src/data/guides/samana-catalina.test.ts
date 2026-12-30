@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { tourDetails, type TourDetails } from '../tours/tours';
+import { sharedBoatAnswer } from '../tours/catalina';
+import { reviseZonaColonial } from './zona-colonial';
 import { reviseCatalina } from './catalina';
 import { reviseSamana } from './samana';
 
@@ -31,7 +33,7 @@ function trip(productKey: string, returnAt: string, price: number) {
 	} as unknown as TourDetails;
 }
 
-describe('Guías de Samaná y Catalina', () => {
+describe('Guías de Samaná, Catalina y Santo Domingo', () => {
 	beforeEach(() => {
 		tourDetails.length = 0;
 	});
@@ -65,11 +67,23 @@ describe('Guías de Samaná y Catalina', () => {
 		const snorkel = { ...trip('isla-catalina/snorkel', '17:30', 65), childPrice: { amount: 47, fromAge: 3, toAge: 11 } };
 		tourDetails.push(dive, snorkel);
 		const content = JSON.stringify(reviseCatalina(original));
+		expect(content).toContain(sharedBoatAnswer);
+		expect(content).toContain('La parada de snorkel en El Acuario dura alrededor de una hora y media');
 		expect(content).toContain('US$47');
 		expect(content).toContain('US$130 por adulto');
 		expect(content).toContain('PADI cuesta US$130 y el bautismo, US$140');
 		expect(content).not.toContain('Consulta la tarifa por WhatsApp');
 		expect(content).toContain('10 y los 11 años');
 		for (const tour of tourDetails) expect(content).toContain('/' + tour.productKey);
+	});
+
+	it('integra el precio y la duración de Santo Domingo en el texto', () => {
+		tourDetails.push(trip('santo-domingo/clasica', '18:00', 79), trip('santo-domingo/vip', '18:00', 109));
+		const sections = ['Qué entra en la Clásica y qué suma la VIP', 'Cuánto se camina y cómo va el día'].map(title => ({ title, blocks: [] }));
+		const content = JSON.stringify(reviseZonaColonial({ ...original, sections }));
+		expect(content).toContain('cuesta desde US$79');
+		expect(content).toContain('cuesta desde US$109');
+		expect(content).toContain('12–13 h');
+		expect(content).not.toContain('·');
 	});
 });
