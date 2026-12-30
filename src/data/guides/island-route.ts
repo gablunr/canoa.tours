@@ -11,3 +11,6 @@ export const islandItineraryLinks: Partial<Record<string, string>> = {
 	'isla-catalina/snorkel': 'La piscina natural de Saona y el arrecife de Catalina, ¿qué cambia?',
 	'isla-catalina/buceo': '¿Saona o Catalina si solo uno de los dos quiere bucear?',
 };
+
+export const islandGuideTitle = '¿Isla Saona o Isla Catalina? Cuál elegir desde Punta Cana';
+export const islandGuideReadingMinutes = 7;

@@ -41,12 +41,12 @@ export interface GuideContent {
 
 export const guideContents: Record<string, GuideContent> = Object.fromEntries(publishedGuideRows.map((row) => {
 	const content = renderGuideContent(row);
-	if (needsSamanaUpdate(row.slug, row.updatedAt)) return [row.slug, reviseSamana(content)];
-	if (row.slug === fiestaGuideSlug && row.updatedAt < fiestaContentDate) return [row.slug, reviseFiesta(content)];
-	if (row.slug === 'snorkel-o-buceo-en-isla-catalina' && row.updatedAt < catalinaContentDate) return [row.slug, reviseCatalina(content)];
-	if (row.slug === planningSlug && row.updatedAt < adventureContentDate) return [row.slug, revisePlanning(content, itineraryGuides)];
-	if (row.slug === buggyGuideSlug && row.updatedAt < adventureContentDate) return [row.slug, reviseBuggyGuide(content)];
-	if (needsZonaColonialUpdate(row.slug, row.updatedAt)) return [row.slug, reviseZonaColonial(content)];
+	if (needsSamanaUpdate(row.slug, row.contentUpdatedAt)) return [row.slug, reviseSamana(content)];
+	if (row.slug === fiestaGuideSlug && row.contentUpdatedAt < fiestaContentDate) return [row.slug, reviseFiesta(content)];
+	if (row.slug === 'snorkel-o-buceo-en-isla-catalina' && row.contentUpdatedAt < catalinaContentDate) return [row.slug, reviseCatalina(content)];
+	if (row.slug === planningSlug && row.contentUpdatedAt < adventureContentDate) return [row.slug, revisePlanning(content, itineraryGuides)];
+	if (row.slug === buggyGuideSlug && row.contentUpdatedAt < adventureContentDate) return [row.slug, reviseBuggyGuide(content)];
+	if (needsZonaColonialUpdate(row.slug, row.contentUpdatedAt)) return [row.slug, reviseZonaColonial(content)];
 	if (row.slug === 'que-llevar-a-isla-saona') {
 		const reef = itineraryGuides['isla-catalina'];
 		const equipment = content.sections.find((section) => section.title === 'Qué cambia según la excursión que elijas');

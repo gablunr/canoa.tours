@@ -1,6 +1,6 @@
 ---
 import { ChevronDown, ExternalLink, ImageOff, ImageUp } from '@lucide/astro';
-import { guidePathPrefix, guideSiloOptions, type EditableGuide } from './guide-data';
+import { guideIntentOptions, guidePathPrefix, guideSiloOptions, type EditableGuide } from './guide-data';
 import { glassButton, surfacePanel } from '../glass-classes';
 
 interface Props {
@@ -50,7 +50,7 @@ const selectChevron = 'pointer-events-none absolute right-3 bottom-3 text-muted'
 					<input type="checkbox" name="featured" checked={guide.featured} class="mt-0.5 size-5 shrink-0 cursor-pointer accent-primary" />
 					<span class="text-sm leading-relaxed">
 						<span class="block font-medium text-primary">Destacada</span>
-						<span class="block text-muted">Sale la primera en Guías de viaje. Solo puede haber una.</span>
+						<span class="block text-muted">Sustituye a la destacada actual. Si ninguna está marcada, se muestra Saona o Catalina.</span>
 					</span>
 				</label>
 				<button
@@ -64,8 +64,17 @@ const selectChevron = 'pointer-events-none absolute right-3 bottom-3 text-muted'
 		</details>
 
 		<details class={panel} open>
-			<summary class={panelSummary}>Dirección<ChevronDown size={16} stroke-width={1.75} class={panelChevron} aria-hidden="true" /></summary>
+			<summary class={panelSummary}>Organización<ChevronDown size={16} stroke-width={1.75} class={panelChevron} aria-hidden="true" /></summary>
 			<div class={panelBody}>
+				<div class="relative">
+					<label for="field-intent" class={label}>Intención de búsqueda</label>
+					<select id="field-intent" name="intent" required class={select}>
+						{guideIntentOptions.map((option) => (
+							<option value={option.value} selected={option.value === guide.intent}>{option.label}</option>
+						))}
+					</select>
+					<ChevronDown size={16} stroke-width={1.75} class={selectChevron} aria-hidden="true" />
+				</div>
 				<div class="relative">
 					<label for="field-silo" class={label}>Destino</label>
 					<select id="field-silo" name="silo" required class={select} data-silo-select>

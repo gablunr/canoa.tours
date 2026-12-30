@@ -5,9 +5,10 @@ export function initGuidesPage(root: HTMLElement) {
 	const dialog = root.querySelector<HTMLDialogElement>('[data-new-guide-dialog]');
 	const form = dialog?.querySelector<HTMLFormElement>('[data-new-guide-form]');
 	const titleInput = form?.querySelector<HTMLInputElement>('[data-title-input]');
+	const intentSelect = form?.querySelector<HTMLSelectElement>('[data-intent-select]');
 	const siloSelect = form?.querySelector<HTMLSelectElement>('[data-silo-select]');
 	const slugInput = form?.querySelector<HTMLInputElement>('[data-slug-input]');
-	if (!dialog || !form || !titleInput || !siloSelect || !slugInput) return;
+	if (!dialog || !form || !titleInput || !intentSelect || !siloSelect || !slugInput) return;
 
 	const submitButton = form.querySelector<HTMLButtonElement>('[data-new-guide-submit]');
 	const errorMessage = form.querySelector<HTMLElement>('[data-new-guide-error]');
@@ -55,6 +56,7 @@ export function initGuidesPage(root: HTMLElement) {
 			title: titleInput.value.trim(),
 			slug: slugInput.value.trim(),
 			silo: siloSelect.value,
+			intent: intentSelect.value,
 		});
 		if (error) {
 			showMessage(errorMessage, actionErrorMessage(error));

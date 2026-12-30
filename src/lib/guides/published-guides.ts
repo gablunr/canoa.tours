@@ -8,6 +8,8 @@ import { withRetries } from '../supabase/retry';
 export interface PublishedGuideRow {
 	slug: string;
 	silo: string;
+	intent: string | null;
+	contentUpdatedAt: Date;
 	title: string;
 	description: string;
 	image: RemoteImage;
@@ -25,12 +27,16 @@ export interface PublishedGuideRow {
 
 async function loadPublishedGuideRows(): Promise<PublishedGuideRow[]> {
 	const supabase = createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, { auth: { persistSession: false } });
-	const { data, error } = await supabase
-		.from('guides')
-		.select('slug, silo, title, description, image_path, image_alt, reading_minutes, featured, answer, sections, faqs, tour_note, published_at, updated_at, product:products(key)')
-		.eq('locale', 'es')
-		.eq('status', 'published')
-		.order('published_at', { ascending: false });
+	const columns = 'slug, silo, title, description, image_path, image_alt, reading_minutes, featured, answer, sections, faqs, tour_note, published_at, updated_at, product:products(key)';
+	const load = (legacy = false) => {
+		const guides = supabase.from('guides');
+		return (legacy ? guides.select(columns) : guides.select(`${columns}, search_intent, content_updated_at`))
+			.eq('locale', 'es')
+			.eq('status', 'published')
+			.order('published_at', { ascending: false });
+	};
+	const result = await load();
+	const { data, error } = result.error?.code === '42703' || result.error?.code === 'PGRST204' ? await load(true) : result;
 	if (error) throw error;
 
 	const rows = (data ?? []).filter((row) => row.image_path);
@@ -38,6 +44,8 @@ async function loadPublishedGuideRows(): Promise<PublishedGuideRow[]> {
 		rows.map(async (row) => ({
 			slug: row.slug,
 			silo: row.silo,
+			intent: 'search_intent' in row && typeof row.search_intent === 'string' ? row.search_intent : null,
+			contentUpdatedAt: new Date('content_updated_at' in row && typeof row.content_updated_at === 'string' ? row.content_updated_at : row.updated_at),
 			title: row.title,
 			description: row.description,
 			image: await remoteMediaImage(row.image_path ?? ''),

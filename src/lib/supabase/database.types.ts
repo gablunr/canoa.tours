@@ -362,6 +362,7 @@ export type Database = {
         Row: {
           answer: string | null
           author_user_id: string | null
+          content_updated_at: string | null
           created_at: string
           description: string
           faqs: Json
@@ -372,6 +373,7 @@ export type Database = {
           locale: Database["public"]["Enums"]["site_locale"]
           published_at: string | null
           reading_minutes: number | null
+          search_intent: string | null
           sections: Json
           silo: string
           slug: string
@@ -385,6 +387,7 @@ export type Database = {
         Insert: {
           answer?: string | null
           author_user_id?: string | null
+          content_updated_at?: string | null
           created_at?: string
           description: string
           faqs?: Json
@@ -395,6 +398,7 @@ export type Database = {
           locale?: Database["public"]["Enums"]["site_locale"]
           published_at?: string | null
           reading_minutes?: number | null
+          search_intent?: string | null
           sections?: Json
           silo: string
           slug: string
@@ -408,6 +412,7 @@ export type Database = {
         Update: {
           answer?: string | null
           author_user_id?: string | null
+          content_updated_at?: string | null
           created_at?: string
           description?: string
           faqs?: Json
@@ -418,6 +423,7 @@ export type Database = {
           locale?: Database["public"]["Enums"]["site_locale"]
           published_at?: string | null
           reading_minutes?: number | null
+          search_intent?: string | null
           sections?: Json
           silo?: string
           slug?: string

@@ -1,4 +1,5 @@
-import { islandGuideDate, islandGuideSlug } from './island-route';
+import { guideIntentFor, guideIntents, type GuideIntent } from './intents';
+import { islandGuideDate, islandGuideSlug, islandGuideTitle, islandGuideReadingMinutes } from './island-route';
 import saona from '../../assets/images/islas/saona.jpg';
 import { fiestaGuideSlug } from './fiesta';
 import { samanaGuideSlug } from './samana';
@@ -14,6 +15,7 @@ import { routes } from '../site/routes';
 export type GuideSilo = DestinationId | 'general';
 
 export interface Guide {
+	intent: GuideIntent;
 	slug: string;
 	silo: GuideSilo;
 	title: string;
@@ -36,13 +38,12 @@ export interface GuideGroup {
 }
 
 export const guidesIntro =
-	'Planifica tus días en Punta Cana, descubre qué llevar a Isla Saona y compara el snorkel y el buceo en Catalina antes de elegir excursión.';
+	'Organiza tus días en Punta Cana, compara excursiones a Saona y Catalina y descubre qué llevar a cada salida con las guías de Canoa Tours.';
 
 const siloIds = new Set<string>(['general', ...destinations.map((destination) => destination.id)]);
 const isGuideSilo = (silo: string): silo is GuideSilo => siloIds.has(silo);
 
 const editorialDate = new Date('2026-12-28');
-
 
 const guideRevisions: Record<string, Date> = {
 	[planningSlug]: islandGuideDate,
@@ -96,6 +97,7 @@ export const guides: Guide[] = publishedGuideRows.flatMap((row) =>
 		? [
 				{
 					slug: row.slug,
+					intent: guideIntentFor(row.slug, row.intent),
 					silo: row.silo,
 					title: row.title,
 					description: row.description,
@@ -104,8 +106,8 @@ export const guides: Guide[] = publishedGuideRows.flatMap((row) =>
 					readingMinutes: row.readingMinutes,
 					publishedAt: row.publishedAt,
 					updatedAt: copy[row.slug] ? latestDate([row.updatedAt, editorialDate, guideRevisions[row.slug] ?? editorialDate]) : row.updatedAt,
-					featured: row.featured,
-					...(editorialDate > row.updatedAt && copy[row.slug]),
+					featured: Boolean(row.intent && row.featured),
+					...(editorialDate > row.contentUpdatedAt && copy[row.slug]),
 				},
 			]
 		: [],
@@ -113,18 +115,26 @@ export const guides: Guide[] = publishedGuideRows.flatMap((row) =>
 
 guides.unshift({
 	slug: islandGuideSlug,
+	intent: guideIntentFor(islandGuideSlug),
 	silo: 'general',
-	title: '¿Isla Saona o Isla Catalina? Cuál elegir desde Punta Cana',
+	title: islandGuideTitle,
 	seoTitle: 'Isla Saona o Isla Catalina, ¿cuál elegir desde Punta Cana?',
 	brandTitle: false,
 	description: '¿Tres playas y piscina natural o snorkel en el arrecife? Compara Saona VIP, First Class y Catamarán con Isla Catalina y calcula el precio desde tu hotel.',
 	image: saona,
 	imageAlt: 'Palmeras y agua transparente en Isla Saona',
-	readingMinutes: 7,
+	readingMinutes: islandGuideReadingMinutes,
 	publishedAt: islandGuideDate,
 	updatedAt: latestDate([islandGuideDate, ...tourDetails.filter((tour) => /^isla-(saona|catalina)\//.test(tour.productKey)).map((tour) => tour.updatedAt ?? islandGuideDate)]),
-	featured: true,
+	featured: !guides.some((guide) => guide.featured),
 });
+
+const directoryRevision = new Date('2026-12-30T21:41:00Z');
+for (const guide of guides) {
+	if (guide.slug in copy || guide.slug === islandGuideSlug) {
+		guide.updatedAt = latestDate([directoryRevision, guide.updatedAt ?? guide.publishedAt]);
+	}
+}
 
 export const guidesUpdatedAt = latestDate(guides.map((guide) => guide.updatedAt ?? guide.publishedAt));
 
@@ -155,7 +165,7 @@ export const guideReadingTime = (guide: Guide) => `${guide.readingMinutes} min d
 
 export const guideCountLabel = (count: number) => `${count} ${count === 1 ? 'guía' : 'guías'}`;
 
-export const featuredGuide: Guide | undefined = guides.find((guide) => guide.slug === islandGuideSlug) ?? guides.find((guide) => guide.featured) ?? guides[0];
+export const featuredGuide: Guide | undefined = guides.find((guide) => guide.featured) ?? guides[0];
 
 const siloOrder: GuideSilo[] = ['general', ...destinations.map((destination) => destination.id)];
 

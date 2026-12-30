@@ -1,3 +1,4 @@
+import { guideIntents } from '../data/guides/intents';
 import { islandGuideSlug } from '../data/guides/island-route';
 import { ActionError, defineAction } from 'astro:actions';
 import { z } from 'astro/zod';
@@ -27,6 +28,8 @@ const slug = z
 
 const silo = z.string().refine((value) => siloIds.includes(value), 'Elige un destino o «general».');
 
+const intent = z.string().refine((value) => guideIntents.some(({ id }) => id === value), 'Elige una intención de búsqueda.');
+
 const block = z.union([
 	z.object({ type: z.literal('paragraph'), text: text(1, 4000) }),
 	z.object({ type: z.literal('list'), items: z.array(text(1, 500)).min(1).max(30) }),
@@ -42,6 +45,7 @@ const guideFields = z.object({
 	title: text(5, 120),
 	slug,
 	silo,
+	intent,
 	description: z.string().trim().max(300).default(''),
 	imageAlt: z.string().trim().max(200).default(''),
 	answer: z.string().trim().max(1200).default(''),
@@ -64,9 +68,11 @@ type GuideRow = {
 	answer: string | null;
 	sections: Json;
 	published_at: string | null;
+	featured: boolean;
 };
 
 function failWithDbError(error: { code?: string } | null, fallback = 'No se pudo guardar la guía.'): never {
+	if (error?.code === 'PGRST204' || error?.code === '42703') throw new ActionError({ code: 'BAD_REQUEST', message: 'Falta actualizar la estructura de las guías en Supabase.' });
 	if (error?.code === '23505') throw new ActionError({ code: 'CONFLICT', message: 'Ya hay una guía con esa dirección. Elige otra.' });
 	console.error('guide action failed', error);
 	throw new ActionError({ code: 'BAD_REQUEST', message: fallback });
@@ -129,7 +135,7 @@ async function productIdByKey(key: string | null): Promise<string | null> {
 async function loadGuide(id: string): Promise<GuideRow> {
 	const { data, error } = await supabaseAdmin
 		.from('guides')
-		.select('id, status, title, description, image_path, image_alt, answer, sections, published_at')
+		.select('id, status, title, description, image_path, image_alt, answer, sections, published_at, featured')
 		.eq('id', id)
 		.maybeSingle();
 	if (error) failWithDbError(error, 'No pudimos cargar la guía.');
@@ -154,7 +160,7 @@ function assertPublishable(guide: GuideRow) {
 }
 
 async function clearOtherFeatured(id: string) {
-	const { error } = await supabaseAdmin.from('guides').update({ featured: false }).eq('featured', true).neq('id', id);
+	const { error } = await supabaseAdmin.from('guides').update({ featured: false }).eq('locale', 'es').eq('status', 'published').eq('featured', true).neq('id', id);
 	if (error) failWithDbError(error);
 }
 
@@ -166,14 +172,14 @@ async function removeImage(path: string | null) {
 
 export const guides = {
 	create: defineAction({
-		input: z.object({ title: text(5, 120), slug, silo }),
+		input: z.object({ title: text(5, 120), slug, silo, intent }),
 		handler: async (input, context) => {
 			const { userId } = requireStaff(context, guideEditors);
 			await assertRouteIsFree(input.silo, input.slug);
 
 			const { data, error } = await supabaseAdmin
 				.from('guides')
-				.insert({ title: input.title, slug: input.slug, silo: input.silo, description: '', author_user_id: userId })
+				.insert({ title: input.title, slug: input.slug, silo: input.silo, search_intent: input.intent, description: '', author_user_id: userId })
 				.select('id')
 				.single();
 			if (error) failWithDbError(error);
@@ -194,6 +200,7 @@ export const guides = {
 				title: fields.title,
 				slug: fields.slug,
 				silo: fields.silo,
+				search_intent: fields.intent,
 				description: fields.description,
 				image_alt: fields.imageAlt || null,
 				answer: fields.answer || null,
@@ -211,7 +218,7 @@ export const guides = {
 
 			const { error } = await supabaseAdmin.from('guides').update(changes).eq('id', id);
 			if (error) failWithDbError(error);
-			if (fields.featured) await clearOtherFeatured(id);
+			if (fields.featured && current.status === 'published') await clearOtherFeatured(id);
 
 			if (current.status === 'published') await triggerRebuild('Guía editada', userId);
 			return { guideId: id, readingMinutes: changes.reading_minutes };
@@ -265,6 +272,7 @@ export const guides = {
 				.eq('id', id);
 			if (error) failWithDbError(error);
 
+			if (current.featured) await clearOtherFeatured(id);
 			await triggerRebuild('Guía publicada', userId);
 			return { guideId: id };
 		},

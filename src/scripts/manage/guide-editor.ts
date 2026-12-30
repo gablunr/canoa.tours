@@ -324,6 +324,7 @@ export function initGuideEditor(root: HTMLElement) {
 			title: fieldValue('title'),
 			slug: fieldValue('slug'),
 			silo: fieldValue('silo'),
+			intent: fieldValue('intent'),
 			description: fieldValue('description'),
 			imageAlt: fieldValue('imageAlt'),
 			featured: featured instanceof HTMLInputElement && featured.checked,

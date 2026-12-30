@@ -3,7 +3,7 @@ import Dialog from '../../ui/dialog/Dialog.astro';
 import DialogButton from '../../ui/dialog/DialogButton.astro';
 import SelectField from '../../ui/form/SelectField.astro';
 import TextField from '../../ui/form/TextField.astro';
-import { guidePathPrefix, guideSiloOptions } from './guide-data';
+import { guideIntentOptions, guidePathPrefix, guideSiloOptions } from './guide-data';
 ---
 
 <Dialog size="lg" aria-labelledby="nueva-guia-titulo" data-new-guide-dialog>
@@ -12,7 +12,8 @@ import { guidePathPrefix, guideSiloOptions } from './guide-data';
 
 	<form class="mt-6 grid gap-5" data-new-guide-form>
 		<TextField label="Título" name="title" required minlength={5} maxlength={120} autocomplete="off" data-title-input />
-		<SelectField label="Destino" name="silo" options={guideSiloOptions} value="general" required hint="Las generales salen en Guías de viaje." data-silo-select />
+		<SelectField label="Intención de búsqueda" name="intent" options={guideIntentOptions} placeholder="Elige una intención" required data-intent-select />
+		<SelectField label="Destino" name="silo" options={guideSiloOptions} value="general" required data-silo-select />
 		<TextField
 			label="Dirección"
 			name="slug"
