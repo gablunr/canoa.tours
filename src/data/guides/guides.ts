@@ -55,15 +55,15 @@ const guideRevisions: Record<string, Date> = {
 const copy: Record<string, Partial<Pick<Guide, 'title' | 'seoTitle' | 'brandTitle' | 'description' | 'readingMinutes'>>> = {
 	[samanaGuideSlug]: {
 		title: 'Cómo es un día en Samaná desde Punta Cana',
-		description: 'La excursión dura de 12 a 13 horas. Descubre cuánto tiempo pasas en Cayo Levantado y cómo cambia el día si eliges la cascada El Limón o Montaña Redonda.',
-		readingMinutes: 4,
+		description: 'Compara un día de playa y miradores con la ruta a la cascada El Limón. Consulta tiempos de viaje, recogida y temporada de ballenas en Samaná.',
+		readingMinutes: 5,
 	},
 	[fiestaGuideSlug]: {
 		title: 'Qué llevar a Coco Bongo Punta Cana y a qué hora llegar',
 		seoTitle: 'Qué llevar a Coco Bongo Punta Cana y a qué hora ir',
 		brandTitle: false,
-		description: 'Para la sesión nocturna necesitas tener al menos 18 años. Lleva un documento vigente con foto y consulta cómo vestir y cuándo te recogen en el hotel.',
-		readingMinutes: 3,
+		description: 'Qué ropa ponerte, qué documento llevar y cómo elegir entrada para Coco Bongo Punta Cana. Revisa la recogida y el regreso al hotel antes de salir.',
+		readingMinutes: 4,
 	},
 	'snorkel-o-buceo-en-isla-catalina': {
 		seoTitle: '¿Snorkel o buceo en Isla Catalina?',
@@ -72,16 +72,17 @@ const copy: Record<string, Partial<Pick<Guide, 'title' | 'seoTitle' | 'brandTitl
 	},
 	[buggyGuideSlug]: {
 		description: 'Ponte ropa oscura y calzado cerrado. Si vas a Macao, lleva el traje de baño debajo. Consulta qué guardar en la mochila para cada ruta.',
-		readingMinutes: 2,
+		readingMinutes: 3,
 	},
 	[planningSlug]: {
 		seoTitle: '¿Cuántas excursiones hacer en Punta Cana en una semana?',
 		brandTitle: false,
-		description: 'Para una semana, combina dos excursiones de día completo con una o dos salidas cortas. Consulta los planes para 5, 7 y 10 días.',
-		readingMinutes: 4,
+		description: 'En una semana caben dos excursiones de día completo y una salida corta. Elige un plan para 5, 7 o 10 días y revisa qué días sale cada excursión.',
+		readingMinutes: 5,
 	},
 	'que-llevar-a-isla-saona': {
 		seoTitle: 'Qué llevar a Isla Saona en la mochila',
+		readingMinutes: 5,
 		description: 'Lleva el bañador puesto, toalla, protector solar biodegradable y efectivo en billetes pequeños. Consulta qué plásticos debes dejar en el hotel.',
 	},
 	[zonaColonialSlug]: {
@@ -129,10 +130,10 @@ guides.unshift({
 	featured: !guides.some((guide) => guide.featured),
 });
 
-const directoryRevision = new Date('2026-12-30T21:41:00Z');
+const guideEdition = new Date('2026-12-30T23:27:00Z');
 for (const guide of guides) {
 	if (guide.slug in copy || guide.slug === islandGuideSlug) {
-		guide.updatedAt = latestDate([directoryRevision, guide.updatedAt ?? guide.publishedAt]);
+		guide.updatedAt = latestDate([guideEdition, guide.updatedAt ?? guide.publishedAt]);
 	}
 }
 

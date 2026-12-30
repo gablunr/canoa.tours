@@ -13,4 +13,4 @@ export const islandItineraryLinks: Partial<Record<string, string>> = {
 };
 
 export const islandGuideTitle = '¿Isla Saona o Isla Catalina? Cuál elegir desde Punta Cana';
-export const islandGuideReadingMinutes = 7;
+export const islandGuideReadingMinutes = 10;
