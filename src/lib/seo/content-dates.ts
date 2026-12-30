@@ -2,7 +2,7 @@ const editorialRevisions = {
 	tours: '2026-12-29T23:57:19Z',
 	destinations: '2026-12-29T23:57:19Z',
 	home: '2026-12-29T23:57:19Z',
-	catalog: '2026-12-30T00:13:49Z',
+	catalog: '2026-12-30T19:47:38Z',
 	seaquarium: '2026-12-30T00:13:49Z',
 	about: '2026-12-29T23:57:19Z',
 	legal: '2026-12-28T22:57:47Z',

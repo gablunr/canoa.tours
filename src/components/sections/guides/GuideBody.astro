@@ -5,6 +5,8 @@ import TourCard from '../../ui/cards/TourCard.astro';
 import WhatsAppClosing from '../document/WhatsAppClosing.astro';
 import ZonaColonialWalk from './ZonaColonialWalk.astro';
 import { zonaColonialSlug } from '../../../data/guides/zona-colonial';
+import { islandGuideHref } from '../../../data/guides/island-route';
+import { planningSlug } from '../../../data/guides/planning';
 import GuideBlocks from './GuideBlocks.astro';
 import { destinationHref, findDestination } from '../../../data/tours/destinations';
 import type { GuideContent } from '../../../data/guides/guide-content';
@@ -19,6 +21,13 @@ interface Props {
 }
 
 const { guide, content } = Astro.props;
+
+const islandQuestions: Partial<Record<string, string>> = {
+	[planningSlug]: '¿Merece la pena visitar Saona y Catalina en el mismo viaje?',
+	'que-llevar-a-isla-saona': '¿Qué cambia si eliges Catalina en lugar de Saona?',
+	'snorkel-o-buceo-en-isla-catalina': '¿Qué diferencia hay entre el snorkel en Catalina y un baño en la piscina natural de Saona?',
+};
+const islandQuestion = islandQuestions[guide.slug];
 
 const anchorFor = (title: string) =>
 	title
@@ -86,10 +95,11 @@ const comparisonLabel = tourDestination && {
 			</div>
 
 			<div class="document-content">
-				{content.sections.map((section) => (
+				{content.sections.map((section, index) => (
 					<Fragment>
 						<h2 id={anchorFor(section.title)}>{section.title}</h2>
 						<GuideBlocks blocks={section.blocks} />
+						{index === 0 && islandQuestion && <p><a href={islandGuideHref}>{islandQuestion}</a></p>}
 					</Fragment>
 				))}
 			</div>

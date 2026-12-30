@@ -4,6 +4,7 @@ import UnderlineLink from '../../ui/UnderlineLink.astro';
 import { destinationHref } from '../../../data/tours/destinations';
 import { guideHref, itineraryGuides, siloGuides } from '../../../data/guides/guides';
 import { fiestaGuideSlug } from '../../../data/guides/fiesta';
+import { islandGuideHref, islandItineraryLinks } from '../../../data/guides/island-route';
 import { clockLabel, tourDetails, tourDetailsHref, type TourDetails } from '../../../data/tours/tours';
 
 interface Props {
@@ -11,6 +12,7 @@ interface Props {
 }
 
 const { details } = Astro.props;
+const islandComparison = islandItineraryLinks[details.productKey];
 const reefGuide = details.productKey === 'aventura/seaquarium' && itineraryGuides['isla-catalina'];
 const isFiesta = details.destination.id === 'fiesta';
 const isBoat = details.productKey === 'fiesta/party-boat';
@@ -49,6 +51,11 @@ const snorkel = isBoat && tourDetails.find((tour) => tour.productKey === 'isla-c
 			</li>
 		))}
 	</ol>
+	{islandComparison && (
+		<p class="mt-4 text-[15px] leading-relaxed text-pretty">
+			<a href={islandGuideHref} class="text-accent-strong underline underline-offset-4">{islandComparison}</a>
+		</p>
+	)}
 	{reefGuide && (
 		<p class="mt-4 text-[15px] leading-relaxed text-pretty text-secondary">
 			¿Prefieres nadar en el arrecife en vez de caminar con casco? Compara el <a href={reefGuide} class="text-accent-strong underline underline-offset-4">snorkel y el buceo en Isla Catalina</a>.

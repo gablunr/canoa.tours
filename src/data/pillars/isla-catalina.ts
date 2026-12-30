@@ -1,11 +1,15 @@
 import type { PillarContent } from './types';
+import { islandGuideDate, islandGuideHref, islandGuideSlug } from '../guides/island-route';
 import { baptismAnswer, catalinaContentDate, catalinaFlightNote, catalinaPrices, sharedBoatAnswer } from '../tours/catalina';
-import { departurePorts, fromPriceOf, guidePath, link, pillarPath, routes, tourPath, toursOf } from './kit';
+import { departurePorts, fromPriceOf, guidePath, isGuidePublished, link, pillarPath, routes, tourPath, toursOf } from './kit';
 
 const port = departurePorts.catalina.port;
 const tours = toursOf('isla-catalina');
 const snorkel = tours.find((tour) => tour.productKey === 'isla-catalina/snorkel');
 const dive = tours.find((tour) => tour.productKey === 'isla-catalina/buceo');
+const islandComparison = isGuidePublished(islandGuideSlug)
+	? ` Si prefieres pasar más tiempo en la arena, mira ${link(islandGuideHref, 'cómo se reparte el día en Catalina y en Saona')}.`
+	: '';
 
 export const pillar: PillarContent = {
 	seoTitle: 'Excursiones a Isla Catalina desde Punta Cana',
@@ -37,7 +41,7 @@ export const pillar: PillarContent = {
 			blocks: [
 				{
 					type: 'paragraph',
-					html: 'Al terminar el snorkel o las dos inmersiones desembarcas en la playa de Isla Catalina. Allí te espera un buffet dominicano y tienes tiempo para nadar o descansar en una tumbona.',
+					html: `Al terminar el snorkel o las dos inmersiones desembarcas en la playa de Isla Catalina. Allí te espera un buffet dominicano y tienes tiempo para nadar o descansar en una tumbona.${islandComparison}`,
 				},
 			],
 		},
@@ -91,5 +95,5 @@ export const pillar: PillarContent = {
 		text: 'Dinos tu fecha y si quieres hacer snorkel o buceo. Te confirmamos dónde embarcar y a qué hora llegar.',
 		whatsappMessage: 'Hola, quiero ir a Isla Catalina el [fecha] sin traslado desde el hotel. ¿Dónde y a qué hora tengo que presentarme?',
 	},
-	updatedAt: catalinaContentDate,
+	updatedAt: new Date(Math.max(catalinaContentDate.getTime(), islandGuideDate.getTime())),
 };

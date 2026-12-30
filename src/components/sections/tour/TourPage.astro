@@ -1,5 +1,6 @@
 ---
 import { contentModifiedAt } from '../../../lib/seo/content-dates';
+import { islandGuideDate, islandItineraryLinks } from '../../../data/guides/island-route';
 import Layout from '../../../layouts/Layout.astro';
 import LiquidWarpFilter from '../../ui/LiquidWarpFilter.astro';
 import TourHeader from './TourHeader.astro';
@@ -31,6 +32,7 @@ interface Props {
 }
 
 const { details, preview = false } = Astro.props;
+const tourRevision = islandItineraryLinks[details.productKey] && details.updatedAt < islandGuideDate ? islandGuideDate : details.updatedAt;
 const href = tourDetailsHref(details);
 const url = canonicalUrl(href);
 const faqs = tourFaqs(details);
@@ -47,7 +49,7 @@ const trip = { ...(await tripNode(details)), mainEntityOfPage: reference(pageNod
 	pageType="WebPage"
 	mainEntity={reference(pageNodeIds(url).trip)}
 	graph={[trip]}
-	modifiedAt={contentModifiedAt(details.productKey === 'aventura/seaquarium' ? 'seaquarium' : 'tours', details.updatedAt)}
+	modifiedAt={contentModifiedAt(details.productKey === 'aventura/seaquarium' ? 'seaquarium' : 'tours', tourRevision)}
 	breadcrumbs={[
 		{ name: 'Excursiones', path: routes.catalog },
 		{ name: details.destination.name, path: destinationHref(details.destination) },

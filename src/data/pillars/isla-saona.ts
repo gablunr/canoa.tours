@@ -1,4 +1,5 @@
 import { saonaContentDate, saonaPortDeadline, vipPassengers } from '../tours/saona';
+import { islandGuideDate, islandGuideHref, islandGuideSlug } from '../guides/island-route';
 import type { PillarContent } from './types';
 import {
 	clockLabel,
@@ -7,6 +8,7 @@ import {
 	formatPrice,
 	fromPriceOf,
 	guidePath,
+	isGuidePublished,
 	link,
 	pillarPath,
 	priceFromBavaro,
@@ -23,6 +25,9 @@ const firstClass = tours.find((tour) => tour.productKey === 'isla-saona/first-cl
 const privateBoat = tours.find((tour) => tour.productKey === 'isla-saona/privada');
 const bavaroPrices = tours.map(priceFromBavaro).filter((price) => price !== undefined);
 const tourCount = tours.length === 4 ? 'cuatro excursiones' : 'excursiones';
+const islandComparison = isGuidePublished(islandGuideSlug)
+	? ` Si te interesa el snorkel, ${link(islandGuideHref, 'compara las paradas de Saona y Catalina')}.`
+	: '';
 const vipDifference = vip && catamaran && vip.price > catamaran.price
 	? ` Sin traslado, son ${formatPrice(vip.price - catamaran.price)} más por adulto que en catamarán.`
 	: '';
@@ -69,8 +74,8 @@ export const pillar: PillarContent = {
 				{
 					type: 'paragraph',
 					html: catamaran
-						? `En la excursión en catamarán pasas unas tres o cuatro horas en la isla, incluido el almuerzo. La navegación de ida dura entre una hora y media y dos horas. El regreso en lancha incluye una parada en la piscina natural.`
-						: 'El tiempo de playa depende de las paradas de cada excursión. Consulta el itinerario de tu salida para saber cuánto tiempo tendrás para bañarte y almorzar.',
+						? `En la excursión en catamarán pasas unas tres o cuatro horas en la isla, incluido el almuerzo. La navegación de ida dura entre una hora y media y dos horas. El regreso en lancha incluye una parada en la piscina natural.${islandComparison}`
+						: `El tiempo de playa depende de las paradas de cada excursión. Consulta el itinerario de tu salida para saber cuánto tiempo tendrás para bañarte y almorzar.${islandComparison}`,
 				},
 				{
 					type: 'paragraph',
@@ -141,5 +146,5 @@ export const pillar: PillarContent = {
 		text: 'Dinos tu hotel, la fecha y cuántos viajan. Te ayudamos a elegir el barco y a calcular el precio con recogida o desde el puerto.',
 		whatsappMessage: 'Hola, quiero ir a Isla Saona el [fecha]. Somos [personas] y nos hospedamos en [hotel]. ¿Qué excursión nos recomiendan?',
 	},
-	updatedAt: saonaContentDate,
+	updatedAt: new Date(Math.max(saonaContentDate.getTime(), islandGuideDate.getTime())),
 };

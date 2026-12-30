@@ -3,6 +3,7 @@ import { whaleBadge } from '../../../data/tours/samana';
 import TourCard from '../../ui/cards/TourCard.astro';
 import UnderlineLink from '../../ui/UnderlineLink.astro';
 import { itineraryGuides } from '../../../data/guides/guides';
+import { islandGuideHref } from '../../../data/guides/island-route';
 import type { CatalogGroup } from '../../../data/tours/catalog';
 import { destinationHref, tourCountLabel, type DestinationId } from '../../../data/tours/destinations';
 import {
@@ -23,11 +24,12 @@ interface Props {
 
 const { destination, anchor, intro, tours } = Astro.props.group;
 const guideLabels: Partial<Record<DestinationId, string>> = {
+	'isla-saona': 'Comparar Isla Saona e Isla Catalina',
 	samana: 'Cómo es un día en Samaná',
 	'santo-domingo': 'Qué ver en la Zona Colonial en 90 minutos',
 	'isla-catalina': '¿Cuándo necesitas el PADI en Catalina?',
 };
-const guide = itineraryGuides[destination.id];
+const guide = destination.id === 'isla-saona' ? islandGuideHref : itineraryGuides[destination.id];
 const guideLabel = guideLabels[destination.id];
 const titleId = `${anchor}-title`;
 const pillarLabel = `Todo sobre ${destination.kind === 'place' ? destination.name : destinationToursTitle(destination).toLowerCase()}`;
