@@ -1,28 +1,103 @@
 ---
+import GuideDays from './GuideDays.astro';
+import GuideChecklist from './GuideChecklist.astro';
 import type { GuideBlock } from '../../../data/guides/guide-content';
 
 interface Props {
 	blocks: GuideBlock[];
+	checklist?: string;
+	dayPlans?: boolean;
 }
 
-const { blocks } = Astro.props;
+const { blocks, checklist, dayPlans } = Astro.props;
+const packingList = checklist && blocks.find(block => block.type === 'list');
 ---
 
 {blocks.map((block) => {
 	if (block.type === 'paragraph') return <p set:html={block.html} />;
+	if (dayPlans && block.type === 'list' && block.items.length === 3 && block.items[0].startsWith('<strong>5 días</strong>')) return <GuideDays items={block.items} />;
+	if (block === packingList && checklist && block.items.length) return <GuideChecklist items={block.items} title={checklist} />;
 	if (block.type === 'list') return <ul role="list" class="list-none pl-0">{block.items.map((item) => <li set:html={item} />)}</ul>;
 	return (
-		<div class="max-w-full overflow-x-auto" tabindex="0" role="region" aria-label={block.head.join(', ')}>
-			<table class:list={[block.head.length >= 5 && 'min-w-[39rem]']}>
-				<thead>
-					<tr>{block.head.map((cell) => <th scope="col">{cell}</th>)}</tr>
+		<div class="comparison">
+			<table role="table" aria-label={block.head.join(', ')} class:list={[block.head.length >= 3 && 'stack']}>
+				<thead role="rowgroup">
+					<tr role="row">{block.head.map(cell => <th role="columnheader" scope="col">{cell}</th>)}</tr>
 				</thead>
-				<tbody>
-					{block.rows.map((row) => (
-						<tr>{row.map((cell) => <td set:html={cell} />)}</tr>
+				<tbody role="rowgroup">
+					{block.rows.map(([first, ...cells]) => (
+						<tr role="row">
+							<th scope="row" role="rowheader" set:html={first} />
+							{cells.map((cell, index) => (
+								<td role="cell">
+									<span class="key" aria-hidden="true">{block.head[index + 1]}</span>
+									<span set:html={cell} />
+								</td>
+							))}
+						</tr>
 					))}
 				</tbody>
 			</table>
 		</div>
 	);
 })}
+
+<style>
+	.comparison {
+		border: 1px solid var(--color-border);
+		border-radius: 1.25rem;
+		overflow: hidden;
+	}
+	.comparison :is(th, td) {
+		vertical-align: top;
+		text-align: left;
+		padding: clamp(.75rem, 2vw, 1rem);
+		overflow-wrap: anywhere;
+	}
+	.comparison th {
+		color: var(--color-primary);
+		font-weight: 600;
+		font-size: .9375rem;
+		width: 32%;
+	}
+	.comparison thead th {
+		background: var(--color-accent-soft);
+		color: var(--color-accent-strong);
+		font-size: .875rem;
+	}
+	.comparison tbody th {
+		border-top: 1px solid var(--color-border);
+	}
+	.comparison tbody tr:nth-child(even) {
+		background: var(--color-surface);
+	}
+	.key { display: none; }
+	@media (max-width: 39.99rem) {
+		.stack thead {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
+			clip-path: inset(50%);
+		}
+		.comparison .stack :is(tbody, tr) { display: block; }
+		.comparison .stack tbody th {
+			display: block;
+			width: 100%;
+			border: none;
+			background: var(--color-accent-soft);
+		}
+		.comparison .stack td {
+			display: grid;
+			grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+			gap: .875rem;
+			background: white;
+			font-size: .9rem;
+		}
+		.key {
+			display: block;
+			color: var(--color-primary);
+			font-weight: 500;
+		}
+	}
+</style>

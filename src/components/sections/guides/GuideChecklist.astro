@@ -1,0 +1,93 @@
+---
+import { Check, RotateCcw } from '@lucide/astro';
+
+interface Props {
+	items: string[];
+	title: string;
+}
+
+const { items, title } = Astro.props;
+---
+
+<fieldset class="checklist" aria-label={title} data-checklist>
+	<div class="progress" hidden>
+		<output aria-live="polite"></output>
+		<progress value="0" max={items.length} aria-label="Progreso de la lista"></progress>
+		<button type="button" class="inline-flex min-h-11 items-center gap-1.5 text-sm text-accent-strong disabled:text-muted" disabled>
+			<RotateCcw size={14} aria-hidden="true" />Reiniciar
+		</button>
+	</div>
+	{items.map(item => (
+		<label>
+			<input type="checkbox" class="peer sr-only" />
+			<span class="mt-0.5 grid size-[1.375rem] shrink-0 place-items-center rounded-lg border border-muted/60 bg-white text-transparent peer-checked:border-accent-strong peer-checked:bg-accent-strong peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-accent-strong peer-focus-visible:ring-offset-2">
+				<Check size={15} stroke-width={3} aria-hidden="true" />
+			</span>
+			<span class="min-w-0 peer-checked:text-muted" set:html={item} />
+		</label>
+	))}
+</fieldset>
+
+<script>
+	for (const box of document.querySelectorAll<HTMLElement>('[data-checklist]')) {
+		const items = [...box.querySelectorAll('input')];
+		const output = box.querySelector('output')!;
+		const bar = box.querySelector('progress')!;
+		const reset = box.querySelector('button')!;
+		const refresh = () => {
+			const count = items.filter(item => item.checked).length;
+			bar.value = count;
+			output.value = count === items.length ? '¡Todo listo!' : count + ' de ' + items.length;
+			reset.disabled = count === 0;
+		};
+		box.querySelector<HTMLElement>('.progress')!.hidden = false;
+		box.addEventListener('change', refresh);
+		reset.addEventListener('click', () => {
+			for (const item of items) item.checked = false;
+			items[0]?.focus({ preventScroll: true });
+			refresh();
+		});
+		window.addEventListener('pageshow', refresh);
+		refresh();
+	}
+</script>
+
+<style>
+	.checklist {
+		min-width: 0;
+		padding-inline: clamp(1rem, 3vw, 1.5rem);
+		background: linear-gradient(160deg, #f1fbfc, white 70%);
+		border: 1px solid var(--color-border);
+		border-radius: 1.4rem;
+	}
+	.progress:not([hidden]) {
+		display: flex;
+		align-items: center;
+		gap: 1rem;
+		padding-block: .5rem;
+		color: var(--color-primary);
+		font-weight: 500;
+		font-size: .875rem;
+	}
+	progress {
+		min-width: 0;
+		flex: 1;
+		height: .45rem;
+		border: 0;
+		border-radius: 1rem;
+		overflow: hidden;
+		background: #dceff2;
+		accent-color: var(--color-accent-strong);
+	}
+	progress::-webkit-progress-bar { background: #dceff2; }
+	progress::-webkit-progress-value { background: var(--color-accent-strong); }
+	label {
+		display: flex;
+		align-items: flex-start;
+		gap: .8rem;
+		padding-block: .9rem;
+		cursor: pointer;
+		line-height: 1.55;
+		border-top: 1px solid color-mix(in srgb, var(--color-border) 65%, transparent);
+	}
+</style>

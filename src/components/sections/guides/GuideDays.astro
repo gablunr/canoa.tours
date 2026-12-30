@@ -1,0 +1,88 @@
+---
+interface Props {
+	items: string[];
+}
+
+const { items } = Astro.props;
+const stays = [5, 7, 10];
+---
+
+<fieldset class="stay">
+	<legend class="sr-only">Duración del viaje, incluidos los vuelos</legend>
+	<div class="choices">
+		{stays.map(days => (
+			<label>
+				<input type="radio" class="sr-only" name="stay" value={days} checked={days === 7} />
+				{days} días
+			</label>
+		))}
+	</div>
+	<div aria-live="polite">
+		{items.map(item => <p class="idea" set:html={item} />)}
+	</div>
+</fieldset>
+
+<style>
+	.stay {
+		min-width: 0;
+		padding: clamp(1rem, 4vw, 1.75rem);
+		border: 1px solid var(--color-border);
+		border-radius: 1.5rem;
+		background: linear-gradient(145deg, var(--color-accent-soft), white 85%);
+	}
+	.choices {
+		display: none;
+	}
+	.idea + .idea {
+		margin-top: 1rem;
+	}
+	.idea :global(strong) {
+		font-size: 1.1em;
+		line-height: 1.4;
+	}
+	@supports selector(:has(:checked)) {
+		@media screen {
+			.choices {
+				display: grid;
+				grid-template-columns: repeat(3, minmax(0, 1fr));
+				column-gap: 0.25rem;
+				padding: 0.25rem;
+				margin-bottom: 1.25rem;
+				border-radius: 2rem;
+				background: #0053680d;
+				box-shadow: inset 0 1px 2px #00485817, 0 1px 1px white;
+			}
+			label {
+				display: grid;
+				place-items: center;
+				min-height: 2.75rem;
+				border-radius: 2rem;
+				font-size: clamp(.875rem, 3vw, 1rem);
+				font-weight: 500;
+				color: var(--color-secondary);
+				cursor: pointer;
+			}
+			label:has(:checked) {
+				color: var(--color-accent-strong);
+				background: #ffffffed;
+				box-shadow: 0 2px 5px #00485824, inset 0 0 0 1px white;
+			}
+			label:has(:focus-visible) {
+				outline: 2px solid var(--color-accent-strong);
+			}
+			.stay .idea {
+				display: none;
+				margin-top: 0;
+			}
+			.stay:has([value='5']:checked) .idea:nth-child(1),
+			.stay:has([value='7']:checked) .idea:nth-child(2),
+			.stay:has([value='10']:checked) .idea:nth-child(3) {
+				display: block;
+			}
+			.idea :global(strong:first-child),
+			.idea :global(strong:first-child + br) {
+				display: none;
+			}
+		}
+	}
+</style>
