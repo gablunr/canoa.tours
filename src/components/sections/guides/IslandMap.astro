@@ -1,0 +1,79 @@
+<figure class="@container">
+	<svg
+		viewBox="0 0 320 222"
+		role="img"
+		aria-labelledby="island-map-title island-map-description"
+		class="block w-full rounded-3xl font-display text-primary"
+	>
+		<title id="island-map-title">Puertos de salida hacia Isla Saona e Isla Catalina</title>
+		<desc id="island-map-description">Al suroeste de Bávaro y Punta Cana, las excursiones a Saona salen de Bayahíbe. Para ir a Catalina se embarca en Cumayasa, al oeste de La Romana.</desc>
+		<defs>
+			<linearGradient id="island-sea" x2="0.35" y2="1">
+				<stop stop-color="#e0faf6" />
+				<stop offset="1" stop-color="#a8e1eb" />
+			</linearGradient>
+			<g id="island-coast" stroke-linejoin="round">
+				<path d="M-12 -12H221Q223 4 237 14L242 22L256 31Q259 41 273 48L284 61Q297 67 292 75L290 87Q280 89 276 98L268 106Q254 108 245 118L224 127Q212 135 205 149L193 157L177 161L169 157Q170 149 161 141L158 126Q147 121 150 110L140 107Q134 95 122 95L110 92L103 96L94 91L75 94Q61 102 49 101L44 105L26 104L19 108L-12 103Z"/>
+				<path d="M57 132Q54 128 60 124L68 120Q78 121 77 126L72 130L68 138L62 137Z"/>
+				<path d="M160 182Q168 176 172 169L184 170L193 166L204 170Q216 177 232 181L237 186L226 189Q211 187 198 188L184 183L167 185Z"/>
+			</g>
+			<g id="island-port">
+				<circle r="7" fill="#fff" />
+				<circle r="5.5" fill="currentColor" />
+				<circle r="2" fill="#fff" />
+			</g>
+		</defs>
+		<rect width="320" height="222" fill="url(#island-sea)" />
+		<use href="#island-coast" stroke="#fff" stroke-opacity=".35" stroke-width="12" />
+		<use href="#island-coast" stroke="#fff" stroke-opacity=".6" stroke-width="5" />
+		<use href="#island-coast" fill="#fff1d7" stroke="#e9c78e" stroke-width=".8" />
+		<g fill="none" stroke-linecap="round" stroke-width="2.1" stroke-dasharray="3 4">
+			<path d="M43 104Q36 124 60 128" stroke="#006a76" />
+			<path d="M150 110Q111 163 173 176" stroke="#374d9a" />
+		</g>
+		<g fill="#45565b">
+			<circle cx="94" cy="73" r="2.5" />
+			<circle cx="250" cy="31" r="2.5" />
+			<circle cx="281" cy="67" r="2.5" />
+			<text x="101" y="73" dominant-baseline="central">La Romana</text>
+			<text x="242" y="31" dominant-baseline="central" text-anchor="end">Bávaro</text>
+			<text x="273" y="67" dominant-baseline="central" text-anchor="end">Punta Cana</text>
+		</g>
+		<g text-anchor="middle" font-weight="650">
+			<g color="#006a76" fill="currentColor">
+				<use href="#island-port" x="43" y="104" />
+				<circle cx="60" cy="128" r="3.5" stroke="white" stroke-width="1" />
+				<text x="43" y="90">Cumayasa</text>
+				<text x="67" y="159">Isla Catalina</text>
+			</g>
+			<g color="#374d9a" fill="currentColor">
+				<use href="#island-port" x="150" y="110" />
+				<circle cx="173" cy="176" r="3.5" stroke="white" stroke-width="1" />
+				<text x="161" y="96">Bayahíbe</text>
+				<text x="199" y="207">Isla Saona</text>
+			</g>
+		</g>
+		<g transform="translate(24 22)" fill="#45565b">
+			<text text-anchor="middle" font-weight="600">N</text>
+			<path d="M0 4L5 19L0 16L-5 19Z" />
+		</g>
+	</svg>
+	<figcaption class="mt-2 text-pretty text-sm leading-relaxed text-muted">
+		Esquema sin escala. Las rutas de los barcos pueden variar.
+	</figcaption>
+</figure>
+
+<style>
+	svg {
+		font-size: 15px;
+		letter-spacing: -0.02em;
+	}
+
+	@container (min-width: 24rem) {
+		svg { font-size: 12px; }
+	}
+
+	@container (min-width: 36rem) {
+		svg { font-size: 10px; }
+	}
+</style>
