@@ -2,7 +2,7 @@
 import { ChevronDown, Minus, Plus, Users } from '@lucide/astro';
 
 interface Props {
-	scope: 'trip' | 'santo';
+	scope: 'trip' | 'santo' | 'saona';
 	adults: number;
 	maxAdults: number;
 	maxChildren: number;
@@ -11,6 +11,7 @@ interface Props {
 }
 
 const { scope, adults, maxAdults, maxChildren, bands, minors } = Astro.props;
+const lastBand = bands.at(-1);
 const controls = [
 	{ label: 'Adultos', name: 'adults', min: 1, max: maxAdults, value: adults, age: undefined },
 	...bands.map(({ from, to }) => ({
@@ -44,6 +45,7 @@ const step = 'grid size-10 shrink-0 cursor-pointer place-items-center rounded-fu
 				</div>
 			</div>
 		))}
+		{scope === 'saona' && lastBand && <p class="mt-1 text-xs font-normal text-secondary">A partir de los {lastBand.to + 1} años, selecciona «Adultos». Los bebés viajan gratis. Indícalos al reservar.</p>}
 		<input type="hidden" {...{ ['data-' + scope + '-children']: '' }} value="0" />
 		<div class="mt-2 flex items-center justify-between gap-2 border-t border-border pt-3">
 			<span data-people-detail class="text-sm text-secondary"></span>

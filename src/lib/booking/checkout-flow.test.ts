@@ -47,6 +47,12 @@ vi.mock('../stripe', async () => ({
 	},
 }));
 vi.mock('../email/booking-emails', () => ({ sendBookingEmail: service.send }));
+const fares = vi.hoisted<Record<string, { adult: number; child: number | null; deposit: number; pickup: number; minAge?: number }>>(() => ({
+	'fiesta/party-boat': { adult: 54, child: null, deposit: 24, pickup: 5 },
+	'fiesta/imagine-cave': { adult: 40, child: null, deposit: 5, pickup: 10, minAge: 18 },
+	'isla-saona/vip-4-playas': { adult: 79, child: 59, deposit: 20, pickup: 15 },
+	'isla-saona/first-class': { adult: 99, child: 69, deposit: 25, pickup: 15 },
+}));
 vi.mock('./catalog', () => ({
 	loadBookableProduct: async (key: string) => ({
 		product: {
@@ -55,14 +61,15 @@ vi.mock('./catalog', () => ({
 			currency: 'USD',
 			pricing_mode: 'per_person',
 			deposit_type: 'fixed',
-			deposit_value: 20,
+			deposit_value: fares[key]?.deposit ?? 20,
+			min_age: fares[key]?.minAge ?? null,
 			max_group_size: 15,
 		},
 		name: 'Santo Domingo Clásica',
 		tourPath: '/santo-domingo/clasica',
-		prices: { adult: 85, child: 45 },
+		prices: fares[key] ? { adult: fares[key].adult, child: fares[key].child } : { adult: 85, child: 45 },
 		schedule: { id: 'schedule' },
-		pickupZones: [{ slug: 'bavaro', id: 'pickup', name: 'Bávaro', fee: 10 }],
+		pickupZones: [{ slug: 'bavaro', id: 'pickup', name: 'Bávaro', fee: fares[key]?.pickup ?? 10 }],
 	}),
 }));
 
@@ -169,6 +176,30 @@ describe('Reserva y confirmación de pago', () => {
 		vi.restoreAllMocks();
 		vi.clearAllMocks();
 		vi.unstubAllEnvs();
+	});
+
+	it.each([
+		['fiesta/party-boat', 177, 72, 15],
+		['isla-saona/vip-4-playas', 262, 60, 45],
+		['isla-saona/first-class', 312, 75, 45],
+	] as const)('cotiza y cobra dos adultos, un niño y un bebé sin cargo en %s', async (productKey, total, deposit, pickup) => {
+		const input = { ...selection, productKey, insurance: false };
+		const quote = await bookings.quote.orThrow.call(context, input);
+		expect(quote).toMatchObject({ total, depositAmount: deposit, pickupTotal: pickup });
+		tables.bookings.not.mockResolvedValueOnce({ data: [] });
+		const checkout = await bookings.create.orThrow.call(context, input);
+		expect(checkout.amount).toBe(deposit);
+		expect(service.rpc).toHaveBeenCalledWith('create_booking', {
+			p_booking: expect.objectContaining({ total, adults: 2, infants: 1, children: 1, deposit_amount: deposit, pickup_total: pickup }),
+		});
+		expect(service.checkout.mock.calls[0][0].line_items[0].price_data.unit_amount).toBe(deposit * 100);
+	});
+
+	it.each([[1, 0], [0, 1]])('rechaza menores en una discoteca con %i niños y %i bebés', async (children, infants) => {
+		const input = { ...selection, productKey: 'fiesta/imagine-cave', children, infants };
+		await expect(bookings.quote.orThrow.call(context, input)).rejects.toMatchObject({ code: 'BAD_REQUEST' });
+		await expect(bookings.create.orThrow.call(context, input)).rejects.toMatchObject({ code: 'BAD_REQUEST' });
+		expect(service.checkout).not.toHaveBeenCalled();
 	});
 
 	it.each([

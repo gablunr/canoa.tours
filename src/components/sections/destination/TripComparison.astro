@@ -1,11 +1,12 @@
 ---
+import { sharedFamilyFare } from '../../../lib/booking/family-fare';
 import { ChevronDown, MapPin } from '@lucide/astro';
 import { cancellationInsurancePriceLabel } from '../../../data/booking/booking-policy';
 import { guideHref } from '../../../data/guides/guides';
 import type { PillarPage } from '../../../data/pillars/pillar-page';
 import { routes } from '../../../data/site/routes';
-import { pickupZones, weekdayLabel, weekdays } from '../../../data/tours/tours';
 import { baptismPrice } from '../../../data/tours/catalina';
+import { pickupZones, weekdayLabel, weekdays } from '../../../data/tours/tours';
 import { formatPrice } from '../../../lib/format';
 import { publishedTourRows } from '../../../lib/tours/published-tours';
 import TravelerPicker from './TravelerPicker.astro';
@@ -18,6 +19,7 @@ interface Props {
 
 const { rows, destination, guides } = Astro.props.page;
 const adventure = destination.id === 'aventura';
+const partyBoat = rows.find(({ details }) => details.productKey === 'fiesta/party-boat')?.details;
 const fiesta = destination.id === 'fiesta';
 const samana = destination.id === 'samana';
 const minChild = samana || fiesta ? 3 : 4;
@@ -134,8 +136,8 @@ const guide = guides[0];
 	<ul class="mt-4 max-sm:grid max-sm:gap-4 sm:mt-6 sm:divide-y sm:divide-border sm:border-y sm:border-border">
 		{rows.map((row, i) => {
 			const rate = rates[i];
-			const description = descriptions[rate.slug] ?? row.includes;
 			const baptism = baptismPrice(row.details);
+			const description = descriptions[rate.slug] ?? row.includes;
 			const age = rate.minAge ? ` Desde ${rate.minAge} años.` : '';
 			const note = rate.slug !== 'buceo' ? '' : baptism
 				? ` Bautismo por WhatsApp a ${formatPrice(baptism)} por adulto sin traslado.`
@@ -161,7 +163,7 @@ const guide = guides[0];
 		})}
 	</ul>
 	<div class="mt-5 space-y-2 text-sm leading-relaxed text-muted">
-		{fiesta && <p>Los menores pueden ir al Party Boat. Para Imagine y Coco Bongo hay que tener 18 años.</p>}
+		{fiesta && <p>{partyBoat && sharedFamilyFare(partyBoat) ? 'En el Party Boat, niños y adultos pagan lo mismo. Los bebés viajan gratis.' : 'Los menores pueden ir al Party Boat.'} Para Imagine y Coco Bongo hay que tener 18 años.</p>}
 		{adventure && <p>El buggy y la lancha se reservan para dos. <a href={routes.contact} class="underline underline-offset-2">Consulta otras combinaciones</a>.</p>}
 		<p>La hora de recogida depende del hotel y la fecha. El <a href={routes.cancellations} class="underline underline-offset-2">seguro de cancelación</a> es opcional y cuesta {cancellationInsurancePriceLabel} por persona.</p>
 		<div class="flex flex-wrap gap-x-6 gap-y-2 font-medium text-accent-strong">

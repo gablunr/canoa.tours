@@ -1,4 +1,5 @@
 ---
+import { sharedFamilyFare } from '../../../lib/booking/family-fare';
 import Dropdown from '../../ui/form/Dropdown.astro';
 import { ArrowDown, ArrowUp, ArrowUpDown } from '@lucide/astro';
 import CatalogZone from './CatalogZone.astro';
@@ -168,12 +169,13 @@ const mobileHidden = 'max-lg:hidden';
 											{details.childPrice.fromAge}–{details.childPrice.toAge} años <strong>{formatPrice(details.childPrice.amount)}</strong>
 										</span>
 									)}
+									{sharedFamilyFare(details) && <span class="mt-1 block text-xs text-muted">Niños al mismo precio</span>}
 									{details.productKey === 'samana/3-maravillas' && (
 										<span class="mt-1 block max-w-56 text-xs text-muted">{samanaSeason(details)}</span>
 									)}
 									{details.pricePer === 'group' && details.destination.id === 'isla-saona' && (
 										<label data-group-size-field hidden class="mt-1 flex items-center gap-2 text-xs">
-											Adultos
+											Personas
 											<Dropdown compact data-group-size class="h-9 rounded-lg border border-border bg-background pl-2 text-base">
 												{adultCounts.map((n) => <option value={n} selected={n === 2}>{n}</option>)}
 											</Dropdown>

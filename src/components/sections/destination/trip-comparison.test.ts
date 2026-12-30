@@ -135,7 +135,8 @@ describe('Comparación por zona y grupo', () => {
 		const family = { ...two, children: 1, ages: [3] };
 		const prices = compareTrips([disco, boat], family).offers;
 		expect(prices[0].unavailable).toBe('Desde 18 años');
-		expect(prices[1].amounts?.total).toBe('US$177');
+		expect(prices[1].amounts).toMatchObject({ total: 'US$177', deposit: 'US$72', children: 'US$54', pickup: 'US$15' });
+		expect(compareTrips([boat], { ...family, zone: 'uvero-alto' }).offers[0].amounts?.total).toBe('US$192');
 	});
 	it('cobra el anticipo con céntimos en Seaquarium y exige parejas en el vuelo doble', () => {
 		const prices = compareTrips([sea, flight], { ...two, adults: 1 }).offers;

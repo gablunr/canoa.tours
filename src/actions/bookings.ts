@@ -175,6 +175,10 @@ async function priceSelection(selection: BookingSelection): Promise<PricedSelect
 	if (!bookable) throw bookingActionError('product_not_available');
 	if (!bookable.schedule) throw bookingActionError('no_departure_on_date');
 
+	if ((selection.children || selection.infants) && (bookable.product.min_age ?? 0) >= 18) {
+		throw new ActionError({ code: 'BAD_REQUEST', message: 'Esta actividad es solo para adultos.' });
+	}
+
 	const prices = tourPrices(bookable);
 	if (!prices) throw bookingActionError('product_not_available');
 

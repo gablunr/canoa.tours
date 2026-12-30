@@ -1,3 +1,4 @@
+import { sharedFamilyFare } from '../../lib/booking/family-fare';
 import { fiestaContentDate } from '../tours/fiesta';
 import type { PillarContent } from './types';
 import {
@@ -86,6 +87,13 @@ export const pillar: PillarContent = {
 		{ label: 'Documento', value: 'Documento oficial vigente con foto en las discotecas' },
 	],
 	faqs: [
+		{
+			question: '¿Cuánto pagan los niños en el Party Boat?',
+			answer: sharedFamilyFare(boat)
+				? `Los niños pagan lo mismo que los adultos: ${formatPrice(boat.price)} por persona desde el embarque. Si eliges recogida, el suplemento de tu zona se aplica también a los niños. Los bebés viajan gratis. Indícalos al reservar.`
+				: 'Selecciona la zona de recogida y el número de niños en la reserva para ver el total. Los bebés viajan gratis.',
+			link: { href: tourPath(boat), label: 'Ver precios y recogidas del Party Boat' },
+		},
 		{
 			question: '¿Qué diferencia hay entre Coco Bongo e Imagine?',
 			answer: 'En Coco Bongo ves números de acrobacia y música en directo entre los ratos de baile. En Imagine vas a bailar en la cueva. Si quieres ver a un DJ concreto, pregunta por la fecha del evento antes de comprar la entrada.',

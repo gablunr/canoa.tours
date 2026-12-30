@@ -1,4 +1,6 @@
 ---
+import TravelerPicker from './TravelerPicker.astro';
+import { childBands } from './trip-comparison';
 import ComparisonCard from './ComparisonCard.astro';
 import { ChevronDown, MapPin } from '@lucide/astro';
 import type { ComparisonRow } from '../../../data/pillars/pillar-page';
@@ -6,7 +8,7 @@ import { routes } from '../../../data/site/routes';
 import { departurePorts } from '../../../data/tours/departure-ports';
 import { pickupZones } from '../../../data/tours/tours';
 import { publishedTourRows } from '../../../lib/tours/published-tours';
-import { adultCounts, compareSaona, groupLabel, priceBreakdown, type SaonaRate } from './saona-comparison';
+import { adultCounts, compareSaona, groupLabel, maxSaonaChildren, saonaBreakdown, type SaonaRate } from './saona-comparison';
 
 interface Props {
 	rows: ComparisonRow[];
@@ -16,6 +18,7 @@ const { rows } = Astro.props;
 const rates: SaonaRate[] = rows.map(({ details }) => ({
 	slug: details.tour.slug,
 	price: details.price,
+	childPrice: details.childPrice,
 	pricePer: details.pricePer,
 	deposit: details.deposit,
 	pickupFees: details.pickupFees,
@@ -24,6 +27,7 @@ const rates: SaonaRate[] = rows.map(({ details }) => ({
 const zones = pickupZones.filter(({ id }) => rates.some((rate) => Number.isFinite(rate.pickupFees[id])));
 const zone = zones.find(({ id }) => id === 'bavaro')?.id ?? zones[0]?.id ?? 'port';
 const adults = 2;
+const bands = childBands(rates, 3);
 const { quotes, difference } = compareSaona(rates, zone, adults);
 const trips: Record<string, { name: string; text: string }> = {
 	catamaran: { name: 'Catamarán', text: 'Ida en catamarán, buffet en la playa y vuelta en lancha.' },
@@ -35,7 +39,7 @@ const selectClass = 'h-12 w-full min-w-0 cursor-pointer appearance-none rounded-
 ---
 
 <div data-saona-comparison class="w-full">
-	<div class="grid grid-cols-[minmax(0,1fr)_4.75rem] items-end gap-x-2 gap-y-3 max-[350px]:grid-cols-[minmax(0,1fr)_4rem] sm:grid-cols-[minmax(0,21rem)_7rem_1fr] sm:gap-5">
+	<div data-nosnippet class="relative grid items-end gap-x-2 gap-y-3 text-sm font-medium text-secondary min-[400px]:grid-cols-[minmax(0,1fr)_9rem] sm:grid-cols-[minmax(0,21rem)_11rem] sm:gap-4 lg:grid-cols-[minmax(0,21rem)_11rem_1fr]">
 		<label class="grid min-w-0 gap-1.5 text-sm font-medium text-secondary">
 			Salida desde
 			<span class="relative min-w-0">
@@ -47,16 +51,11 @@ const selectClass = 'h-12 w-full min-w-0 cursor-pointer appearance-none rounded-
 				<ChevronDown size={16} class="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2" aria-hidden="true" />
 			</span>
 		</label>
-		<label class="grid gap-1.5 text-sm font-medium text-secondary">
-			Adultos
-			<span class="relative">
-				<select data-saona-adults disabled class:list={[selectClass, 'pl-4']}>
-					{adultCounts.map((count) => <option value={count} selected={adults === count}>{count}</option>)}
-				</select>
-				<ChevronDown size={16} class="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2" aria-hidden="true" />
-			</span>
-		</label>
-		<p class="col-span-full text-sm font-medium text-accent-strong sm:col-span-1 sm:pb-3 sm:text-right sm:text-base" role="status" aria-atomic="true">
+		<div class="grid min-w-0 gap-1.5 sm:relative">
+			<span>Viajeros</span>
+			<TravelerPicker scope="saona" {adults} maxAdults={adultCounts.length} maxChildren={maxSaonaChildren} {bands} />
+		</div>
+		<p class="col-span-full text-sm font-medium text-accent-strong lg:col-span-1 lg:pb-3 lg:text-right lg:text-base" role="status" aria-atomic="true">
 			<span data-saona-label>{groupLabel(adults, zone)}</span>
 			<span data-saona-announcement class="sr-only"></span>
 		</p>
@@ -67,15 +66,20 @@ const selectClass = 'h-12 w-full min-w-0 cursor-pointer appearance-none rounded-
 			const trip = trips[rate.slug];
 			const name = trip?.name ?? row.details.shortName;
 			const quote = quotes[i];
+			const amounts = quote && saonaBreakdown(quote, adults);
 			return (
 				<ComparisonCard
 					row={row}
 					attributes={{ 'data-saona-rate': JSON.stringify(rate), 'data-saona-name': name }}
 					name={name}
 					text={trip?.text ?? row.includes}
-					amounts={quote && priceBreakdown(quote, adults)}
+					{amounts}
 					hidePickup={zone === 'port'}
 				>
+					<Fragment slot="costs">
+						<div class="flex justify-between gap-3"><dt data-saona-field="adultLabel">{amounts?.adultLabel}</dt><dd data-saona-field="adults">{amounts?.adults}</dd></div>
+						<div hidden data-saona-child-line class="flex justify-between gap-3"><dt data-saona-field="childLabel"></dt><dd data-saona-field="children"></dd></div>
+					</Fragment>
 					{rate.slug === 'vip-4-playas' && <p data-saona-difference class="mt-3 font-medium">{difference}</p>}
 					{row.childPrice && <p class="mt-3">{row.childPrice} sin traslado.</p>}
 					{row.notes.length > 0 && <p class="mt-2">{row.notes.join('. ')}.</p>}
@@ -89,28 +93,33 @@ const selectClass = 'h-12 w-full min-w-0 cursor-pointer appearance-none rounded-
 </div>
 
 <script>
-	import { compareSaona, groupLabel, priceBreakdown, type SaonaRate } from './saona-comparison';
+	import { initTravelers } from './traveler-picker';
+	import { compareSaona, groupLabel, maxSaonaChildren, saonaBreakdown, type SaonaRate } from './saona-comparison';
 
 	for (const container of document.querySelectorAll<HTMLElement>('[data-saona-comparison]')) {
 		const zone = container.querySelector<HTMLSelectElement>('[data-saona-zone]')!;
-		const adults = container.querySelector<HTMLSelectElement>('[data-saona-adults]')!;
+		const travelers = initTravelers(container, maxSaonaChildren);
 		const cells = Array.from(container.querySelectorAll<HTMLElement>('[data-saona-rate]'));
 		const rates: SaonaRate[] = cells.map((cell) => JSON.parse(cell.dataset.saonaRate!));
 
 		function refresh() {
-			const count = Number(adults.value);
-			const { quotes, difference } = compareSaona(rates, zone.value, count);
-			container.querySelector('[data-saona-label]')!.textContent = groupLabel(count, zone.value);
+			const { adults: count, children, ages } = travelers();
+			const { quotes, difference } = compareSaona(rates, zone.value, count, ages);
+			container.querySelector('[data-saona-label]')!.textContent = groupLabel(count, zone.value, children);
 			const totals = cells.map((cell, index) => {
 				const quote = quotes[index];
-				const amounts = quote && priceBreakdown(quote, count);
-				const total = amounts?.total ?? 'Sin tarifa';
+				const amounts = quote && saonaBreakdown(quote, count, children);
+				const limit = rates[index].maxGroupSize;
+				const total = amounts?.total ?? (limit !== null && count + children > limit ? `Máximo ${limit} personas` : 'Sin tarifa');
 				cell.querySelector('[data-saona-total]')!.textContent = total;
 				cell.querySelector<HTMLElement>('[data-quoted]')!.dataset.quoted = String(!!quote);
-				cell.querySelector<HTMLElement>('[data-saona-breakdown]')!.hidden = !quote;
+				cell.querySelector<HTMLElement>('[data-saona-child-line]')!.hidden = !amounts?.children;
+				const breakdown = cell.querySelector<HTMLDetailsElement>('[data-saona-breakdown]')!;
+				breakdown.hidden = !quote;
+				if (!quote) breakdown.open = false;
 				cell.querySelector<HTMLElement>('[data-saona-pickup]')!.hidden = zone.value === 'port';
 				for (const field of cell.querySelectorAll<HTMLElement>('[data-saona-field]')) {
-					field.textContent = amounts?.[field.dataset.saonaField as keyof ReturnType<typeof priceBreakdown>] ?? '';
+					field.textContent = amounts?.[field.dataset.saonaField as keyof ReturnType<typeof saonaBreakdown>] ?? '';
 				}
 				return `${cell.dataset.saonaName} ${total}`;
 			});
@@ -119,10 +128,8 @@ const selectClass = 'h-12 w-full min-w-0 cursor-pointer appearance-none rounded-
 			container.querySelector('[data-saona-announcement]')!.textContent = totals.join('. ');
 		}
 
-		for (const select of [zone, adults]) {
-			select.disabled = false;
-			select.addEventListener('change', refresh);
-		}
+		zone.disabled = false;
+		container.addEventListener('change', refresh);
 		refresh();
 	}
 </script>

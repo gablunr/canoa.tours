@@ -1,7 +1,7 @@
 import type { TourDetails, Weekday } from '../../../data/tours/tours';
-import { type Quote, quoteBooking, toCents } from '../../../lib/booking/pricing';
+import { quoteBooking, toCents } from '../../../lib/booking/pricing';
 import { formatPrice } from '../../../lib/format';
-import { priceBreakdown } from './saona-comparison';
+import { adultLabel, childLabel, travelerBreakdown } from './saona-comparison';
 
 export type TripRate = Pick<TourDetails, 'price' | 'pricePer' | 'deposit' | 'childPrice' | 'minAge' | 'pickupFees' | 'days'> & {
 	slug: string;
@@ -27,7 +27,7 @@ const firstChildAge = 3;
 const lastChildAge = 11;
 
 // Any age in a band has the same eligibility and fare on every trip.
-export function childBands(rates: TripRate[], minAge: number): { from: number; to: number }[] {
+export function childBands(rates: Pick<TripRate, 'childPrice' | 'minAge'>[], minAge: number): { from: number; to: number }[] {
 	if (!Number.isInteger(minAge) || minAge < firstChildAge || minAge > lastChildAge) return [];
 	const starts = new Set([minAge]);
 	for (const { minAge: minimum = 0, childPrice } of rates) {
@@ -53,24 +53,6 @@ function categoryOf(slug: string) {
 	if (slug.startsWith('buggies')) return 'buggies';
 	if (slug === 'safari') return 'safari';
 	return 'sea';
-}
-
-const adultLabel = (n: number) => n === 1 ? '1 adulto' : `${n} adultos`;
-const childLabel = (n: number) => n === 1 ? '1 niño' : `${n} niños`;
-
-function breakdown(quote: Quote, adults: number, children: number, vehicle: string, fullFareChildren: number) {
-	const amounts = priceBreakdown(quote, adults + children);
-	const adultLine = quote.lines.find((line) => line.key === 'adults' || line.key === 'group')!;
-	const childLine = quote.lines.find((line) => line.key === 'children');
-	return {
-		...amounts,
-		share: children || vehicle || fullFareChildren ? '' : amounts.share,
-		pickup: quote.pickupTotal === 0 ? 'Incluido' : amounts.pickup,
-		adultLabel: vehicle || `${fullFareChildren ? adults + ' a tarifa completa' : adultLabel(adults)} × ${formatPrice(adultLine.unitAmount)}`,
-		childLabel: childLine ? `${childLabel(children)} × ${formatPrice(childLine.unitAmount)}` : '',
-		adults: formatPrice(adultLine.amount),
-		children: childLine ? formatPrice(childLine.amount) : '',
-	};
 }
 
 function tripOffer(rate: TripRate, { zone, adults, children, ages = [], whales, day, category }: Selection) {
@@ -123,7 +105,7 @@ function tripOffer(rate: TripRate, { zone, adults, children, ages = [], whales, 
 		coupon: null,
 	});
 	const unit = vehicle ? (rate.slug === 'speed-boat' ? 'Lancha doble' : 'Buggy doble') : '';
-	const amounts = breakdown(quote, adults + fullFareChildren, children - fullFareChildren, unit, fullFareChildren);
+	const amounts = travelerBreakdown(quote, adults + fullFareChildren, children - fullFareChildren, unit, fullFareChildren);
 	return { visible: true, amounts, unavailable: '', cents: toCents(quote.total) };
 }
 

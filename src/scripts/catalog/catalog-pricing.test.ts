@@ -15,7 +15,7 @@ describe('Precio visible en el catálogo', () => {
 		expect(catalogPrice(cabin, 'unknown', 2).amount).toBeNull();
 	});
 	it('suma el traslado de cada pasajero una sola vez en la lancha privada', () => {
-		expect(catalogPrice(cabin, 'bavaro', 2)).toMatchObject({ amount: 480, unit: 'por grupo de 2 adultos' });
+		expect(catalogPrice(cabin, 'bavaro', 2)).toMatchObject({ amount: 480, unit: 'por grupo de 2 personas' });
 		expect(catalogPrice(cabin, 'bavaro', 6).amount).toBe(540);
 	});
 	it('mantiene la unidad de precio al incluir el traslado por persona', () => {
@@ -30,7 +30,7 @@ describe('Precio visible en el catálogo', () => {
 	it.each([0, 15, 25])('mantiene la cuota de menores y traslado de %i por persona en el catálogo y la reserva', (fee) => {
 		const rate: CatalogRate = {
 			...seat, price: 99, priceUnit: 'por adulto', pickupFees: { hotel: fee },
-			childPrice: { fromAge: 3, toAge: 11, amount: 69 },
+			childPrice: { fromAge: 3, toAge: 10, amount: 69 },
 		};
 		const catalog = catalogPrice(rate, 'hotel', 2);
 		const booking = quoteBooking({

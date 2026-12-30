@@ -1,4 +1,5 @@
 ---
+import { sharedFamilyFare } from '../../../lib/booking/family-fare';
 import { baptismPrice } from '../../../data/tours/catalina';
 import { samanaSeason } from '../../../data/tours/samana';
 import { balanceDue } from '../../../lib/tours/operator';
@@ -41,7 +42,9 @@ const portContact = whatsapp
 const isSantoVip = details.productKey === 'santo-domingo/vip';
 const sameFare = usesAdultFareForChildren(details.productKey);
 const child = sameFare ? { fromAge: 3, toAge: 11, amount: details.price } : details.childPrice;
+const familyFare = !sameFare && sharedFamilyFare(details);
 const childLabel = sameFare ? santoFamilyFare : childPriceLabel(details);
+const adultAge = details.destination.id === 'isla-saona' && child ? child.toAge + 1 : undefined;
 const daysLabel = scheduleLabel(details.days);
 const perGroup = details.pricePer === 'group';
 const commonFare = !perGroup && !child && details.minAge !== undefined && details.minAge > 0 && details.minAge < 18;
@@ -81,11 +84,11 @@ const paymentChoices = [
 ];
 
 const counters = [
-	{ name: 'adults', label: perGroup ? 'Personas' : commonFare ? 'Participantes' : 'Adultos', note: !child && details.minAge ? `Desde ${details.minAge} años` : undefined, value: 2, min: 1, max: perGroup ? details.maxGroupSize ?? 30 : 30, invalidMessage: 'Tiene que ir al menos una persona.' },
-	...(child
-		? [{ name: 'children', label: `Niños (${child.fromAge} a ${child.toAge})`, value: 0, min: 0, max: 20, invalidMessage: 'Revisa cuántos niños van.' }]
+	{ name: 'adults', label: perGroup ? 'Personas' : commonFare ? 'Participantes' : 'Adultos', note: adultAge ? `Desde ${adultAge} años` : !child && details.minAge ? `Desde ${details.minAge} años` : undefined, value: 2, min: 1, max: perGroup ? details.maxGroupSize ?? 30 : 30, invalidMessage: 'Tiene que ir al menos una persona.' },
+	...(child || familyFare
+		? [{ name: 'children', label: child ? `Niños (${child.fromAge} a ${child.toAge})` : 'Niños', note: familyFare ? 'Misma tarifa que los adultos' : undefined, value: 0, min: 0, max: 20, invalidMessage: 'Revisa cuántos niños van.' }]
 		: []),
-	{ name: 'infants', label: 'Bebés', note: 'Gratis · Solo aviso', value: 0, min: 0, max: 10, invalidMessage: 'Revisa cuántos bebés van.' },
+	...((details.minAge ?? 0) >= 18 ? [] : [{ name: 'infants', label: 'Bebés', note: 'Gratis, solo para avisar', value: 0, min: 0, max: 10, invalidMessage: 'Revisa cuántos bebés van.' }]),
 ];
 
 const stepTitle = 'text-xs font-medium tracking-[0.08em] text-muted uppercase outline-none';

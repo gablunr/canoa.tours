@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { adultCounts, compareSaona, groupLabel, priceBreakdown, saonaQuote, type SaonaRate } from './saona-comparison';
+import { childBands } from './trip-comparison';
+import { adultCounts, compareSaona, groupLabel, priceBreakdown, saonaBreakdown, saonaQuote, type SaonaRate } from './saona-comparison';
 
 const standard: SaonaRate = {
 	slug: 'catamaran',
@@ -65,5 +66,34 @@ describe('totales del comparador', () => {
 	it('indica cuándo se redondea el reparto del precio del barco', () => {
 		const quote = saonaQuote({ ...privateBoat, price: 451 }, 'port', 3)!;
 		expect(priceBreakdown(quote, 3)).toMatchObject({ total: 'US$451', share: '≈ US$150,33 por adulto' });
+	});
+});
+
+describe('Comparación familiar de Saona', () => {
+	const catamaran = { ...standard, childPrice: { fromAge: 3, toAge: 11, amount: 35 } };
+	const four = { ...vip, deposit: 20, childPrice: { fromAge: 3, toAge: 10, amount: 59 } };
+	const first = { ...four, slug: 'first-class', price: 99, deposit: 25, childPrice: { fromAge: 3, toAge: 10, amount: 69 } };
+	const group = { ...privateBoat, pickupFees: { bavaro: 0, macao: 20 } };
+	const rates = [catamaran, four, first, group];
+
+	it('agrupa por edad y aplica correctamente las tarifas a los 11 años', () => {
+		expect(childBands(rates, 3)).toEqual([{ from: 3, to: 10 }, { from: 11, to: 11 }]);
+		const { quotes, difference } = compareSaona(rates, 'bavaro', 2, [10, 11]);
+		expect(quotes.map(q => q?.total)).toEqual([240, 356, 426, 450]);
+		expect(quotes.map(q => q?.depositAmount)).toEqual([60, 80, 100, 100]);
+		expect(difference).toContain('US$116 más');
+		expect(groupLabel(2, 'bavaro', 2)).toBe('Total para 2 adultos y 2 niños con traslado');
+		expect(saonaBreakdown(quotes[1]!, 2, 2)).toMatchObject({
+			adultLabel: '3 a tarifa completa × US$79', children: 'US$59', childLabel: '1 niño × US$59', share: '',
+		});
+		expect(saonaBreakdown(quotes[3]!, 2, 2)).toMatchObject({ pickup: 'Incluido', share: '', children: '' });
+	});
+
+	it('cuenta los niños para los traslados y el límite de la privada', () => {
+		expect(saonaQuote(group, 'macao', 4, [3, 10])).toMatchObject({ total: 570, depositAmount: 100 });
+		expect(saonaQuote(group, 'macao', 5, [3, 10])).toBeNull();
+		expect(saonaQuote(four, 'port', 2, [3])).toMatchObject({ total: 217, pickupTotal: 0 });
+		expect(saonaQuote(vip, 'port', 2, [3])?.total).toBe(237);
+		expect(saonaQuote(four, 'port', 2, [2])).toBeNull();
 	});
 });
