@@ -27,6 +27,10 @@ const snorkel = isBoat && tourDetails.find((tour) => tour.productKey === 'isla-c
 		? 'El programa de la sala puede variar según la fecha. Si tienes traslado, revisa la hora de recogida en tu boleto.'
 		: details.destination.id === 'santo-domingo'
 		? 'Las horas son aproximadas. El tráfico y el orden de recogida en los hoteles pueden cambiar la hora de regreso.'
+		: details.productKey === 'isla-saona/catamaran'
+		? 'Entre la playa y la piscina natural tendrás unas tres horas y media en total. Los horarios de navegación son aproximados.'
+		: details.productKey === 'isla-catalina/snorkel'
+		? 'Tendrás una hora y media de snorkel en El Acuario, además del tiempo en la playa. La salida incluye una parada en Altos de Chavón. El orden puede variar.'
 		: details.destination.id === 'isla-saona'
 		? 'Si sales de tu hotel, reserva el día completo. La hora de regreso puede variar según la ruta de recogida, el tráfico y el estado del mar.'
 		: 'El orden de las paradas puede variar. Comprueba en tu boleto dónde y a qué hora empieza la excursión.'}

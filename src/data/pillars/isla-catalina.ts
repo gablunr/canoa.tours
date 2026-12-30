@@ -1,5 +1,5 @@
 import type { PillarContent } from './types';
-import { baptismAnswer, catalinaContentDate, catalinaFlightNote, catalinaPrices } from '../tours/catalina';
+import { baptismAnswer, catalinaContentDate, catalinaFlightNote, catalinaPrices, sharedBoatAnswer } from '../tours/catalina';
 import { departurePorts, fromPriceOf, guidePath, link, pillarPath, routes, tourPath, toursOf } from './kit';
 
 const port = departurePorts.catalina.port;
@@ -70,7 +70,7 @@ export const pillar: PillarContent = {
 		},
 		{
 			question: '¿Podemos combinar snorkel y buceo en el mismo grupo?',
-			answer: 'Las dos excursiones salen de La Romana, pero las actividades en el agua siguen recorridos distintos. Escríbenos con tu fecha y cuántos quieren hacer cada actividad para confirmar si pueden compartir traslado y embarcación.',
+			answer: sharedBoatAnswer,
 		},
 		{
 			question: '¿Cuánto margen dejo entre el buceo y mi vuelo?',

@@ -31,6 +31,13 @@ export function saonaDetails(details: TourDetails): TourDetails {
 			} : faq),
 		};
 	}
+	if (details.tour.slug === 'catamaran') {
+		return {
+			...base,
+			itinerary: itinerary.map((step) => ['Llegada a Isla Saona', 'Almuerzo en la playa', 'Piscina natural'].includes(step.title)
+				? { ...step, time: undefined } : step),
+		};
+	}
 	if (details.tour.slug !== 'vip-4-playas') return base;
 
 	return {

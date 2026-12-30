@@ -1,5 +1,5 @@
 import { samanaDetails, samanaSeason } from './samana';
-import { divingFaqs } from './catalina';
+import { divingFaqs, sharedBoatAnswer } from './catalina';
 import { balanceDue } from '../../lib/tours/operator';
 import { searchCopy, searchDescription } from './search';
 import { formatPrice, latestDate } from '../../lib/format';
@@ -128,6 +128,10 @@ function detailsFromRow(row: TourRow): TourDetails[] {
 		// Only advertise hotel windows when an itinerary actually specifies times.
 		if (tour === details && !tour.itinerary.some((step) => step.time)) {
 			tour.pickupFrom = tour.pickupTo = tour.returnAt = '';
+		}
+		if (tour.destination.id === 'isla-catalina') {
+			tour.faqs = tour.faqs.map((faq) => faq.question === '¿Podemos ir juntos si unos hacen snorkel y otros bucean?'
+				? { ...faq, answer: sharedBoatAnswer } : faq);
 		}
 		const photo = localCover(tour);
 		if (!tour.images.length && photo) tour.imageAlt = photo.alt;

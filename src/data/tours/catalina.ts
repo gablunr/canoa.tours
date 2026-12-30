@@ -3,6 +3,8 @@ import type { TourDetails } from './tours';
 
 export const catalinaContentDate = new Date('2026-12-27');
 
+export const sharedBoatAnswer = 'Sí. Quienes hacen snorkel y quienes bucean salen juntos en barco desde el río Cumayasa. Cada grupo sigue su propio recorrido en el agua. Elige una fecha con disponibilidad para ambas actividades.';
+
 export const catalinaFlightNote =
 	'Para organizar el viaje, en Canoa proponemos dejar al menos 24 horas desde que sales del agua tras la última inmersión hasta el vuelo. Confirma el intervalo con el centro de buceo, porque puede ser mayor según las inmersiones.';
 
