@@ -6,6 +6,7 @@ import Faq from '../home/Faq.astro';
 import SiloGuides from '../guides/SiloGuides.astro';
 import DestinationHeader from './DestinationHeader.astro';
 import DestinationComparison from './DestinationComparison.astro';
+import SaonaBoarding from './SaonaBoarding.astro';
 import DestinationTours from './DestinationTours.astro';
 import DestinationOverview from './DestinationOverview.astro';
 import EdgeWaves from '../../ui/EdgeWaves.astro';
@@ -51,6 +52,7 @@ const doubtSubject = destination.kind === 'place' ? `las excursiones a ${destina
 		<DestinationHeader page={page} />
 		<DestinationComparison page={page} />
 		<DestinationTours page={page} />
+		{destination.id === 'isla-saona' && <SaonaBoarding tours={page.tours} />}
 		<DestinationOverview page={page} />
 		<SiloGuides destination={destination} id="guias" title={page.guidesTitle} rail />
 	</article>

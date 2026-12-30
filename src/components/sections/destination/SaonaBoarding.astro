@@ -1,0 +1,65 @@
+---
+import { ArrowUp, ArrowUpRight } from '@lucide/astro';
+import PageSection from '../page/PageSection.astro';
+import Button from '../../ui/Button.astro';
+import { company, whatsappMessageHref } from '../../../data/site/company';
+import { routes } from '../../../data/site/routes';
+import { departurePorts } from '../../../data/tours/departure-ports';
+import { saonaPortDeadline } from '../../../data/tours/saona';
+import { tourDetailsHref, type TourDetails } from '../../../data/tours/tours';
+import { formatPrice } from '../../../lib/format';
+
+interface Props {
+	tours: TourDetails[];
+}
+
+const { tours } = Astro.props;
+const { port } = departurePorts.saona;
+const message = `Hola, quiero ir a Isla Saona sin traslado. ¿Me indican el punto exacto en el puerto de ${port}, dónde aparcar y cómo reconocer al guía?`;
+const contact = company.whatsapp ? whatsappMessageHref(company.whatsapp, message) : routes.contact;
+---
+
+<PageSection id="embarque" title={`Cómo ir a Isla Saona desde ${port}`} compact>
+	<div class="grid items-start gap-4 sm:gap-7 lg:grid-cols-2 lg:gap-16">
+		<div class="grid justify-items-start gap-2 sm:gap-4 leading-relaxed text-secondary">
+			<p>Si vas al <strong class="font-medium text-primary">puerto de {port}</strong> por tu cuenta, confirma dónde te espera el guía.</p>
+			<dl class="grid w-full gap-3 text-[15px]">
+				<div>
+					<dt class="font-semibold text-primary">Catamarán, VIP y First Class</dt>
+					<dd>Llega a más tardar a las <strong class="font-semibold text-primary">{saonaPortDeadline} de la mañana</strong>. El barco sale después.</dd>
+				</div>
+				<div>
+					<dt class="font-semibold text-primary">Lancha privada</dt>
+					<dd>Consulta la hora de tu grupo al reservar.</dd>
+				</div>
+			</dl>
+			<a href={contact} class="inline-flex min-h-11 items-center gap-1 text-[15px] font-medium text-accent-strong underline underline-offset-4">
+				Pedir ubicación{company.whatsapp && ' por WhatsApp'} <ArrowUpRight size={16} aria-hidden="true" />
+			</a>
+		</div>
+		<div class="rounded-[1.75rem] border border-border/70 bg-surface/60 p-4 sm:p-5 sm:px-7">
+			<h3 class="font-semibold text-primary">Precios sin traslado</h3>
+			<dl class="my-2 sm:my-3 divide-y divide-border/60 text-[15px]">
+				{tours.map((tour) => (
+					<div class="flex items-center justify-between gap-2 py-1.5 sm:py-3">
+						<dt>
+							<a href={tourDetailsHref(tour)} class="inline-flex items-center gap-1 font-medium text-primary hover:underline">
+								{tour.pricePer === 'group' ? 'Lancha privada' : tour.shortName}
+								<ArrowUpRight size={14} aria-hidden="true" class="shrink-0 text-accent-strong" />
+							</a>
+						</dt>
+						<dd class="shrink-0 text-right">
+							<span class="font-semibold text-primary tabular-nums">{formatPrice(tour.price)}</span>
+							<span class="block text-xs text-muted sm:ml-1 sm:inline">
+								{tour.pricePer === 'group' ? (tour.maxGroupSize ? `hasta ${tour.maxGroupSize} personas` : 'por grupo') : 'por adulto'}
+							</span>
+						</dd>
+					</div>
+				))}
+			</dl>
+			<Button href="#comparar" data-saona-port hidden class="w-full gap-2 [&[hidden]]:hidden">
+				Comparar sin traslado <ArrowUp size={16} aria-hidden="true" />
+			</Button>
+		</div>
+	</div>
+</PageSection>

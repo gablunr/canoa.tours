@@ -2,7 +2,7 @@ import type { TourDetails } from './tours';
 
 export const saonaPortDeadline = '7:30';
 export const vipPassengers = 40;
-export const saonaContentDate = new Date('2026-12-27');
+export const saonaContentDate = new Date('2026-12-30T00:13:42Z');
 
 export const sharedSaona = (details: TourDetails) =>
 	details.destination.id === 'isla-saona' && details.pricePer === 'person';

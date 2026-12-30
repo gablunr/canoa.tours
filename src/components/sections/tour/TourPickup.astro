@@ -1,6 +1,7 @@
 ---
 import TourSection from './TourSection.astro';
 import UnderlineLink from '../../ui/UnderlineLink.astro';
+import { destinationHref } from '../../../data/tours/destinations';
 import { formatPrice } from '../../../lib/format';
 import { routes } from '../../../data/site/routes';
 import { pickupFeeLabel, pickupSummary, pickupWindowLabel, pickupZones, type TourDetails } from '../../../data/tours/tours';
@@ -59,4 +60,9 @@ const servedZones = pickupZones.filter((zone) => details.pickupFees[zone.id] !==
 	<p class="mt-4 max-lg:text-center">
 		<UnderlineLink href={routes.pickupZones} tone="accent">Busca tu hotel en las zonas de recogida</UnderlineLink>
 	</p>
+	{details.destination.id === 'isla-saona' && (
+		<p class="mt-4 max-lg:text-center">
+			<UnderlineLink href={`${destinationHref(details.destination)}#embarque`} tone="accent">Cómo embarcar en Bayahíbe sin traslado</UnderlineLink>
+		</p>
+	)}
 </TourSection>

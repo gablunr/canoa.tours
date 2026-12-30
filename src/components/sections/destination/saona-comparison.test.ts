@@ -89,6 +89,15 @@ describe('Comparación familiar de Saona', () => {
 		expect(saonaBreakdown(quotes[3]!, 2, 2)).toMatchObject({ pickup: 'Incluido', share: '', children: '' });
 	});
 
+	it('mantiene las edades y los anticipos al cambiar de Macao al puerto', () => {
+		const { quotes } = compareSaona(rates, 'port', 2, [10, 11]);
+		const hotel = compareSaona(rates, 'macao', 2, [10, 11]);
+		expect(quotes.map(q => q?.total)).toEqual([180, 296, 366, 450]);
+		expect(quotes.map(q => q?.pickupTotal)).toEqual([0, 0, 0, 0]);
+		expect(quotes.map(q => q?.depositAmount)).toEqual(hotel.quotes.map(q => q?.depositAmount));
+		expect(groupLabel(2, 'port', 2)).toBe('Total para 2 adultos y 2 niños sin traslado');
+	});
+
 	it('cuenta los niños para los traslados y el límite de la privada', () => {
 		expect(saonaQuote(group, 'macao', 4, [3, 10])).toMatchObject({ total: 570, depositAmount: 100 });
 		expect(saonaQuote(group, 'macao', 5, [3, 10])).toBeNull();

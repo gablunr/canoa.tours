@@ -598,6 +598,7 @@ export function pillarPage(destination: Destination): PillarPage {
 	const navLinks: PillarNavLink[] = [
 		{ href: '#comparar', label: 'Comparar precios' },
 		{ href: '#excursiones', label: 'Excursiones', count: { value: tours.length, label: tourCountText(tours.length) } },
+		...(destination.id === 'isla-saona' ? [{ href: '#embarque', label: 'Embarque' }] : []),
 		...(content.sections.length > 0 ? [{ href: '#como-es', label: isPlace(destination) ? 'Cómo es' : 'Qué esperar' }] : []),
 		...(guides.some((guide) => isGuidePublished(guide.slug))
 			? [{ href: '#guias', label: 'Guías', count: { value: guides.length, label: guideCountLabel(guides.length) } }]

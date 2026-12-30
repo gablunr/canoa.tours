@@ -1,4 +1,4 @@
-import { saonaPortDeadline, vipPassengers } from '../tours/saona';
+import { saonaContentDate, saonaPortDeadline, vipPassengers } from '../tours/saona';
 import type { PillarContent } from './types';
 import {
 	clockLabel,
@@ -55,15 +55,11 @@ export const pillar: PillarContent = {
 			blocks: [{ type: 'list', items: choices }],
 		},
 		{
-			title: `Cómo llegar desde Punta Cana o embarcar en ${port}`,
+			title: `Cómo llegar al puerto de ${port} desde Punta Cana`,
 			blocks: [
 				{
 					type: 'paragraph',
-					html: `<strong>Con recogida en el hotel.</strong> El puerto de ${port} está a unos ${distanceLabel(departurePorts.saona)} de Punta Cana. Desde Bávaro el trayecto en autobús dura alrededor de hora y media. Busca tu hotel en las ${link(routes.pickupZones, 'zonas de recogida')} y ${link(`${pillarPath('isla-saona')}#comparar`, 'calcula el total con transporte')}. El ${link(routes.howToBook, 'depósito de la reserva')} se descuenta del total.`,
-				},
-				{
-					type: 'paragraph',
-					html: `<strong>Por tu cuenta hasta el puerto.</strong> Si ya estás en ${port}, puedes llegar al embarque sin contratar el traslado. Para Catamarán, VIP y First Class, llega al puerto de ${port} a más tardar a las ${saonaPortDeadline} de la mañana. Para la lancha privada, ${link(routes.contact, 'consulta el horario de tu grupo')}. Si contrataste el traslado, sigue el horario de recogida de tu boleto.`,
+					html: `El puerto de ${port} está a unos ${distanceLabel(departurePorts.saona)} de Punta Cana. Desde Bávaro el trayecto en autobús dura alrededor de hora y media. Busca tu hotel en las ${link(routes.pickupZones, 'zonas de recogida')} y ${link(`${pillarPath('isla-saona')}#comparar`, 'compara los precios por zona')}. La hora de recogida aparece en tu boleto. El ${link(routes.howToBook, 'depósito de la reserva')} se descuenta del total.`,
 				},
 			],
 		},
@@ -145,5 +141,5 @@ export const pillar: PillarContent = {
 		text: 'Dinos tu hotel, la fecha y cuántos viajan. Te ayudamos a elegir el barco y a calcular el precio con recogida o desde el puerto.',
 		whatsappMessage: 'Hola, quiero ir a Isla Saona el [fecha]. Somos [personas] y nos hospedamos en [hotel]. ¿Qué excursión nos recomiendan?',
 	},
-	updatedAt: new Date('2026-12-27'),
+	updatedAt: saonaContentDate,
 };
