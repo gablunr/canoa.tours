@@ -17,7 +17,7 @@ export function currentSection(value: string | null): Section {
 	return value && Object.hasOwn(sections, value) ? value as Section : 'overview';
 }
 
-export const dimensions = { channels: 'Canal', sources: 'Fuente', landings: 'Entrada', promotions: 'Campaña' } as const;
+export const dimensions = { channels: 'Canal', sources: 'Fuente', landings: 'Entrada', promotions: 'Campaña', guides: 'Guías' } as const;
 export type Dimension = keyof typeof dimensions;
 export function currentDimension(value: string | null): Dimension {
 	return value && Object.hasOwn(dimensions, value) ? value as Dimension : 'channels';

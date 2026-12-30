@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { change, currentSection, linkTo, localTime, percent, ratio, vitalStatus, vitalValue } from './display';
+import { change, currentDimension, currentSection, linkTo, localTime, percent, ratio, vitalStatus, vitalValue } from './display';
 
 describe('presentación de las analíticas', () => {
 	it('valida la pestaña y limita los filtros al informe correspondiente', () => {
+		expect(currentDimension('guides')).toBe('guides');
+		expect(linkTo('acquisition', 30, { group: 'guides' })).toBe('/manage/analytics?tab=acquisition&range=30&group=guides');
 		expect(currentSection('funnel')).toBe('funnel');
 		expect(currentSection('constructor')).toBe('overview');
 		expect(currentSection(null)).toBe('overview');

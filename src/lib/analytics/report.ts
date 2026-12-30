@@ -16,6 +16,19 @@ export type Sales = {
 	unattributed: number;
 	reconciled: boolean | null;
 };
+export type GuideEntry = {
+	path: string;
+	label: string;
+	sessions: number;
+	viewed: number;
+	payment: number;
+	converted: number;
+	bookings: number;
+	total: number;
+	paid: number;
+	refunded: number;
+};
+export type GuideAssist = Pick<GuideEntry, 'path' | 'label' | 'sessions' | 'viewed' | 'converted'>;
 export type AnalyticsReport = {
 	status: 'ok' | 'paused' | 'unavailable' | 'limit';
 	days: number;
@@ -26,6 +39,8 @@ export type AnalyticsReport = {
 	catalog: [string, string][];
 	sources: Attribution[];
 	landings: Attribution[];
+	guideEntries: GuideEntry[];
+	guideAssists?: GuideAssist[] | null;
 	promotions: Attribution[];
 	from: string;
 	to: string;

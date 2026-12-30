@@ -117,6 +117,7 @@ export type ReportOptions = {
 	now: number;
 	params: URLSearchParams;
 	tours: Map<string, string>;
+	guides?: Map<string, string>;
 	summary: Summary | null;
 	status: AnalyticsReport['status'];
 	diagnostics: { rejected: number; failures: number };
@@ -252,7 +253,7 @@ export function aggregate(data: Dataset, options: ReportOptions): AnalyticsRepor
 		status: options.status, days, from, to, custom, historical: false,
 		filters: { scope: '', channel: '', device: '', country: '' },
 		countryOptions: countryOptions(entries.map((e) => ({ country: e.country, sessions: 1 }))),
-		catalog: [...tours],
+		catalog: [...tours], guideEntries: [],
 		...data.health, previous: data.health.previous ?? null, ...options.diagnostics,
 		views: views.length, sessions: entries.length, viewedTours: viewedTours.size, converted: conversions.size, daily,
 		whatsapp: sessionsFor('whatsapp_click'), comparisons: sessionsFor('comparison_used'),

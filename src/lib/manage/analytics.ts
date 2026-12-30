@@ -1,5 +1,6 @@
 import { canOpenSection } from '../../data/manage/sections';
 import { supabaseAdmin } from '../supabase/admin';
+import { guideAssists } from '../analytics/guide-assists';
 import { aggregateHistory, type History } from '../analytics/aggregate-history';
 import { aggregate, periodFor, wantsHistory, type Dataset, type ReportMode, type ReportOptions } from '../analytics/aggregate';
 import { enabled, analyticsCatalog } from '../analytics/runtime';
@@ -53,20 +54,24 @@ export async function loadAnalytics({ url, locals }: RequestContext): Promise<An
 	const now = Date.now();
 	const { from, to } = periodFor(params, now);
 	const tab = params.get('tab');
-	const mode = tab === 'live' ? 'live' : tab === 'performance' ? 'vitals' : wantsHistory(params, now) ? 'history' : 'traffic';
+	const guideReport = tab === 'acquisition' && params.get('group') === 'guides';
+	const history = wantsHistory(params, now);
+	const mode = tab === 'live' ? 'live' : tab === 'performance' ? 'vitals' : guideReport || history ? 'history' : 'traffic';
 	const options = { now, params, diagnostics };
 	try {
 		const trading = mode === 'traffic' || mode === 'history';
-		const [data, catalog, totals] = await Promise.all([
+		const [data, catalog, totals, recent] = await Promise.all([
 			read(from, to, mode),
 			trading ? analyticsCatalog() : null,
 			trading ? locals.supabase.rpc('admin_summary', { p_from: from, p_to: to }).abortSignal(AbortSignal.timeout(4500)) : null,
+			guideReport && !history ? read(from, to, 'traffic').catch(() => null) : undefined,
 		]);
 		const summary = totals?.data?.[0] ?? null;
 		const status: AnalyticsReport['status'] = enabled ? 'ok' : 'paused';
-		const config = { ...options, tours: catalog?.tours ?? new Map(), summary, status };
+		const config = { ...options, guides: guideReport ? catalog?.guides : undefined, tours: catalog?.tours ?? new Map(), summary, status };
 		if (!('rows' in data)) return aggregate(data, config);
 		const result = aggregateHistory(data, config);
+		if (recent !== undefined) result.guideAssists = recent && 'events' in recent ? guideAssists(recent, config) : null;
 		await compareHistory(result, config);
 		return result;
 	} catch (error) {

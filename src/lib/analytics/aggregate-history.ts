@@ -124,6 +124,16 @@ export function aggregateHistory(data: History, options: ReportOptions): Analyti
 	const errors = [...failures].map(([key, label]) => ({
 		label, value: segment.reduce((total, row) => total + (row.errors?.[key] ?? 0), 0),
 	})).filter(({ value }) => value > 0).sort((a, b) => b.value - a.value);
+	const guideEntries = [...(options.guides ?? [])].map(([path, label]) => {
+		const sessions = segment.filter((r) => r.entry === path);
+		const purchases = sales.filter((r) => r.channel && r.entry === path);
+		return {
+			path, label, sessions: sum(sessions, 'sessions'), viewed: sum(sessions, 'viewed'),
+			payment: sum(sessions, 'payment'), converted: sum(sessions, 'converted'), bookings: sum(purchases, 'bookings'),
+			total: salesTotal ? amount(purchases, 'total') : 0, paid: salesTotal ? amount(purchases, 'paid') : 0,
+			refunded: salesTotal ? amount(purchases, 'refunded') : 0,
+		};
+	}).sort((a, b) => b.sessions - a.sessions || b.bookings - a.bookings || a.label.localeCompare(b.label, 'es'));
 	const tourStats = [...catalog].filter(([path]) => !scope || path === scope || path.startsWith(scope + '/')).map(([path, label]) => {
 		const rows = excursions.filter((r) => r.tour === path);
 		const purchases = sales.filter((r) => r.tour === path);
@@ -134,7 +144,7 @@ export function aggregateHistory(data: History, options: ReportOptions): Analyti
 		};
 	}).sort((a, b) => b.sessions - a.sessions || b.bookings - a.bookings);
 	return {
-		...base, historical: true, filters, catalog: [...catalog], countryOptions: countries, previous: null,
+		...base, guideEntries, historical: true, filters, catalog: [...catalog], countryOptions: countries, previous: null,
 		...attribution(segment, salesTotal ? sales : sales.map((r) => ({ ...r, total: 0 }))),
 		views: sum(segment, 'views'), sessions: sum(segment, 'sessions'), viewedTours: sum(segment, 'viewed'), converted: sum(segment, 'converted'),
 		whatsapp: sum(segment, 'whatsapp'), comparisons: sum(segment, 'comparisons'),

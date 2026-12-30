@@ -13,7 +13,7 @@ async function queryCatalog() {
 	const signal = AbortSignal.timeout(4500);
 	const [products, guides] = await Promise.all([
 		client.from('products').select('destination_slug, translations:product_translations(slug, locale, name)').eq('status', 'active').abortSignal(signal),
-		client.from('guides').select('silo,slug').eq('status', 'published').eq('locale', 'es').abortSignal(signal),
+		client.from('guides').select('silo,slug,title').eq('status', 'published').eq('locale', 'es').abortSignal(signal),
 	]);
 	if (products.error || guides.error) throw new Error('analytics_catalog_unavailable');
 	return buildCatalog(products.data, guides.data);

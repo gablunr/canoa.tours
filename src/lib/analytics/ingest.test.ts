@@ -49,6 +49,9 @@ const parse = (extra: object) => parseBatch(body(event(extra)), catalog, new Hea
 describe('inventario y contrato de eventos', () => {
 	it('cubre las 46 páginas del inventario de salida, incluidas las guías y el contacto', () => {
 		expect(catalog.pages.size).toBe(46);
+		expect(catalog.guides.size).toBe(8);
+		expect(catalog.guides.has(islandGuideHref)).toBe(true);
+		expect(catalog.guides.has('/guias')).toBe(false);
 		expect(catalog.pages.has(islandGuideHref)).toBe(true);
 		expect(catalog.pages.has('/guias/cuantas-excursiones-hacer-en-punta-cana')).toBe(true);
 		expect(catalog.pages.has('/aventura-punta-cana/que-ropa-llevar-a-los-buggies')).toBe(true);

@@ -8,11 +8,12 @@ import ManageLayout from '../../layouts/ManageLayout.astro';
 import Definitions from '../../components/manage/analytics/Definitions.astro';
 import Overview from '../../components/manage/analytics/Overview.astro';
 import LiveActivity from '../../components/manage/analytics/Activity.astro';
+import GuideConversions from '../../components/manage/analytics/GuideConversions.astro';
 import Breakdown from '../../components/manage/analytics/Breakdown.astro';
 import BookingFunnel from '../../components/manage/analytics/Funnel.astro';
 import Performance from '../../components/manage/analytics/Performance.astro';
 import Health from '../../components/manage/analytics/Health.astro';
-import { currentDimension, currentSection, linkTo, localTime, panel, sections, type Section } from '../../components/manage/analytics/display';
+import { currentDimension, currentSection, dimensions, type Dimension, linkTo, localTime, panel, sections, type Section } from '../../components/manage/analytics/display';
 import { glassGroup, glassOption, glassTab } from '../../components/manage/glass-classes';
 import { canOpenSection } from '../../data/manage/sections';
 import { formatAxisDay } from '../../lib/manage/charts';
@@ -79,6 +80,16 @@ const ranges = tab === 'performance' ? [7, 30] : [7, 30, 90, 365];
 	{tab === 'incidents' && <div class="mt-4"><Incidents /></div>}
 	{report && tab !== 'seo' && tab !== 'incidents' && <>
 		{traffic && <Filters report={report} tab={tab} group={group} />}
+		{tab === 'acquisition' && (
+			<nav aria-label="Desglose de adquisición" class:list={[glassGroup, 'mt-4 grid grid-cols-6 gap-1 p-1 max-[430px]:rounded-[1.5rem] min-[430px]:grid-cols-5 sm:w-fit']}>
+				{(Object.keys(dimensions) as Dimension[]).map((key, index) => (
+					<a class:list={[glassOption, 'min-h-11 max-sm:px-0', index < 3 ? 'max-[430px]:col-span-2' : 'max-[430px]:col-span-3']}
+						href={linkTo('acquisition', report.days, { ...report, group: key })} aria-current={key === group ? 'page' : undefined}>
+						{dimensions[key]}
+					</a>
+				))}
+			</nav>
+		)}
 		<div data-analytics-live={tab === 'live' ? '' : undefined}>
 			{report.first && period.from < new Date(Date.parse(report.first) - 14400000).toISOString().slice(0, 10) && tab !== 'live' &&
 				<p class="mt-3 text-xs text-muted">Datos desde el {localTime(report.first)} (hora de Santo Domingo)</p>}
@@ -94,7 +105,7 @@ const ranges = tab === 'performance' ? [7, 30] : [7, 30, 90, 365];
 						{!report.sessions && tab !== 'live' && tab !== 'performance' && <p class="text-sm text-secondary">Sin sesiones medidas durante este periodo.</p>}
 						{tab === 'overview' && <Overview report={report} />}
 						{tab === 'live' && <LiveActivity report={report} />}
-						{tab === 'acquisition' && <Breakdown report={report} by={group} />}
+						{tab === 'acquisition' && (group === 'guides' ? <GuideConversions report={report} /> : <Breakdown report={report} by={group} />)}
 						{tab === 'tours' && <Breakdown report={report} by="tours" />}
 						{tab === 'funnel' && <BookingFunnel report={report} />}
 						{tab === 'performance' && <Performance report={report} />}

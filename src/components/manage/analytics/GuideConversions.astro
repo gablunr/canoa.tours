@@ -1,0 +1,103 @@
+---
+import { ArrowUpRight, ChevronDown } from '@lucide/astro';
+import type { AnalyticsReport, GuideEntry } from '../../../lib/analytics/report';
+import { count, heading, linkTo, money, panel, percent } from './display';
+
+interface Props {
+	report: AnalyticsReport;
+}
+
+const { report } = Astro.props;
+const { guideEntries, guideAssists, sales } = report;
+const sum = (key: keyof Omit<GuideEntry, 'path' | 'label'>) => guideEntries.reduce((n, row) => n + row[key], 0);
+const currency = sales?.currency;
+const metrics = [
+	['Sesiones', count(sum('sessions'))],
+	['Reservas', count(sum('bookings'))],
+	...(sales?.reconciled ? [['Conversión', percent(sum('converted'), sum('sessions'))]] : []),
+	...(currency ? [['Anticipos', money(sum('paid'), currency)]] : []),
+];
+const stages = (row: GuideEntry) => [
+	['Con ficha vista', count(row.viewed)],
+	['Con pago abierto', count(row.payment)],
+	['Con reserva', count(row.converted)],
+	...(sales?.reconciled ? [['Conversión', percent(row.converted, row.sessions)]] : []),
+	...(currency ? [['Vendido', money(row.total, currency)], ['Reembolsos', money(row.refunded, currency)]] : []),
+];
+const columns = ['Sesiones', 'Reservas', currency ? 'Anticipos' : 'Con ficha'];
+const grid = 'grid grid-cols-3 items-center gap-x-2 gap-y-2 md:grid-cols-[minmax(0,1fr)_5rem_5rem_7rem_1.25rem]';
+---
+
+<section class={panel}>
+	<h2 class={heading}>Reservas por guía de entrada</h2>
+	<p class="mt-1 text-sm text-secondary">Sesiones que empezaron en una guía publicada.</p>
+	<dl class:list={['my-4 grid grid-cols-2 gap-2', metrics.length === 4 && 'sm:grid-cols-4', metrics.length === 3 && 'sm:grid-cols-3']}>
+		{metrics.map(([key, value], index) => (
+			<div class:list={['rounded-2xl bg-white px-3 py-2.5 sm:px-4 sm:py-3', metrics.length === 3 && index === 2 && 'max-sm:col-span-full']}>
+				<dt class="text-xs text-secondary">{key}</dt>
+				<dd class="mt-1 text-lg leading-tight font-semibold tracking-tight wrap-anywhere text-primary tabular-nums sm:text-xl">{value}</dd>
+			</div>
+		))}
+	</dl>
+	<div class:list={[grid, 'border-b border-border pb-2 text-right text-xs text-muted max-md:hidden']} aria-hidden="true">
+		<span class="text-left">Guía</span>
+		{columns.map((label) => <span>{label}</span>)}
+	</div>
+	<div class="divide-y divide-border text-sm">
+		{guideEntries.map((row) => (
+			<details class="group/guide">
+				<summary class:list={[grid, 'cursor-pointer list-none py-3 text-primary focus-visible:outline-accent [&::-webkit-details-marker]:hidden']}>
+					<span class="font-medium text-pretty max-md:col-start-1 max-md:col-end-4 max-md:row-start-1 max-md:pr-7">{row.label}</span>
+					{[count(row.sessions), count(row.bookings), currency ? money(row.paid, currency) : count(row.viewed)].map((value, index) => (
+						<span class="wrap-anywhere tabular-nums md:text-right">
+							<span class="block text-xs text-muted md:sr-only">{columns[index]}</span>
+							{value}
+						</span>
+					))}
+					<ChevronDown size={17} class="justify-self-end text-accent-strong transition-transform group-open/guide:rotate-180 max-md:col-start-3 max-md:row-start-1" aria-hidden="true" />
+				</summary>
+				<div class="mb-3 rounded-2xl bg-white px-3 pt-3 sm:px-4">
+					<dl class="grid grid-cols-2 gap-3 sm:grid-cols-3">
+						{stages(row).map(([label, value]) => (
+							<div>
+								<dt class="text-xs text-muted">{label}</dt>
+								<dd class="font-medium wrap-anywhere text-primary tabular-nums">{value}</dd>
+							</div>
+						))}
+					</dl>
+					<a href={row.path} class="mt-2 flex min-h-11 items-center gap-1 border-t border-border font-medium text-accent-strong hover:underline">
+						Ver guía <ArrowUpRight size={16} aria-hidden="true" />
+					</a>
+				</div>
+			</details>
+		))}
+	</div>
+	{!currency && <p class="mt-2 text-xs text-muted">Hay ventas en varias monedas. Consulta los importes por moneda en Resumen.</p>}
+	<p class="mt-2 text-xs leading-relaxed text-muted">La conversión es el porcentaje de sesiones con una reserva confirmada tras ver la ficha. Las reservas cuentan en la fecha de creación y los anticipos en la de cobro, antes de reembolsos.</p>
+</section>
+<section class={panel}>
+	<h2 class={heading}>Guías consultadas durante la visita</h2>
+	{guideAssists === undefined ? (
+		<a href={linkTo('acquisition', 30, { group: 'guides' })} class="inline-flex min-h-11 items-center text-sm font-medium text-accent-strong hover:underline">Ver los últimos 30 días sin filtros</a>
+	) : guideAssists === null ? (
+		<p class="mt-2 text-sm text-secondary">No se pudo consultar el recorrido de las sesiones.</p>
+	) : guideAssists.length === 0 ? (
+		<p class="mt-2 text-sm text-secondary">Sin visitas a guías desde otras páginas en este periodo.</p>
+	) : (
+		<>
+			<p class="my-2 text-sm text-secondary">Si la sesión empezó fuera de las guías, contamos la primera que se visitó y las acciones posteriores.</p>
+			<ul class="divide-y divide-border">
+				{guideAssists.map((row) => (
+					<li class="grid items-center gap-2 py-3 text-sm text-primary md:grid-cols-[1fr_19rem]">
+						<a href={row.path} class="font-medium text-pretty hover:underline">{row.label}</a>
+						<dl class="grid grid-cols-3 gap-2 md:text-right">
+							{[['Sesiones', row.sessions], ['Con ficha', row.viewed], ['Con reserva', row.converted]].map(([label, value]) => (
+								<div><dt class="text-xs text-muted">{label}</dt><dd class="tabular-nums">{count(Number(value))}</dd></div>
+							))}
+						</dl>
+					</li>
+				))}
+			</ul>
+		</>
+	)}
+</section>

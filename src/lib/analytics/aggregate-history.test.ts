@@ -6,7 +6,7 @@ import { sourceName } from './sources';
 const now = Date.parse('2026-03-01T04:02:00Z');
 const path = '/isla-saona/first-class';
 const options: ReportOptions = {
-	now, params: new URLSearchParams(), tours: new Map([[path, 'First Class']]),
+	now, params: new URLSearchParams(), guides: new Map([['/guias/viaje', 'Viaje']]), tours: new Map([[path, 'First Class']]),
 	summary: { bookings_sold: 3, gross_sales: 200, deposits_collected: 51, balance_to_collect: 149, refunds: 5 },
 	status: 'ok', diagnostics: { rejected: 0, failures: 0 },
 };
@@ -63,6 +63,24 @@ describe('Histórico y filtros del panel', () => {
 		expect(result('scope=/isla-saona').sessions).toBe(7);
 		expect(result('channel=paid').sessions).toBe(0);
 		expect(result('from=2026-02-01&to=2026-02-24').sessions).toBe(0);
+	});
+
+	it('atribuye reservas y anticipos a la guía sin duplicar destinos o sumar reservas no vinculadas', () => {
+		expect(result().guideEntries).toMatchObject([
+			{ label: 'Viaje', sessions: 9, viewed: 7, converted: 1, bookings: 1, total: 99, paid: 25, refunded: 0 },
+		]);
+		expect(result('scope=' + path).guideEntries[0]).toMatchObject({ sessions: 6, payment: 3 });
+		expect(result('country=US').guideEntries[0]).toMatchObject({ sessions: 0, bookings: 0, paid: 0 });
+		expect(result('device=desktop').guideEntries[0]).toMatchObject({ sessions: 1, bookings: 0, paid: 0 });
+	});
+
+	it('mantiene cobros y reembolsos separados y evita mezclar divisas', () => {
+		const payment = { ...revenue, bookings: 0, total: 0, paid: 2.15, refunded: 1.45 };
+		const mixed = (currency: string) => aggregateHistory({ ...data, rows: [...data.rows, { ...payment, currency }] },
+			{ ...options, params: new URLSearchParams('range=90') });
+		expect(mixed('USD').guideEntries[0]).toMatchObject({ bookings: 1, paid: 27.15, refunded: 1.45 });
+		expect(mixed('EUR').sales).toBeNull();
+		expect(mixed('EUR').guideEntries[0]).toMatchObject({ bookings: 1, paid: 0, total: 0 });
 	});
 
 	it('no da acceso a un país con menos de tres sesiones por URL directa', () => {

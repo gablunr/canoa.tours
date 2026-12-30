@@ -61,6 +61,14 @@ describe('Carga privada de Analíticas', () => {
 		expect(server.rpc).toHaveBeenNthCalledWith(2, 'analytics_history', { p_from: custom.from, p_to: custom.to });
 	});
 
+	it('muestra el histórico por guía incluso en los periodos cortos', async () => {
+		server.catalog.mockResolvedValue({ guides: new Map([['/guias/viaje', 'Viaje']]), tours: new Map() });
+		server.abortSignal.mockResolvedValueOnce({ data: { rows: [], health: data.health } });
+		const report = await request('tab=acquisition&group=guides&range=30');
+		expect(report).toMatchObject({ historical: true, guideEntries: [{ label: 'Viaje', sessions: 0 }] });
+		expect(server.rpc).toHaveBeenCalledWith('analytics_history', { p_from: report.from, p_to: report.to });
+	});
+
 	it('habilita la lectura de actividad durante la pausa sin exponer errores internos', async () => {
 		server.enabled = false;
 		server.abortSignal.mockRejectedValueOnce(new Error('database connection failure'));

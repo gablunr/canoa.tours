@@ -2,13 +2,12 @@
 import Dropdown from '../../ui/form/Dropdown.astro';
 import { ChevronDown, Search } from '@lucide/astro';
 import type { AnalyticsReport } from '../../../lib/analytics/report';
-import { count, dimensions, heading, linkTo, money, panel, percent, type Dimension } from './display';
+import { count, dimensions, heading, money, panel, percent, type Dimension } from './display';
 import Ranking from './Ranking.astro';
-import { glassGroup, glassOption } from '../glass-classes';
 
 interface Props {
 	report: AnalyticsReport;
-	by: 'tours' | Dimension;
+	by: 'tours' | Exclude<Dimension, 'guides'>;
 }
 
 const { report, by } = Astro.props;
@@ -37,15 +36,6 @@ const field = 'mt-1 block h-11 w-full min-w-0 rounded-2xl border border-border b
 ---
 
 <section class={panel} data-analytics-table>
-	{!tours && (
-		<nav aria-label="Desglose de adquisición" class:list={[glassGroup, 'mb-4 grid grid-cols-4 gap-1 p-1 sm:w-fit']}>
-			{(Object.keys(dimensions) as Dimension[]).map((key) => (
-				<a class:list={[glassOption, 'min-h-10 max-sm:px-0']} href={linkTo('acquisition', report.days, { ...report, group: key })} aria-current={key === by ? 'page' : undefined}>
-					{dimensions[key]}
-				</a>
-			))}
-		</nav>
-	)}
 	<div class="flex flex-wrap items-center justify-between gap-3">
 		<h2 class={heading}>{title}</h2>
 		{rows.length > 1 && (
