@@ -1,3 +1,4 @@
+import { islandGuideHref } from '../../data/guides/island-route';
 import type { APIContext } from 'astro';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { POST } from '../../pages/api/analytics';
@@ -46,8 +47,9 @@ const body = (...events: object[]) => ({ session, events });
 const parse = (extra: object) => parseBatch(body(event(extra)), catalog, new Headers());
 
 describe('inventario y contrato de eventos', () => {
-	it('cubre las 45 páginas del inventario de salida, incluidas las guías y el contacto', () => {
-		expect(catalog.pages.size).toBe(45);
+	it('cubre las 46 páginas del inventario de salida, incluidas las guías y el contacto', () => {
+		expect(catalog.pages.size).toBe(46);
+		expect(catalog.pages.has(islandGuideHref)).toBe(true);
 		expect(catalog.pages.has('/guias/cuantas-excursiones-hacer-en-punta-cana')).toBe(true);
 		expect(catalog.pages.has('/aventura-punta-cana/que-ropa-llevar-a-los-buggies')).toBe(true);
 		expect(catalog.pages.has('/fiesta-punta-cana/que-saber-antes-de-ir-a-coco-bongo')).toBe(true);
@@ -61,9 +63,9 @@ describe('inventario y contrato de eventos', () => {
 		}
 	});
 
-	it('acepta los controles del catálogo y los seis destinos, y solo allí', () => {
-		expect(catalog.comparisons.size).toBe(7);
-		for (const path of ['/excursiones', ...Object.keys(destinations).map((slug) => '/' + slug)]) {
+	it('acepta los controles del catálogo, la guía de islas y los seis destinos', () => {
+		expect(catalog.comparisons.size).toBe(8);
+		for (const path of ['/excursiones', islandGuideHref, ...Object.keys(destinations).map((slug) => '/' + slug)]) {
 			for (const name of ['comparison_view', 'comparison_used']) expect(parse({ path, name }), path).not.toBeNull();
 			expect(parse({ path, name: 'tour_selected', tour, reason: 'comparison' })).not.toBeNull();
 		}
@@ -91,6 +93,7 @@ describe('inventario y contrato de eventos', () => {
 		{ path: '/account' }, { path: '/api/analytics' }, { path: '/manage' }, { path: '/booking/confirmed' }, { path: '/desconocido' },
 		{ path: tour + '?secret=prueba' }, { path: tour + '#reservar' }, { tour: '/santo-domingo/vip' },
 		{ name: 'comparison_used' }, { name: 'tour_selected', reason: 'link' },
+		{ name: 'comparison_used', path: '/guias/cuantas-excursiones-hacer-en-punta-cana' }, { name: 'payment_ready', path: islandGuideHref },
 		{ name: 'tour_selected', reason: 'comparison', tour: '/isla-saona/privada' },
 		{ name: 'payment_ready', path: '/guias' }, { name: 'date_selected', path: '/isla-saona/que-llevar-a-isla-saona' },
 		{ name: 'checkout_error' }, { name: 'checkout_error', reason: 'link' }, { name: 'checkout_error', reason: 'texto libre' },

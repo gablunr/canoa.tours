@@ -1,3 +1,4 @@
+import { islandGuideHref } from '../../data/guides/island-route';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AnalyticsBatch } from '../../lib/analytics/events';
 import { startCapture } from './capture';
@@ -188,14 +189,17 @@ describe('captura de visitas y compra', () => {
 		capture.stop();
 	});
 
-	it('agrupa filtros rápidos sin copiar datos de controles, URLs privadas ni textos de WhatsApp', () => {
+	it.each([
+		['/isla-saona', 'data-trip-comparison'],
+		[islandGuideHref, 'data-island-comparison'],
+	])('agrupa filtros rápidos en %s sin copiar datos de controles, URLs privadas ni textos de WhatsApp', (page, comparison) => {
 		class Link {
 			constructor(public hostname: string, public pathname: string, public search: string) {}
 			get origin() { return 'https://' + this.hostname; }
-			closest(selector: string) { return selector === 'a' || selector.includes('data-trip-comparison') ? this : null; }
+			closest(selector: string) { return selector === 'a' || selector.includes(comparison) ? this : null; }
 		}
 		vi.stubGlobal('Element', Link);
-		vi.stubGlobal('location', new URL('https://canoa.tours/isla-saona'));
+		vi.stubGlobal('location', new URL(page, 'https://canoa.tours'));
 		const capture = startCapture(path, allow);
 		const dispatch = (name: string, target: Link) =>
 			document.dispatchEvent(Object.defineProperty(new Event(name), 'target', { value: target }));

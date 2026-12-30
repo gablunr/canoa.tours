@@ -2,7 +2,7 @@ import type { Metric } from 'web-vitals';
 import type { AnalyticsBatch, AnalyticsEvent, EventName } from '../../lib/analytics/events';
 import { currentSession, visit } from './session';
 
-const comparison = '[data-trip-comparison],[data-saona-comparison],[data-santo-comparison],[data-catalog-comparison]';
+const comparison = '[data-trip-comparison],[data-saona-comparison],[data-santo-comparison],[data-catalog-comparison],[data-island-comparison]';
 
 type Extras = Pick<AnalyticsEvent, 'reason' | 'metric' | 'value' | 'tour'> & { id?: string };
 

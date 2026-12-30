@@ -1,3 +1,4 @@
+import { islandGuideHref } from '../../data/guides/island-route';
 import { routes } from '../../data/site/routes';
 
 export type Catalog = { pages: Set<string>; tours: Map<string, string>; comparisons: Set<string> };
@@ -13,7 +14,7 @@ export function buildCatalog(
 	guides: { slug: string; silo: string }[],
 ): Catalog {
 	const tours = new Map<string, string>();
-	const comparisons = new Set<string>([routes.catalog]);
+	const comparisons = new Set<string>([routes.catalog, islandGuideHref]);
 	for (const product of products) {
 		const translation = product.translations.find((entry) => entry.locale === 'es');
 		if (!translation) continue;
