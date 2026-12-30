@@ -1,7 +1,7 @@
 ---
 title: Dudas sobre las excursiones en Punta Cana
 description: ¿Pueden ir bebés? ¿Se paga aparte la recogida? Resuelve dudas sobre edades mínimas, accesibilidad, pagos y cambios por mal tiempo.
-updatedAt: 2026-12-28
+updatedAt: 2026-12-29
 ---
 
 ## Reservas y pagos
@@ -26,7 +26,7 @@ No. Lo que se pagó por alguien que al final no va no se descuenta del saldo de 
 
 ### ¿El precio incluye la recogida en el hotel?
 
-Depende del tour y del hotel. En [Samaná 3 Maravillas](/samana/3-maravillas) hay recogida incluida en Bávaro, Arena Gorda, Macao y Uvero Alto. En Cayo Levantado y El Limón el traslado se cobra aparte.
+Depende de tu hotel y de la excursión. En el [comparador de Samaná](/samana#comparar) puedes elegir tu zona y ver la diferencia entre 3 Maravillas y Cayo Levantado con El Limón.
 
 ### ¿Tengo que pagar extra por la recogida en mi hotel?
 

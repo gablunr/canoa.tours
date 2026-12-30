@@ -31,7 +31,7 @@ const choices = [
 	catamaran && `En el ${link(tourPath(catamaran), 'catamarán')} vas con música a bordo y vuelves en lancha. Es la opción más económica para pasar unas horas en una misma playa.`,
 	vip && `La ${link(tourPath(vip), 'VIP 4 Playas')} recorre tres playas y la piscina natural. Son más de seis horas de playa en total. En la lancha viajan hasta ${vipPassengers} personas.${vipDifference}`,
 	firstClass && `En ${link(tourPath(firstClass), 'First Class')} tienes una zona reservada en el catamarán y una tumbona en la playa. Te sirven el almuerzo en la mesa.`,
-	privateBoat && `Con la ${link(tourPath(privateBoat), 'lancha privada')} decides dónde parar y cuánto tiempo quedarte. El precio es por barco y el traslado se cobra por persona.`,
+	privateBoat && `Con la ${link(tourPath(privateBoat), 'lancha privada')} decides dónde parar y cuánto tiempo quedarte. El precio es por barco. Si tu zona tiene suplemento de traslado, lo calculamos por persona.`,
 ].filter((choice): choice is string => Boolean(choice));
 
 const allInclude = (pattern: RegExp) => tours.every((details) => details.includes.some((item) => pattern.test(item)));

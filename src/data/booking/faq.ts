@@ -21,7 +21,7 @@ export const faqs: Faq[] = [
 	{
 		question: '¿Está incluida la recogida en el hotel?',
 		answer:
-			'Depende del tour y de la zona. En Bávaro, Samaná 3 Maravillas incluye la recogida y en Cayo Levantado y El Limón se paga aparte. Elige tu hotel para ver el total antes de reservar.',
+			'Depende del tour y de la zona. Elige tu hotel en la ficha para ver si la recogida está incluida y cuánto pagarás en total. Si tu hotel no aparece, consúltanos antes de reservar.',
 		link: pickupZonesLink,
 	},
 	{

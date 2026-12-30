@@ -66,7 +66,7 @@ export const pillar: PillarContent = {
 		},
 		{
 			question: '¿Qué gastos tengo que prever además de la excursión?',
-			answer: '3 Maravillas incluye la recogida en Bávaro, Arena Gorda, Macao y Uvero Alto. En la excursión de El Limón se cobra aparte. Lleva efectivo si quieres comprar algo en el cayo.',
+			answer: 'Elige la zona de tu hotel en el comparador para ver si la recogida tiene suplemento en cada ruta. Lleva efectivo si quieres comprar algo en el cayo.',
 		},
 		{
 			question: '¿Qué es mejor, Samaná o Isla Saona?',

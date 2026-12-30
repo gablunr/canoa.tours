@@ -34,11 +34,14 @@ export function searchCopy(details: TourDetails): SearchCopy | undefined {
 				title: `Isla Saona VIP 4 Playas desde ${base}`,
 				description: `Visita tres playas y la piscina natural en lancha rápida. Más de seis horas de playa. ${withPickup(' en Bayahíbe')}`,
 			};
-		case 'isla-saona/privada':
+		case 'isla-saona/privada': {
+			const pickup = fee === 0 ? 'Recogida incluida en Bávaro y Arena Gorda.'
+				: fee > 0 ? `Desde Bávaro, suma ${formatPrice(fee)} por persona.` : 'Consulta la recogida según tu hotel.';
 			return {
 				title: 'Isla Saona en lancha privada',
-				description: `${unit} desde Bayahíbe. Elige las playas con tu capitán y guía. Incluye almuerzo. El traslado desde el hotel se paga aparte.`,
+				description: `${unit} con almuerzo. Sal de Bayahíbe y elige las playas con tu capitán. ${pickup}`,
 			};
+		}
 		case 'isla-saona/catamaran':
 			return {
 				title: `Isla Saona en catamarán desde ${base}`,

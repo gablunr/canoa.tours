@@ -12,7 +12,7 @@ export const bookingBenefits: BookingBenefit[] = [
 	{
 		id: 'hotel-pickup',
 		title: 'Te recogemos en tu hotel',
-		text: 'Elige la zona de tu hotel para ver si el traslado está incluido o cuánto se suma al precio. En Saona, Catalina y Samaná se paga aparte. Si te alojas en Bayahíbe, consulta el punto de encuentro antes de reservar.',
+		text: 'Elige la zona de tu hotel para ver si el traslado está incluido o cuánto se suma al precio. Si te alojas en Bayahíbe, consulta el punto de encuentro antes de reservar.',
 	},
 	{
 		id: 'deposit',

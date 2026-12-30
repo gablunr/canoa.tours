@@ -3,7 +3,7 @@ import TourSection from './TourSection.astro';
 import UnderlineLink from '../../ui/UnderlineLink.astro';
 import { formatPrice } from '../../../lib/format';
 import { routes } from '../../../data/site/routes';
-import { includedPickupZoneName, pickupFeeLabel, pickupIncluded, pickupWindowLabel, pickupZones, type TourDetails } from '../../../data/tours/tours';
+import { pickupFeeLabel, pickupSummary, pickupWindowLabel, pickupZones, type TourDetails } from '../../../data/tours/tours';
 
 interface Props {
 	details: TourDetails;
@@ -11,9 +11,7 @@ interface Props {
 
 const { details } = Astro.props;
 const vehicle = details.destination.id === 'aventura' && details.pricePer === 'group';
-const intro = details.pickupFees.bayahibe === 0 ? 'La recogida está incluida en Bayahíbe y Dominicus.' : pickupIncluded(details)
-	? `La recogida está incluida desde ${includedPickupZoneName}. Consulta si tu zona tiene suplemento.`
-	: 'El precio base de la excursión no incluye traslado. El suplemento depende de la zona.';
+const intro = pickupSummary(details);
 const pickupWindow = pickupWindowLabel(details);
 const showTotal = vehicle || details.pricePer === 'person';
 const child = showTotal ? details.childPrice : undefined;

@@ -20,6 +20,17 @@ export function saonaDetails(details: TourDetails): TourDetails {
 		text: step.text.replaceAll('Bayahibe', 'Bayahíbe'),
 	}));
 	const base = { ...details, meetingPoint, itinerary, updatedAt };
+	if (details.productKey === 'isla-saona/privada' && details.maxGroupSize) {
+		const capacity = details.maxGroupSize;
+		return {
+			...base,
+			priceUnit: `por grupo de hasta ${capacity} personas`,
+			faqs: details.faqs.map((faq) => /^¿Qué pasa si somos más de \d+/i.test(faq.question) ? {
+				question: `¿Qué pasa si somos más de ${capacity} personas?`,
+				answer: `Puedes reservar en línea para un máximo de ${capacity} personas, incluidos los bebés. Si son más, escríbenos antes de reservar para consultar las opciones y el precio.`,
+			} : faq),
+		};
+	}
 	if (details.tour.slug !== 'vip-4-playas') return base;
 
 	return {

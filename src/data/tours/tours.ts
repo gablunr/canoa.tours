@@ -11,6 +11,7 @@ import photoCredits from '../../assets/images/tours/credits.json';
 
 import { santoDetails, santoDurationLabel } from './santo-domingo';
 import { hotelDuration } from './duration';
+import { pickupTerms, withPickupTerms } from './pickup';
 import { saonaDetails } from './saona';
 import { departurePorts } from './departure-ports';
 import { destinationImage, destinations, tourHref, type Destination, type Tour } from './destinations';
@@ -129,7 +130,7 @@ function detailsFromRow(row: TourRow): TourDetails[] {
 		}
 		const photo = localCover(tour);
 		if (!tour.images.length && photo) tour.imageAlt = photo.alt;
-		return [tour];
+		return [withPickupTerms(tour, pickupZones)];
 	} catch (error) {
 		console.warn(`La excursión ${row.key} no sale en la web: ${error instanceof Error ? error.message : String(error)}`);
 		return [];
@@ -177,19 +178,11 @@ export const lowestPickupFee = (details: TourDetails) => {
 	return fees.length > 0 ? Math.min(...fees) : 0;
 };
 
-const highestPickupFee = (details: TourDetails) => {
-	const fees = paidPickupFees(details);
-	return fees.length > 0 ? Math.max(...fees) : 0;
-};
-
 export const pickupFeeLabel = (fee: number) => (fee === 0 ? 'Sin cargo' : `${formatPrice(fee)} por persona`);
 
-export function pickupLabel(details: TourDetails) {
-	const included = pickupZones.find(({ id }) => details.pickupFees[id] === 0);
-	if (included) return `Incluida desde ${included.name}`;
-	const unit = details.productKey === 'aventura/speed-boat' ? 'lancha' : 'persona';
-	return `Aparte, desde ${formatPrice(lowestPickupFee(details))} por ${unit}`;
-}
+export const pickupLabel = (details: TourDetails) => pickupTerms(details, pickupZones).label;
+
+export const pickupSummary = (details: TourDetails) => pickupTerms(details, pickupZones).summary;
 
 export const tourDeparture = (details: TourDetails) => (details.port ? `Embarque en ${departurePorts[details.port].port}` : 'Recogida en tu hotel');
 
@@ -293,15 +286,10 @@ export function tourFacts(details: TourDetails): TourFact[] {
 const lowerFirst = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
 
 function pickupAnswer(details: TourDetails) {
-	if (!details.pickupFrom) return pickupLabel(details) + '. Revisa las zonas disponibles en la tabla de recogida.';
-	if (pickupIncluded(details)) {
-		return `Sí, desde hoteles de ${includedPickupZoneName} sin cargo extra. Desde otras zonas se suma hasta ${formatPrice(highestPickupFee(details))} por persona. Te recogemos ${lowerFirst(pickupWindowLabel(details))}.`;
-	}
-
-	const reason = details.port
-		? `porque hay quien se hospeda cerca del puerto de ${departurePorts[details.port].port} y no lo necesita`
-		: `porque hay quien viaja por su cuenta hasta ${details.destination.name}`;
-	return `No. El transporte se paga aparte ${reason}. Cuesta desde ${formatPrice(lowestPickupFee(details))} por ${details.productKey === 'aventura/speed-boat' ? 'lancha' : 'persona'} según tu zona.`;
+	const pickup = pickupSummary(details);
+	return details.pickupFrom && pickupIncluded(details)
+		? `${pickup} Te recogemos ${lowerFirst(pickupWindowLabel(details))}.`
+		: pickup;
 }
 
 export function tourFaqs(details: TourDetails): QuestionAndAnswer[] {
@@ -324,6 +312,7 @@ export const weatherFaq: QuestionAndAnswer = {
 
 export function tourOffers(details: TourDetails, url: string): OfferOptions[] {
 	const child = details.childPrice;
+	const pickup = pickupSummary(details);
 
 	return [
 		{
@@ -331,7 +320,7 @@ export function tourOffers(details: TourDetails, url: string): OfferOptions[] {
 			checkCalendar: true,
 			price: details.price,
 			name: details.title,
-			description: `${priceLabel(details)}. ${capitalize(scheduleSentence(details.days))}.${details.destination.id === 'isla-saona' ? ' Embarque en Bayahíbe. Traslado opcional aparte.' : !pickupIncluded(details) ? ' Traslado desde el hotel aparte.' : ''}`,
+			description: `${priceLabel(details)}. ${capitalize(scheduleSentence(details.days))}.${details.destination.id === 'isla-saona' ? ' Embarque en Bayahíbe.' : ''} ${pickup}`,
 			unitText: details.priceUnit,
 		},
 		...(child
@@ -340,6 +329,7 @@ export function tourOffers(details: TourDetails, url: string): OfferOptions[] {
 						url,
 						checkCalendar: true,
 						price: child.amount,
+						description: pickup,
 						name: `Niños de ${child.fromAge} a ${child.toAge} años`,
 						unitText: `por niño de ${child.fromAge} a ${child.toAge} años`,
 					},

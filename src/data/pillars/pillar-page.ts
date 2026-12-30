@@ -361,7 +361,14 @@ function pickupAnswer(tours: TourDetails[]) {
 		return joinWithFinalComma(parts);
 	};
 	if (!sameFees(tours)) {
-		return tours.map((tour) => `En ${tour.shortName} la recogida cuesta ${rates([tour])}.`).join(' ');
+		const groups = Map.groupBy(tours, (tour) => JSON.stringify(pickupZones.map(({ id }) => tour.pickupFees[id])));
+		return [...groups.values()].map((group) => {
+			const names = listFormat.format(group.map((tour) => tour.shortName));
+			const fees = rates(group);
+			if (!fees) return `Para ${names}, consúltanos con el nombre de tu hotel.`;
+			const verb = pickupIncluded(group[0]) ? 'es' : 'cuesta';
+			return `En ${names}, la recogida ${verb} ${fees}.`;
+		}).join(' ');
 	}
 	const fees = rates(tours);
 	if (!fees) return 'Consúltanos con el nombre de tu hotel para confirmar la recogida.';
