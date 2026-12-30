@@ -1,4 +1,5 @@
 ---
+import { baptismPrice } from '../../../data/tours/catalina';
 import { samanaSeason } from '../../../data/tours/samana';
 import { balanceDue } from '../../../lib/tours/operator';
 import { Check, Minus, Plus } from '@lucide/astro';
@@ -45,6 +46,7 @@ const daysLabel = scheduleLabel(details.days);
 const perGroup = details.pricePer === 'group';
 const commonFare = !perGroup && !child && details.minAge !== undefined && details.minAge > 0 && details.minAge < 18;
 const productKey = details.productKey;
+const baptism = baptismPrice(details);
 const doubleVehicle = perGroup && details.destination.id === 'aventura' && details.maxGroupSize === 2;
 const supportHref = whatsapp
 	? whatsappMessageHref(whatsapp, `Hola, quiero reservar ${details.title}.`)
@@ -182,7 +184,7 @@ const glassControl =
 				</p>
 			)}
 			{doubleVehicle && <p class="text-sm text-secondary">Cada reserva incluye un vehículo para dos personas. <UnderlineLink href={supportHref} tone="accent">Consulta otras combinaciones</UnderlineLink></p>}
-			{productKey === 'isla-catalina/buceo' && <p class="text-sm text-secondary">La reserva online requiere certificación PADI. <UnderlineLink href={supportHref} tone="accent">Consulta el bautismo</UnderlineLink></p>}
+			{productKey === 'isla-catalina/buceo' && <p class="text-sm text-secondary">La reserva online requiere certificado PADI. {baptism && `El bautismo cuesta ${formatPrice(baptism)} por adulto sin traslado. `}<UnderlineLink href={supportHref} tone="accent">Consulta el bautismo</UnderlineLink></p>}
 			{details.seasonal && <p class="text-sm text-secondary">{samanaSeason(details)} El total se actualiza al elegir fecha.</p>}
 			<HotelPicker requiredMessage="Dinos en qué hotel te hospedas." />
 			{isPortTour && (

@@ -1,3 +1,4 @@
+import { diveDescription } from './catalina';
 import { formatPrice } from '../../lib/format';
 import { bookingGroupLimit } from './santo-domingo';
 import { scheduleWhen } from './schedule-text';
@@ -106,7 +107,7 @@ export function searchCopy(details: TourDetails): SearchCopy | undefined {
 			return {
 				title: 'Buceo en Isla Catalina con o sin certificado',
 				heading: 'Buceo en Isla Catalina para principiantes y certificados',
-				description: `Dos inmersiones en El Muro y El Acuario. ${unit} PADI${fee > 0 ? ' más traslado' : ''}. Para tu primera vez, consulta el bautismo por WhatsApp.`,
+				description: diveDescription(details),
 			};
 		case 'aventura/buggies':
 			return {

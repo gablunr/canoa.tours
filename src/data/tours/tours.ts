@@ -1,3 +1,4 @@
+import { divingFaqs } from './catalina';
 import { balanceDue } from '../../lib/tours/operator';
 import { searchCopy, searchDescription } from './search';
 import { formatPrice, latestDate } from '../../lib/format';
@@ -307,7 +308,7 @@ export function tourFaqs(details: TourDetails): QuestionAndAnswer[] {
 	const child = details.childPrice;
 
 	return [
-		...details.faqs,
+		...(details.productKey === 'isla-catalina/buceo' ? divingFaqs(details) : details.faqs),
 		{
 			question: `¿Cuánto cuesta ${details.title}?`,
 			answer: `Desde ${priceLabel(details)}.${child ? ` Los niños de ${child.fromAge} a ${child.toAge} años pagan ${formatPrice(child.amount)}.` : ''} Reservas online con un depósito de ${depositLabel(details)} y el resto lo pagas ${balanceDue(details.productKey)}.`,

@@ -1,6 +1,6 @@
 import { formatPrice } from '../../lib/format';
 import { inlineMarkdown } from '../../lib/guides/inline-markdown';
-import { catalinaFlightNote } from '../tours/catalina';
+import { baptismPrice, catalinaFlightNote, divingPricesFromBavaro } from '../tours/catalina';
 import { destinationHref } from '../tours/destinations';
 import { scheduleLabel, tourDetails, tourDetailsHref } from '../tours/tours';
 import type { GuideContent } from './guide-content';
@@ -16,6 +16,8 @@ export function reviseCatalina(content: GuideContent): GuideContent {
 	const snorkelHref = tourDetailsHref(snorkel);
 	const diveHref = tourDetailsHref(dive);
 	const child = snorkel.childPrice;
+	const baptism = baptismPrice(dive);
+	const pickup = divingPricesFromBavaro(dive);
 
 	return {
 		answer: 'Para observar los peces desde la superficie, elige snorkel en El Acuario. Si quieres bajar con botella en El Muro y El Acuario, tienes dos opciones. Con certificado PADI puedes reservar online. Para tu primera vez, solicita el bautismo por WhatsApp.',
@@ -28,10 +30,11 @@ export function reviseCatalina(content: GuideContent): GuideContent {
 						head: ['Tu plan', 'Qué haces en el agua', 'Precio sin traslado'],
 						rows: [
 							['Snorkel', 'Una parada en El Acuario con máscara, tubo y chaleco.', formatPrice(snorkel.price) + ' por adulto'],
-							['Bautismo', 'Instrucción y dos inmersiones adaptadas a principiantes.', 'Consulta la tarifa por WhatsApp'],
+							['Bautismo', 'Instrucción y dos inmersiones adaptadas a principiantes.', baptism ? formatPrice(baptism) + ' por adulto' : 'Consulta la tarifa por WhatsApp'],
 							['Buceo con certificado PADI', 'Dos inmersiones con instructor en El Muro y El Acuario.', formatPrice(dive.price) + ' por persona'],
 						],
 					},
+					...(pickup ? [paragraph(pickup)] : []),
 					paragraph('En El Acuario el fondo está a entre 3 y 6 metros y puedes ver los peces del arrecife desde arriba. En El Muro, también llamado La Pared, el coral forma un desnivel que cae hacia aguas profundas. Esta parada es parte de la excursión de buceo.'),
 					paragraph('Después de las actividades en el agua, las dos excursiones incluyen almuerzo buffet dominicano y tumbonas en la playa.'),
 				],
@@ -78,7 +81,7 @@ export function reviseCatalina(content: GuideContent): GuideContent {
 		faqs: [
 			{
 				question: '¿Hace falta certificado para ver La Pared?',
-				answer: 'El bautismo incluye una inmersión con instructor en El Muro o La Pared. Si eliges snorkel, tu parada es en El Acuario.',
+				answer: 'No. En el bautismo haces dos inmersiones con instructor, una en La Pared y otra en El Acuario. Si eliges snorkel, tu parada es en El Acuario.',
 			},
 			{
 				question: '¿Cuánto dura cada parada en el agua?',

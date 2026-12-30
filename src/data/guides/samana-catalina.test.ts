@@ -56,11 +56,19 @@ describe('Guías de Samaná y Catalina', () => {
 	});
 
 	it('distingue el bautismo del snorkel y muestra las tarifas infantiles del catálogo', () => {
-		const dive = { ...trip('isla-catalina/buceo', '17:30', 120), minAge: 10 };
+		const dive = {
+			...trip('isla-catalina/buceo', '17:30', 120),
+			minAge: 10,
+			pickupFees: { bavaro: 10 },
+			faqs: [{ question: '¿Puedo bucear sin certificado?', answer: 'Sí. Pide por WhatsApp el bautismo de US$130 por persona.' }],
+		};
 		const snorkel = { ...trip('isla-catalina/snorkel', '17:30', 65), childPrice: { amount: 47, fromAge: 3, toAge: 11 } };
 		tourDetails.push(dive, snorkel);
 		const content = JSON.stringify(reviseCatalina(original));
 		expect(content).toContain('US$47');
+		expect(content).toContain('US$130 por adulto');
+		expect(content).toContain('PADI cuesta US$130 y el bautismo, US$140');
+		expect(content).not.toContain('Consulta la tarifa por WhatsApp');
 		expect(content).toContain('10 y los 11 años');
 		for (const tour of tourDetails) expect(content).toContain('/' + tour.productKey);
 	});

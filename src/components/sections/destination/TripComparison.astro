@@ -5,6 +5,7 @@ import { guideHref } from '../../../data/guides/guides';
 import type { PillarPage } from '../../../data/pillars/pillar-page';
 import { routes } from '../../../data/site/routes';
 import { pickupZones, weekdayLabel, weekdays } from '../../../data/tours/tours';
+import { baptismPrice } from '../../../data/tours/catalina';
 import { formatPrice } from '../../../lib/format';
 import { publishedTourRows } from '../../../lib/tours/published-tours';
 import TravelerPicker from './TravelerPicker.astro';
@@ -27,7 +28,7 @@ const descriptions: Record<string, string> = {
 	'imagine-cave': 'Discoteca en una cueva con barra libre nacional. Abre los sábados.',
 	'coco-bongo': 'Entrada Open Bar con espectáculo y barra libre de bebidas nacionales.',
 	snorkel: 'Una parada en el arrecife para hacer snorkel y tiempo de playa en Isla Catalina.',
-	buceo: 'Dos inmersiones en El Muro y El Acuario. El precio es para buceadores con PADI. Sin certificado, consulta el bautismo.',
+	buceo: 'El total corresponde a dos inmersiones con certificado PADI en El Muro y El Acuario.',
 	buggies: 'Buggy doble por caminos rurales, baño en un cenote y playa Macao.',
 	'buggies-predator': 'Un buggy doble más potente para ir a la Cueva Macao y la playa.',
 	'buggies-bayahibe': 'Recogida en Bayahíbe o Dominicus. Elige buggy o quad para recorrer los cañaverales. Solo el quad llega al río Chavón.',
@@ -134,13 +135,17 @@ const guide = guides[0];
 		{rows.map((row, i) => {
 			const rate = rates[i];
 			const description = descriptions[rate.slug] ?? row.includes;
-			const text = rate.minAge ? `${description} Desde ${rate.minAge} años.` : description;
+			const baptism = baptismPrice(row.details);
+			const age = rate.minAge ? ` Desde ${rate.minAge} años.` : '';
+			const note = rate.slug !== 'buceo' ? '' : baptism
+				? ` Bautismo por WhatsApp a ${formatPrice(baptism)} por adulto sin traslado.`
+				: ' Sin certificado, consulta el bautismo por WhatsApp.';
 			return (
 				<ComparisonCard
 					row={row}
 					attributes={{ 'data-trip-rate': JSON.stringify(rate) }}
 					name={rate.name}
-					text={text}
+					text={description + age + note}
 					amounts={offers[i].amounts}
 					unavailable={offers[i].unavailable}
 					hidePickup={zone === 'port'}

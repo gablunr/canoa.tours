@@ -1,3 +1,4 @@
+import { catalinaPrices } from '../tours/catalina';
 import { formatPrice } from '../../lib/format';
 import type { Faq } from '../booking/faq';
 import { isGuidePublished } from '../guides/guide-content';
@@ -166,7 +167,7 @@ export function destinationAnswer(destination: Destination) {
 		const snorkel = tours.find(({ tour }) => tour.slug === 'snorkel');
 		const diving = tours.find(({ tour }) => tour.slug === 'buceo');
 		if (snorkel && diving) {
-			return `Desde el río Cumayasa, el snorkel cuesta ${formatPrice(snorkel.price)} por adulto y el buceo con certificado PADI, ${formatPrice(diving.price)}. El traslado desde el hotel se paga aparte.`;
+			return catalinaPrices(snorkel, diving);
 		}
 	}
 	if (destination.id === 'aventura') {
@@ -279,7 +280,10 @@ function priceAnswer(destination: Destination, tours: TourDetails[]) {
 			sentences.push(`El Limón con Cayo Levantado cuesta ${formatPrice(waterfall.price)} por adulto más traslado. En 3 Maravillas la tarifa habitual es de ${formatPrice(three.price)} por adulto con recogida en Bávaro.`);
 		}
 	} else if (['isla-saona', 'isla-catalina'].includes(destination.id) && perPerson.length > 0) {
-		const prices = perPerson.map((tour) => `${tour.shortName} cuesta ${formatPrice(tour.price)}`);
+		const prices = perPerson.map((tour) => {
+			const name = tour.productKey === 'isla-catalina/buceo' ? 'el buceo con PADI' : tour.shortName;
+			return `${name} cuesta ${formatPrice(tour.price)}`;
+		});
 		sentences.push(`Por adulto y sin recogida, ${listFormat.format(prices)}.`);
 	} else if (destination.id === 'aventura' || destination.id === 'fiesta') {
 		const groups = Map.groupBy(perPerson, (tour) => tour.priceUnit);

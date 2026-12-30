@@ -1,6 +1,6 @@
 import type { PillarContent } from './types';
-import { catalinaContentDate, catalinaFlightNote } from '../tours/catalina';
-import { departurePorts, formatPrice, fromPriceOf, guidePath, link, pillarPath, routes, tourPath, toursOf } from './kit';
+import { baptismAnswer, catalinaContentDate, catalinaFlightNote, catalinaPrices } from '../tours/catalina';
+import { departurePorts, fromPriceOf, guidePath, link, pillarPath, routes, tourPath, toursOf } from './kit';
 
 const port = departurePorts.catalina.port;
 const tours = toursOf('isla-catalina');
@@ -11,7 +11,7 @@ export const pillar: PillarContent = {
 	seoTitle: 'Excursiones a Isla Catalina desde Punta Cana',
 	heading: 'Excursiones a Isla Catalina desde Punta Cana',
 	description: snorkel && dive
-		? `Desde el río ${port}, el snorkel cuesta ${formatPrice(snorkel.price)} por adulto y el buceo con certificado PADI, ${formatPrice(dive.price)}. Calcula el total con recogida en tu hotel.`
+		? catalinaPrices(snorkel, dive)
 		: `Excursiones a Isla Catalina desde ${fromPriceOf('isla-catalina')} por adulto. Consulta las salidas desde el río ${port} y el traslado desde tu hotel.`,
 	imageAlt: 'Persona haciendo snorkel bajo el agua azul',
 	comparisonTitle: 'Snorkel o buceo en Isla Catalina',
@@ -60,7 +60,7 @@ export const pillar: PillarContent = {
 	faqs: [
 		{
 			question: '¿Puedo hacer un bautismo sin certificado?',
-			answer: 'Sí. Solicita el bautismo y su tarifa por WhatsApp. La tarifa de buceo que puedes reservar online es para personas con certificado PADI.',
+			answer: dive ? baptismAnswer(dive) : 'Consulta por WhatsApp si hay bautismos disponibles para tu fecha.',
 			...(dive && { link: { href: tourPath(dive), label: 'Ver las dos inmersiones y consultar el bautismo' } }),
 		},
 		{
