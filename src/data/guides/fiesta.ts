@@ -17,9 +17,12 @@ export function reviseFiesta(content: GuideContent): GuideContent {
 	const href = tourDetailsHref(coco);
 	const comparison = destinationHref(coco.destination) + '#comparar';
 	const price = formatPrice(coco.price);
+	const pickup = coco.pickupFees?.bavaro;
+	const pairTotal = pickup === 0 ? 2 * coco.price : undefined;
+	const pairDeposit = 2 * coco.deposit;
 
 	return {
-		answer: `Para la sesión nocturna de Coco Bongo Punta Cana necesitas tener 18 años y llevar un documento oficial vigente con foto. Guarda el boleto, ponte ropa seca y comprueba la hora de recogida para tu hotel.`,
+		answer: `En Coco Bongo Punta Cana alternas el baile con números de acrobacia y música en vivo. Con la entrada Open Bar ves el espectáculo de pie, así que elige zapatos con los que aguantes toda la noche. Para entrar a la sesión nocturna debes tener al menos 18 años y presentar un documento oficial vigente con foto.`,
 		sections: [
 			{
 				title: 'Antes de salir del hotel',
@@ -28,9 +31,9 @@ export function reviseFiesta(content: GuideContent): GuideContent {
 						type: 'list',
 						items: [
 							'Lleva el pasaporte o tu documento de identidad vigente con foto. Si solo tienes una copia en el móvil, pregunta antes si la aceptan.',
-							'Guarda el boleto en el teléfono para poder abrirlo aunque no tengas conexión.',
-							'Comprueba el punto exacto de recogida. En algunos hoteles la entrada principal y la recepción quedan lejos una de otra.',
-							'Acuerda con tus acompañantes dónde reunirse al salir de la sala.',
+							'Descarga el boleto para abrirlo sin conexión y carga el móvil.',
+							'Localiza el punto de recogida del boleto. En un resort grande puedes tardar varios minutos en llegar desde la habitación hasta la recepción o la garita.',
+							'Elige con tu grupo un punto de encuentro a la salida por si alguien se pierde en la pista.',
 						],
 					},
 				],
@@ -38,8 +41,8 @@ export function reviseFiesta(content: GuideContent): GuideContent {
 			{
 				title: 'Cómo vestir para Coco Bongo Punta Cana',
 				blocks: [
-					paragraph('Con unos jeans o un vestido ligero y zapatillas cómodas puedes pasar la noche bailando sin tener que volver al hotel a cambiarte. Deja las chanclas y la ropa mojada de playa para el día siguiente.'),
-					paragraph('En la zona general no tienes una mesa reservada donde dejar tus cosas. Lleva solo lo que puedas tener contigo en la pista. Si vas a una fiesta temática, revisa las indicaciones que acompañan a tu entrada.'),
+					paragraph('Si vienes de la playa, pasa por la habitación antes de cenar. Un pantalón ligero con camiseta o un vestido fresco y unas zapatillas que ya hayas usado son buenas opciones para bailar. Deja el bañador mojado y las chanclas en el hotel.'),
+					paragraph('¿Qué haces con el bolso mientras bailas? En la pista no tienes una mesa reservada. Un bolso pequeño cruzado o un bolsillo con cierre te deja las manos libres y el documento a mano. Si vas a una fiesta temática, revisa las indicaciones que acompañan a tu entrada.'),
 				],
 			},
 			{
@@ -56,22 +59,35 @@ export function reviseFiesta(content: GuideContent): GuideContent {
 							['Llegada al hotel', coco.returnAt ? `Hacia las ${clockLabel(coco.returnAt)}, según el recorrido del transporte.` : 'El regreso es de madrugada y depende del orden de las paradas.'],
 						],
 					},
-					paragraph('Entre las acrobacias y los números musicales hay ratos para bailar. Si al día siguiente te recogen de madrugada para ir a una isla, deja Coco Bongo para otra fecha.'),
+					paragraph('Si estás organizando la semana, busca una noche antes de un día de playa en el hotel. Si vuelves de madrugada y tienes una recogida temprana para Samaná o Saona, apenas te quedarán unas horas para dormir.'),
 				],
 			},
 			{
 				title: 'Qué incluye la entrada Open Bar con traslado',
 				blocks: [
-					paragraph(`La [entrada de Coco Bongo con traslado](${href}) cuesta desde **${price} por persona**. Con la entrada Open Bar ves el espectáculo desde la pista. Incluye barra libre nacional y transporte de ida y vuelta desde los hoteles de Punta Cana. Las mesas VIP y las bebidas premium quedan fuera de la tarifa.`),
-					paragraph(`Si eliges pagar el depósito, adelantas ${formatPrice(coco.deposit)} por persona y abonas el saldo en la entrada de Coco Bongo. Si te alojas en un apartamento, [busca tu zona]({{pickupZonesHref}}) y confirma dónde te recogerán.`),
-					paragraph('Las demás entradas están disponibles bajo consulta. Drink Pack incluye cinco bebidas nacionales los martes y miércoles. Gold Member da acceso a la zona VIP con barra premium y asientos limitados. Front Row añade servicio en mesa.'),
+					paragraph(`La [entrada Open Bar de Canoa](${href}) cuesta desde **${price} por persona**. Incluye la pista, la barra libre de bebidas nacionales y el traslado de ida y vuelta en las zonas cubiertas. Si te alojas en un apartamento, [busca tu zona]({{pickupZonesHref}}) y confirma el punto de encuentro.`),
+					paragraph(`Puedes pagar el total al reservar o adelantar **${formatPrice(coco.deposit)} por persona** y abonar el saldo en la entrada de Coco Bongo.`),
+					...(pairTotal !== undefined && pairDeposit < pairTotal ? [
+						paragraph(`Por ejemplo, para dos adultos con recogida incluida en Bávaro, las entradas suman **${formatPrice(pairTotal)}**. Si eliges el anticipo, pagas ${formatPrice(pairDeposit)} al reservar y los ${formatPrice(pairTotal - pairDeposit)} restantes al llegar, sin extras opcionales.`),
+					] : []),
+					paragraph('La tarifa de Canoa corresponde a Open Bar. Si buscas un asiento, revisa las [entradas de Coco Bongo Punta Cana](https://www.cocobongo.com/show/punta-cana/?lang=es) para tu fecha y comprueba si incluyen transporte.'),
+					{
+						type: 'table',
+						head: ['Entrada', 'Cuándo elegirla'],
+						rows: [
+							['Open Bar', 'Quieres bailar en la pista con barra libre nacional y te da igual pasar la noche de pie.'],
+							['Drink Pack', 'Te bastan cinco bebidas nacionales. Consulta la disponibilidad para el martes o el miércoles.'],
+							['Gold Member', 'Quieres un asiento reservado en la zona VIP y barra premium.'],
+							['Front Row', 'Prefieres la primera fila de la zona Gold Member para ver el escenario sin obstáculos.'],
+						],
+					},
 					paragraph(`[Ver precio y fechas de la entrada con traslado](${href}#reservar)`),
 				],
 			},
 			{
 				title: 'Cuándo elegir Imagine Cave o el party boat',
 				blocks: [
-					paragraph(`Si quieres bailar toda la noche, [Imagine Cave](${tourDetailsHref(imagine)}) tiene la pista dentro de una cueva natural. La entrada incluye barra libre nacional. El traslado desde Playa Bávaro o Cabeza de Toro se paga aparte.`),
+					paragraph(`Si prefieres una discoteca al espectáculo, [Imagine Cave](${tourDetailsHref(imagine)}) tiene la pista dentro de una cueva natural. Con Canoa puedes ir ${scheduleWhen(imagine.days)}. La entrada incluye barra libre nacional y el traslado se paga aparte.`),
 					paragraph(`Si prefieres volver temprano, el [party boat en Bávaro](${tourDetailsHref(boat)}) combina música, snorkel y baño en la piscina natural. Pueden ir niños. Si quieres ir después al espectáculo, comprueba los dos traslados antes de reservar.`),
 					paragraph(`[Comparar Coco Bongo, Imagine y el barco desde tu hotel](${comparison})`),
 				],
@@ -81,7 +97,7 @@ export function reviseFiesta(content: GuideContent): GuideContent {
 		faqs: [
 			{
 				question: '¿Dónde está Coco Bongo en Punta Cana?',
-				answer: 'En Downtown Punta Cana, en la zona de Bávaro. La excursión incluye el traslado desde tu alojamiento y el regreso al hotel.',
+				answer: 'En Downtown Punta Cana, en la zona de Bávaro. Para organizar el traslado, confirma que tu hotel esté en una de las zonas de recogida incluidas.',
 			},
 			{
 				question: '¿Hay asientos reservados con la entrada general?',
