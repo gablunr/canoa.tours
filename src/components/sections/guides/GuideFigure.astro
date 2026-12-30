@@ -1,0 +1,105 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import macao from '../../../assets/images/tours/buggies.jpg';
+import limon from '../../../assets/images/tours/cayo-levantado-el-limon.jpg';
+import coco from '../../../assets/images/tours/coco-bongo.jpg';
+import ojos from '../../../assets/images/tours/los-tres-ojos.jpg';
+import credits from '../../../assets/images/tours/credits.json';
+import { photos } from '../../../data/guides/island-photos';
+import type { Guide } from '../../../data/guides/guides';
+import { buggyGuideSlug, planningSlug } from '../../../data/guides/planning';
+import { fiestaGuideSlug } from '../../../data/guides/fiesta';
+import { samanaGuideSlug } from '../../../data/guides/samana';
+import { zonaColonialSlug } from '../../../data/guides/zona-colonial';
+
+interface Props {
+	guide: Guide;
+	index: number;
+}
+
+interface Photo {
+	src: ImageMetadata;
+	alt: string;
+	creator: string;
+	source: string;
+	license: string;
+	licenseUrl?: string;
+}
+
+function island(photo: (typeof photos)[keyof typeof photos]): Photo {
+	return {
+		src: photo.src,
+		alt: photo.alt,
+		creator: photo.author,
+		source: 'https://commons.wikimedia.org/wiki/File:' + photo.file,
+		license: 'CC ' + photo.license.replace('/', ' ').toUpperCase(),
+		licenseUrl: 'https://creativecommons.org/licenses/' + photo.license + '/',
+	};
+}
+
+const figures: Partial<Record<string, { after: number; photo: Photo; caption: string }>> = {
+	[planningSlug]: {
+		after: 1,
+		photo: island(photos.saona),
+		caption: 'En este itinerario, el domingo queda reservado para las playas de Isla Saona.',
+	},
+	[samanaGuideSlug]: {
+		after: 3,
+		photo: { src: limon, ...credits['cayo-levantado-el-limon'] },
+		caption: 'Al final del sendero de El Limón puedes bañarte en la poza al pie de la cascada.',
+	},
+	[zonaColonialSlug]: {
+		after: 2,
+		photo: { src: ojos, ...credits['los-tres-ojos'], alt: 'Escaleras y sendero junto a uno de los lagos de Los Tres Ojos' },
+		caption: 'La bajada a Los Tres Ojos se hace por escaleras, antes del paseo por la Zona Colonial.',
+	},
+	[buggyGuideSlug]: {
+		after: 1,
+		photo: { src: macao, ...credits.buggies },
+		caption: 'Si tu ruta pasa por playa Macao, lleva el bañador puesto para aprovechar la parada.',
+	},
+	[fiestaGuideSlug]: {
+		after: 2,
+		photo: { src: coco, ...credits['coco-bongo'] },
+		caption: 'El letrero de Coco Bongo en Downtown Punta Cana. Al llegar, confirma dónde te esperará el transporte de vuelta.',
+	},
+	'que-llevar-a-isla-saona': {
+		after: 1,
+		photo: island(photos.piscina),
+		caption: 'En la piscina natural de Saona bajas al agua desde el barco. Deja la muda en una bolsa seca.',
+	},
+	'snorkel-o-buceo-en-isla-catalina': {
+		after: 3,
+		photo: island(photos.playa),
+		caption: 'Después del snorkel o del buceo, el almuerzo se sirve en la playa de Catalina.',
+	},
+};
+
+const { guide, index } = Astro.props;
+const figure = figures[guide.slug];
+const photo = figure?.after === index ? figure.photo : undefined;
+---
+
+{figure && photo && (
+	<figure class="my-8 sm:my-10">
+		<Image src={photo.src} alt={photo.alt} format="webp" loading="lazy" decoding="async"
+			widths={[360, 560, 744, 1024, 1488].filter(width => width <= photo.src.width)}
+			sizes="(min-width: 800px) 744px, (min-width: 640px) calc(100vw - 56px), calc(100vw - 32px)"
+			class="block aspect-[3/2] w-full rounded-2xl bg-surface object-cover sm:aspect-[16/9] sm:rounded-3xl" />
+		<figcaption class="mt-3 px-1 text-sm leading-relaxed text-pretty text-secondary">
+			{figure.caption}
+			<span class="mt-1 block text-xs leading-relaxed text-muted">
+				Foto de <a href={photo.source}>{photo.creator}</a>{' '}
+				{photo.licenseUrl ? <>con licencia <a href={photo.licenseUrl}>{photo.license}</a></> : 'en dominio público'}
+			</span>
+		</figcaption>
+	</figure>
+)}
+
+<style>
+	figcaption a {
+		color: inherit;
+		text-decoration-color: var(--color-border);
+	}
+</style>

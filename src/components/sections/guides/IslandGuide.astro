@@ -1,6 +1,8 @@
 ---
 import { Picture } from 'astro:assets';
-import { ArrowDown, Calculator, CalendarDays, ChevronDown, Clock3, List, MapPin } from '@lucide/astro';
+import GuideIndex from './GuideIndex.astro';
+import GuideByline from './GuideByline.astro';
+import { MapPin } from '@lucide/astro';
 import HeroBreadcrumb from '../../ui/HeroBreadcrumb.astro';
 import GlassAccordion from '../../ui/GlassAccordion.astro';
 import GuideBlocks from './GuideBlocks.astro';
@@ -9,9 +11,9 @@ import { saonaChoices } from './island-prices';
 import IslandMap from './IslandMap.astro';
 import IslandReef from './IslandReef.astro';
 import { photos } from '../../../data/guides/island-photos';
-import { guideReadingTime, type Guide } from '../../../data/guides/guides';
+import type { Guide } from '../../../data/guides/guides';
 import type { GuideContent } from '../../../data/guides/guide-content';
-import { formatLongDate, formatPrice, toIsoDate } from '../../../lib/format';
+import { formatPrice } from '../../../lib/format';
 import { scheduleLabel, tourDetails } from '../../../data/tours/tours';
 
 interface Props {
@@ -20,7 +22,6 @@ interface Props {
 }
 
 const { guide, content } = Astro.props;
-const date = guide.updatedAt ?? guide.publishedAt;
 const vip = tourDetails.find((tour) => tour.productKey === 'isla-saona/vip-4-playas');
 const choices = saonaChoices(tourDetails);
 const catalina = tourDetails.find((tour) => tour.productKey === 'isla-catalina/snorkel');
@@ -49,7 +50,6 @@ const index = [
 	['elegir', 'Si solo tienes un día'],
 	['preguntas', 'Preguntas frecuentes'],
 ];
-const shortDate = new Intl.DateTimeFormat('es', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(date);
 const galleries: Record<string, [keyof typeof photos, string][]> = {
 	playas: [['piscina','Piscina natural de Saona'], ['playa','Playa de Isla Catalina']],
 	horarios: [['bayahibe','Embarcaciones en Bayahíbe'], ['casas','Casetas junto a la playa en Catalina']],
@@ -75,57 +75,14 @@ const galleries: Record<string, [keyof typeof photos, string][]> = {
 			¿Isla Saona o Isla Catalina?
 			<span class="mt-4 block text-lg font-medium tracking-tight sm:text-2xl">Cuál elegir desde Punta Cana</span>
 		</h1>
-		<div class="mt-6 flex max-w-full flex-col items-center gap-2 text-[13px] text-white [text-shadow:0_1px_4px_rgb(0_20_30/80%)] sm:mt-8 sm:flex-row sm:gap-4 sm:text-sm">
-			<a href="/quienes-somos" rel="author" class="inline-flex items-center gap-2 font-medium hover:underline">
-				<span class="grid size-7 shrink-0 place-items-center rounded-full bg-white sm:size-8">
-					<img src="/icon-192.png" width="24" height="24" alt="" />
-				</span>
-				Equipo de Canoa Tours
-			</a>
-			<div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
-				<time class="flex items-center gap-1.5" datetime={toIsoDate(date)}>
-					<CalendarDays size={14} aria-hidden="true" />
-					<span class="sr-only">Actualizada el </span>
-					<span class="sm:hidden">{shortDate}</span><span class="hidden sm:inline">{formatLongDate(date)}</span>
-				</time>
-				<span class="flex items-center gap-1.5">
-					<Clock3 size={14} aria-hidden="true" />
-					<span class="sm:hidden">{guide.readingMinutes} min<span class="sr-only"> de lectura</span></span>
-					<span class="hidden sm:inline">{guideReadingTime(guide)}</span>
-				</span>
-			</div>
+		<div class="mt-6 sm:mt-8">
+			<GuideByline guide={guide} />
 		</div>
 	</div>
 </header>
 <div class="story mx-auto max-w-[50rem] px-4 pb-14 sm:px-7">
 	<p class="mt-6 font-display text-xl leading-relaxed tracking-tight text-pretty text-primary sm:text-2xl">{content.answer}</p>
-	<div class="contents-panel relative mt-7 rounded-[1.4rem] border border-border/80 p-2 sm:p-3">
-		<details class="group">
-			<summary class:list={['flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-xl pl-2 font-display font-semibold tracking-tight text-primary hover:text-accent-strong sm:gap-3 sm:pl-3 sm:text-lg', canCompare && 'mr-36 sm:mr-44']}>
-				<List size={20} class="text-accent-strong" aria-hidden="true" />
-				<span>Índice<span class="hidden sm:inline"> de la guía</span></span>
-				<ChevronDown size={16} aria-hidden="true" class="motion-safe:transition-transform group-open:rotate-180" />
-			</summary>
-			<nav aria-label="Índice de la guía" class="mx-1 mt-2 border-t border-border/70 pt-2 sm:mx-2 sm:mt-3 sm:pt-3">
-				<ol class="grid gap-x-6 sm:grid-flow-col sm:grid-rows-5 sm:grid-cols-2">
-					{index.map(([id,label],i) => (
-						<li>
-							<a href={'#'+id} class="group/link flex min-h-11 items-center gap-3 rounded-xl px-2 py-2 text-[15px] font-medium text-primary transition-colors hover:bg-accent-soft hover:text-accent-strong focus-visible:bg-accent-soft sm:min-h-12">
-								<span aria-hidden="true" class="text-xs font-medium text-accent-strong tabular-nums">{String(i+1).padStart(2,'0')}</span>
-								{label}
-								<ArrowDown aria-hidden="true" size={15} class="ml-auto -rotate-45 text-accent-strong opacity-55 group-hover/link:opacity-100" />
-							</a>
-						</li>
-					))}
-				</ol>
-			</nav>
-		</details>
-		{canCompare && (
-			<a href="#precios" class="liquid-glass absolute top-2 right-2 flex min-h-11 items-center justify-center gap-2 bg-white/80 px-3 text-sm font-medium text-accent-strong ring-1 ring-border/70 transition-colors hover:bg-white sm:top-3 sm:right-3 sm:px-5">
-				<Calculator size={16} aria-hidden="true" />Calcular precio
-			</a>
-		)}
-	</div>
+	<GuideIndex index={index} actionHref={canCompare ? '#precios' : undefined} actionText="Calcular precio" />
 	<section id="comparativa">
 		<h2>Saona y Catalina de un vistazo</h2>
 		<div class="document-content">
@@ -188,14 +145,6 @@ const galleries: Record<string, [keyof typeof photos, string][]> = {
 </div>
 
 <style>
-	.contents-panel {
-		background: linear-gradient(125deg, var(--color-accent-soft), var(--color-surface));
-		box-shadow: inset 0 1px 1px white, 0 4px 16px rgb(0 58 71 / 4%);
-	}
-	.contents-panel:has(details[open]) {
-		background: linear-gradient(var(--color-accent-soft), white 7rem);
-	}
-	.contents-panel summary::-webkit-details-marker { display:none; }
 	.story section { margin-top: clamp(2.75rem,6vw,4.5rem); scroll-margin-top: 5rem; }
 	h2 { color:var(--color-primary); font-size:clamp(1.75rem,4vw,2.45rem); letter-spacing:-.04em; font-weight:600; line-height:1.1; text-wrap:balance; margin-bottom:1.5rem; }
 	.gallery { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(.65rem,2vw,1.3rem); margin:1.8rem min(0px, max(-6rem, 25rem - 48vw)) 0; }

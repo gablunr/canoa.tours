@@ -1,0 +1,35 @@
+---
+import { CalendarDays, Clock3 } from '@lucide/astro';
+import { guideReadingTime, type Guide } from '../../../data/guides/guides';
+import { routes } from '../../../data/site/routes';
+import { formatLongDate, toIsoDate } from '../../../lib/format';
+
+interface Props {
+	guide: Guide;
+}
+
+const { guide } = Astro.props;
+const date = guide.updatedAt ?? guide.publishedAt;
+const shortDate = new Intl.DateTimeFormat('es', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(date);
+---
+
+<span class="flex max-w-full justify-center font-sans flex-col items-center gap-2 text-[13px] text-white [text-shadow:0_1px_4px_rgb(0_20_30/80%)] sm:flex-row sm:gap-4 sm:text-sm">
+	<a href={routes.about} rel="author" class="inline-flex items-center gap-2 font-medium hover:underline">
+		<span class="grid size-7 shrink-0 place-items-center rounded-full bg-white sm:size-8">
+			<img src="/icon-192.png" width="24" height="24" alt="" />
+		</span>
+		Equipo de Canoa Tours
+	</a>
+	<span class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
+		<time class="flex items-center gap-1.5" datetime={toIsoDate(date)}>
+			<CalendarDays size={14} aria-hidden="true" />
+			<span class="sr-only">Actualizada el </span>
+			<span class="sm:hidden">{shortDate}</span><span class="hidden sm:inline">{formatLongDate(date)}</span>
+		</time>
+		<span class="flex items-center gap-1.5">
+			<Clock3 size={14} aria-hidden="true" />
+			<span class="sm:hidden">{guide.readingMinutes} min<span class="sr-only"> de lectura</span></span>
+			<span class="hidden sm:inline">{guideReadingTime(guide)}</span>
+		</span>
+	</span>
+</span>
