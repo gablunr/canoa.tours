@@ -8,9 +8,10 @@ interface Props {
 	maxChildren: number;
 	bands: { from: number; to: number }[];
 	minors?: boolean;
+	compact?: boolean;
 }
 
-const { scope, adults, maxAdults, maxChildren, bands, minors } = Astro.props;
+const { scope, adults, maxAdults, maxChildren, bands, minors, compact } = Astro.props;
 const lastBand = bands.at(-1);
 const controls = [
 	{ label: 'Adultos', name: 'adults', min: 1, max: maxAdults, value: adults, age: undefined },
@@ -24,12 +25,20 @@ const step = 'grid size-10 shrink-0 cursor-pointer place-items-center rounded-fu
 
 <details data-travelers class="group/people min-w-0">
 	<summary class="cursor-pointer list-none rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-accent [&::-webkit-details-marker]:hidden">
-		<span class="flex h-12 items-center gap-2 rounded-xl border border-border bg-background px-3 text-primary group-open/people:border-accent hover:border-accent">
-			<Users size={17} class="shrink-0 text-accent-strong max-[360px]:hidden" aria-hidden="true" />
-			<span class="sr-only">Viajeros, </span>
-			<span data-people-summary class="min-w-0 flex-1 whitespace-nowrap text-[15px]">{adults} adultos</span>
-			<ChevronDown size={16} class="shrink-0 group-open/people:rotate-180" aria-hidden="true" />
-		</span>
+		{compact ? (
+			<span class="flex flex-col gap-1 px-3 @md:px-6">
+				<span class="text-xs text-muted">Viajeros</span>
+				<span data-people-summary class="whitespace-nowrap text-sm font-medium text-primary @md:text-base">{adults} adultos</span>
+				<ChevronDown size={15} class="absolute top-1/2 right-2 -translate-y-1/2 group-open/people:rotate-180 @md:right-5" aria-hidden="true" />
+			</span>
+		) : (
+			<span class="flex h-12 items-center gap-2 rounded-xl border border-border bg-background px-3 text-primary group-open/people:border-accent hover:border-accent">
+				<Users size={17} class="shrink-0 text-accent-strong max-[360px]:hidden" aria-hidden="true" />
+				<span class="sr-only">Viajeros, </span>
+				<span data-people-summary class="min-w-0 flex-1 whitespace-nowrap text-[15px]">{adults} adultos</span>
+				<ChevronDown size={16} class="shrink-0 group-open/people:rotate-180" aria-hidden="true" />
+			</span>
+		)}
 	</summary>
 	<div class="absolute inset-x-0 top-full z-20 mt-2 rounded-2xl border border-border bg-background px-3 py-3 shadow-xl min-[360px]:px-4 sm:right-0 sm:left-auto sm:w-[22rem]">
 		{controls.map(({ label, name, min, max, value, age }) => (
