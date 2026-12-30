@@ -1,0 +1,229 @@
+---
+import { Picture } from 'astro:assets';
+import { ArrowDown, Calculator, CalendarDays, ChevronDown, Clock3, List, MapPin } from '@lucide/astro';
+import HeroBreadcrumb from '../../ui/HeroBreadcrumb.astro';
+import GlassAccordion from '../../ui/GlassAccordion.astro';
+import GuideBlocks from './GuideBlocks.astro';
+import IslandPrices from './IslandPrices.astro';
+import { saonaChoices } from './island-prices';
+import IslandMap from './IslandMap.astro';
+import IslandReef from './IslandReef.astro';
+import { photos } from '../../../data/guides/island-photos';
+import { guideReadingTime, type Guide } from '../../../data/guides/guides';
+import type { GuideContent } from '../../../data/guides/guide-content';
+import { formatLongDate, formatPrice, toIsoDate } from '../../../lib/format';
+import { scheduleLabel, tourDetails } from '../../../data/tours/tours';
+
+interface Props {
+	guide: Guide;
+	content: GuideContent;
+}
+
+const { guide, content } = Astro.props;
+const date = guide.updatedAt ?? guide.publishedAt;
+const vip = tourDetails.find((tour) => tour.productKey === 'isla-saona/vip-4-playas');
+const choices = saonaChoices(tourDetails);
+const catalina = tourDetails.find((tour) => tour.productKey === 'isla-catalina/snorkel');
+const canCompare = choices.length > 0 && Boolean(catalina);
+const rows = [
+	['Modalidad', 'VIP 4 Playas', 'Snorkel'],
+	['Salida', 'Bayahíbe', 'Río Cumayasa'],
+	['Paradas', 'Tres playas y la piscina natural', 'El Acuario, playa y Altos de Chavón'],
+	['Tiempo', 'Más de 6 h de playa', '1 h 30 min de snorkel más tiempo en la playa'],
+	...(vip && catalina ? [
+		['Días', ...[vip, catalina].map(tour => scheduleLabel(tour.days))],
+		['Adulto sin traslado', formatPrice(vip.price), formatPrice(catalina.price)],
+		['Adulto desde Bávaro', ...[vip, catalina].map(tour => tour.pickupFees.bavaro === undefined ? 'Consultar' : formatPrice(tour.price + tour.pickupFees.bavaro))],
+	] : []),
+];
+const sections = ['playas', 'snorkel', 'horarios', 'familia', 'excursiones', 'ambas', 'elegir'];
+const index = [
+	['comparativa', 'Comparación rápida'],
+	['embarque', 'Mapa y embarque'],
+	['playas', 'Las playas de cada isla'],
+	['snorkel', 'Snorkel y buceo'],
+	['horarios', 'Horarios y paradas'],
+	['familia', 'Viajar con niños'],
+	['excursiones', 'Qué excursión elegir'],
+	['ambas', 'Visitar las dos islas'],
+	['elegir', 'Si solo tienes un día'],
+	['preguntas', 'Preguntas frecuentes'],
+];
+const shortDate = new Intl.DateTimeFormat('es', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(date);
+const galleries: Record<string, [keyof typeof photos, string][]> = {
+	playas: [['piscina','Piscina natural de Saona'], ['playa','Playa de Isla Catalina']],
+	horarios: [['bayahibe','Embarcaciones en Bayahíbe'], ['casas','Casetas junto a la playa en Catalina']],
+	excursiones: [['costa','Costa rocosa de Saona'], ['mar','Orilla de Catalina']],
+	ambas: [['arena','Playa de Saona'], ['palmas','Palmeral de Catalina']],
+};
+---
+
+<header class="relative isolate -mt-14 grid min-h-[26rem] place-items-center overflow-hidden bg-primary text-white md:min-h-[32rem]">
+	{[photos.saona,photos.catalina].map((photo,i) => (
+		<div class:list={['absolute inset-y-0 -z-20 w-1/2', i ? 'right-0 border-l-2 border-white/70' : 'left-0']}>
+			<Picture src={photo.src} alt={photo.alt} widths={[480,768,1024,1440].filter(w=>w<=photo.src.width)}
+				sizes="(max-width: 760px) 620px, 50vw" formats={['avif','webp']} width={Math.min(1024,photo.src.width)} loading="eager" fetchpriority="high" class="h-full w-full object-cover" />
+		</div>
+		<span class:list={['absolute bottom-5 flex items-center gap-1 text-xs font-medium sm:bottom-7 sm:text-sm',i?'right-5 sm:right-10':'left-5 sm:left-10']}>
+			<MapPin size={15} aria-hidden="true" />{i?'Isla Catalina':'Isla Saona'}
+		</span>
+	))}
+	<div class="absolute inset-0 -z-10 bg-linear-to-b from-primary/45 via-primary/55 to-primary/40"></div>
+	<div class="flex flex-col items-center px-4 pt-20 pb-14 text-center">
+		<HeroBreadcrumb items={[{label:'Guías',href:'/guias'},{label:'Planear el viaje'}]} />
+		<h1 class="mt-5 text-[clamp(2.5rem,6vw,5.25rem)] leading-none font-semibold tracking-[-0.045em] text-balance drop-shadow-lg">
+			¿Isla Saona o Isla Catalina?
+			<span class="mt-4 block text-lg font-medium tracking-tight sm:text-2xl">Cuál elegir desde Punta Cana</span>
+		</h1>
+		<div class="mt-6 flex max-w-full flex-col items-center gap-2 text-[13px] text-white [text-shadow:0_1px_4px_rgb(0_20_30/80%)] sm:mt-8 sm:flex-row sm:gap-4 sm:text-sm">
+			<a href="/quienes-somos" rel="author" class="inline-flex items-center gap-2 font-medium hover:underline">
+				<span class="grid size-7 shrink-0 place-items-center rounded-full bg-white sm:size-8">
+					<img src="/icon-192.png" width="24" height="24" alt="" />
+				</span>
+				Equipo de Canoa Tours
+			</a>
+			<div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
+				<time class="flex items-center gap-1.5" datetime={toIsoDate(date)}>
+					<CalendarDays size={14} aria-hidden="true" />
+					<span class="sr-only">Actualizada el </span>
+					<span class="sm:hidden">{shortDate}</span><span class="hidden sm:inline">{formatLongDate(date)}</span>
+				</time>
+				<span class="flex items-center gap-1.5">
+					<Clock3 size={14} aria-hidden="true" />
+					<span class="sm:hidden">{guide.readingMinutes} min<span class="sr-only"> de lectura</span></span>
+					<span class="hidden sm:inline">{guideReadingTime(guide)}</span>
+				</span>
+			</div>
+		</div>
+	</div>
+</header>
+<div class="story mx-auto max-w-[50rem] px-4 pb-14 sm:px-7">
+	<p class="mt-6 font-display text-xl leading-relaxed tracking-tight text-pretty text-primary sm:text-2xl">{content.answer}</p>
+	<div class="contents-panel relative mt-7 rounded-[1.4rem] border border-border/80 p-2 sm:p-3">
+		<details class="group">
+			<summary class:list={['flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-xl pl-2 font-display font-semibold tracking-tight text-primary hover:text-accent-strong sm:gap-3 sm:pl-3 sm:text-lg', canCompare && 'mr-36 sm:mr-44']}>
+				<List size={20} class="text-accent-strong" aria-hidden="true" />
+				<span>Índice<span class="hidden sm:inline"> de la guía</span></span>
+				<ChevronDown size={16} aria-hidden="true" class="motion-safe:transition-transform group-open:rotate-180" />
+			</summary>
+			<nav aria-label="Índice de la guía" class="mx-1 mt-2 border-t border-border/70 pt-2 sm:mx-2 sm:mt-3 sm:pt-3">
+				<ol class="grid gap-x-6 sm:grid-flow-col sm:grid-rows-5 sm:grid-cols-2">
+					{index.map(([id,label],i) => (
+						<li>
+							<a href={'#'+id} class="group/link flex min-h-11 items-center gap-3 rounded-xl px-2 py-2 text-[15px] font-medium text-primary transition-colors hover:bg-accent-soft hover:text-accent-strong focus-visible:bg-accent-soft sm:min-h-12">
+								<span aria-hidden="true" class="text-xs font-medium text-accent-strong tabular-nums">{String(i+1).padStart(2,'0')}</span>
+								{label}
+								<ArrowDown aria-hidden="true" size={15} class="ml-auto -rotate-45 text-accent-strong opacity-55 group-hover/link:opacity-100" />
+							</a>
+						</li>
+					))}
+				</ol>
+			</nav>
+		</details>
+		{canCompare && (
+			<a href="#precios" class="liquid-glass absolute top-2 right-2 flex min-h-11 items-center justify-center gap-2 bg-white/80 px-3 text-sm font-medium text-accent-strong ring-1 ring-border/70 transition-colors hover:bg-white sm:top-3 sm:right-3 sm:px-5">
+				<Calculator size={16} aria-hidden="true" />Calcular precio
+			</a>
+		)}
+	</div>
+	<section id="comparativa">
+		<h2>Saona y Catalina de un vistazo</h2>
+		<div class="document-content">
+			<table>
+				<caption class="sr-only">Diferencias entre Saona VIP 4 Playas y el snorkel de Catalina</caption>
+				<thead><tr><th scope="col">Excursión</th><th scope="col">Saona</th><th scope="col">Catalina</th></tr></thead>
+				<tbody>{rows.map(([label,a,b])=><tr><th scope="row">{label}</th><td>{a}</td><td>{b}</td></tr>)}</tbody>
+			</table>
+		</div>
+	</section>
+	<section id="embarque">
+		<h2>¿De dónde salen los barcos?</h2>
+		<div class="document-content mb-6">
+			<p>Desde Punta Cana, el primer tramo se hace por carretera. Para ir a Saona te bajas en Bayahíbe. Si vas a Catalina, sigues hacia el oeste, pasando La Romana, hasta el río Cumayasa.</p>
+		</div>
+		<IslandMap />
+	</section>
+	{content.sections.map(({title,blocks},i)=>{
+		const id = sections[i];
+		return <>
+			<section id={id}>
+				<h2>{title}</h2>
+				<div class="document-content"><GuideBlocks blocks={blocks}/></div>
+				{id==='snorkel' && <div class="mt-7"><IslandReef /></div>}
+				{galleries[id] && <div class="gallery">
+					{galleries[id].map(([key,label])=>
+						<figure>
+							<Picture src={photos[key].src} alt={photos[key].alt} widths={[320,480,720,960].filter(w=>w<=photos[key].src.width)}
+								width={Math.min(720,photos[key].src.width)} sizes="(max-width: 960px) 48vw, 460px" formats={['avif','webp']} loading="lazy"
+								class="aspect-[4/5] w-full rounded-2xl object-cover sm:aspect-[4/3]" />
+							<figcaption class="mt-2 text-sm text-muted">{label}</figcaption>
+						</figure>
+					)}
+				</div>}
+			</section>
+			{id==='horarios' && canCompare && <section id="precios">
+				<h2>¿Cuánto cuesta ir a cada isla?</h2>
+				{choices.length === 3 && (
+					<p class="mb-5 text-pretty leading-relaxed text-secondary">En Saona puedes elegir VIP 4 Playas, First Class o Catamarán.</p>
+				)}
+				<IslandPrices />
+			</section>}
+		</>;
+	})}
+	<section id="preguntas">
+		<h2>Preguntas frecuentes</h2>
+		<ul class="grid gap-3">
+			{content.faqs.map(faq=><li><GlassAccordion name="guide-faq" summary={faq.question} text={faq.answer}/></li>)}
+		</ul>
+	</section>
+	<details class="mt-10 border-t border-border pt-5 text-sm leading-relaxed text-muted" id="fotos">
+		<summary class="cursor-pointer font-medium text-primary">Fotografías y licencias</summary>
+		<p class="my-4">Imágenes de referencia de las islas y los puntos de salida. Los barcos y las playas pueden variar según la excursión. Fotografías de Wikimedia Commons adaptadas al tamaño de pantalla bajo sus respectivas licencias.</p>
+		<ul class="grid gap-3">
+			{Object.values(photos).map(photo=><li>
+				<a class="text-accent-strong underline" href={'https://commons.wikimedia.org/wiki/File:'+photo.file}>{photo.alt}</a> de {photo.author} bajo licencia <a class="underline" href={'https://creativecommons.org/licenses/'+photo.license+'/'}>CC {photo.license.replace('/',' ').toUpperCase()}</a>
+			</li>)}
+		</ul>
+	</details>
+</div>
+
+<style>
+	.contents-panel {
+		background: linear-gradient(125deg, var(--color-accent-soft), var(--color-surface));
+		box-shadow: inset 0 1px 1px white, 0 4px 16px rgb(0 58 71 / 4%);
+	}
+	.contents-panel:has(details[open]) {
+		background: linear-gradient(var(--color-accent-soft), white 7rem);
+	}
+	.contents-panel summary::-webkit-details-marker { display:none; }
+	.story section { margin-top: clamp(2.75rem,6vw,4.5rem); scroll-margin-top: 5rem; }
+	h2 { color:var(--color-primary); font-size:clamp(1.75rem,4vw,2.45rem); letter-spacing:-.04em; font-weight:600; line-height:1.1; text-wrap:balance; margin-bottom:1.5rem; }
+	.gallery { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(.65rem,2vw,1.3rem); margin:1.8rem min(0px, max(-6rem, 25rem - 48vw)) 0; }
+	.story :global(.document-content table) { table-layout:fixed; line-height:1.45; }
+	.story :global(.document-content table :is(th,td)) { width:auto; padding: .9rem .65rem; font-size:clamp(.82rem,2vw,1rem); vertical-align:top; text-align:left; overflow-wrap:anywhere; }
+	.story :global(.document-content table thead th) { background:var(--color-surface); color:var(--color-accent-strong); font-weight:600; }
+	.story :global(.document-content table thead th:first-child) { border-radius:1rem 0 0 1rem; }
+	.story :global(.document-content table thead th:last-child) { border-radius:0 1rem 1rem 0; }
+	.story :global(.document-content table tbody th) { border-top:1px solid var(--color-border); color:var(--color-primary); font-weight:500; }
+	.story :global(.document-content table tr > :first-child) { width:28%; }
+	.story :global(.document-content ul) { list-style:disc; padding-left:1.25rem; }
+	#ambas > h2 {
+		font-size: clamp(1.625rem, 3.8vw, 2.25rem);
+		letter-spacing: -.025em;
+		line-height: 1.28;
+		margin-bottom: clamp(1.75rem, 4vw, 2rem);
+	}
+	#ambas :global(.document-content ul) { list-style:none; padding:0; margin-block:1.75rem; }
+	#ambas :global(li) { border-top:1px solid var(--color-border); padding-block:1.25rem; line-height:1.75; }
+	#ambas :global(li:last-child) { border-bottom:1px solid var(--color-border); }
+	#ambas :global(li + li) { margin-top:0; }
+	#ambas :global(li strong) { display:block; margin-bottom:.4rem; color:var(--color-accent-strong); font-size:1.125rem; }
+	@media(min-width: 40rem) {
+		#ambas :global(li) { padding-left:10rem; position:relative; }
+		#ambas :global(li strong) { position:absolute; left:0; }
+	}
+	@media(max-width: 32rem) {
+		.story :global(.document-content table :is(th,td)) { padding:.75rem .25rem; }
+		.story :global(.document-content table tr > :first-child) { width:29%; }
+	}
+</style>

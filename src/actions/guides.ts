@@ -1,3 +1,4 @@
+import { islandGuideSlug } from '../data/guides/island-route';
 import { ActionError, defineAction } from 'astro:actions';
 import { z } from 'astro/zod';
 import { unknownContentTokens } from '../data/guides/content-tokens';
@@ -72,6 +73,7 @@ function failWithDbError(error: { code?: string } | null, fallback = 'No se pudo
 }
 
 async function assertRouteIsFree(guideSilo: string, guideSlug: string) {
+	if (guideSlug === islandGuideSlug) throw new ActionError({ code: 'CONFLICT', message: 'Esa dirección ya la usa la guía de Saona y Catalina. Elige otra.' });
 	const destination = destinationDefinitions.find((candidate) => candidate.id === guideSilo);
 	if (!destination) return;
 	const { data, error } = await supabaseAdmin

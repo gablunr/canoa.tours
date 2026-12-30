@@ -1,3 +1,5 @@
+import { islandGuideDate, islandGuideSlug } from './island-route';
+import saona from '../../assets/images/islas/saona.jpg';
 import { fiestaGuideSlug } from './fiesta';
 import { samanaGuideSlug } from './samana';
 import { planningSlug, buggyGuideSlug } from './planning';
@@ -41,10 +43,11 @@ const isGuideSilo = (silo: string): silo is GuideSilo => siloIds.has(silo);
 
 const editorialDate = new Date('2026-12-28');
 
-const linksDate = new Date('2026-12-30T00:13:58Z');
+
 const guideRevisions: Record<string, Date> = {
-	[planningSlug]: linksDate,
-	'que-llevar-a-isla-saona': linksDate,
+	[planningSlug]: islandGuideDate,
+	'snorkel-o-buceo-en-isla-catalina': islandGuideDate,
+	'que-llevar-a-isla-saona': islandGuideDate,
 	[samanaGuideSlug]: tourDetails.find((tour) => tour.productKey === 'samana/3-maravillas')?.updatedAt ?? editorialDate,
 };
 
@@ -89,7 +92,7 @@ const copy: Record<string, Partial<Pick<Guide, 'title' | 'seoTitle' | 'brandTitl
 };
 
 export const guides: Guide[] = publishedGuideRows.flatMap((row) =>
-	isGuideSilo(row.silo)
+	row.slug !== islandGuideSlug && isGuideSilo(row.silo)
 		? [
 				{
 					slug: row.slug,
@@ -107,6 +110,21 @@ export const guides: Guide[] = publishedGuideRows.flatMap((row) =>
 			]
 		: [],
 );
+
+guides.unshift({
+	slug: islandGuideSlug,
+	silo: 'general',
+	title: '¿Isla Saona o Isla Catalina? Cuál elegir desde Punta Cana',
+	seoTitle: 'Isla Saona o Isla Catalina, ¿cuál elegir desde Punta Cana?',
+	brandTitle: false,
+	description: '¿Tres playas y piscina natural o snorkel en el arrecife? Compara Saona VIP, First Class y Catamarán con Isla Catalina y calcula el precio desde tu hotel.',
+	image: saona,
+	imageAlt: 'Palmeras y agua transparente en Isla Saona',
+	readingMinutes: 7,
+	publishedAt: islandGuideDate,
+	updatedAt: latestDate([islandGuideDate, ...tourDetails.filter((tour) => /^isla-(saona|catalina)\//.test(tour.productKey)).map((tour) => tour.updatedAt ?? islandGuideDate)]),
+	featured: true,
+});
 
 export const guidesUpdatedAt = latestDate(guides.map((guide) => guide.updatedAt ?? guide.publishedAt));
 
@@ -137,7 +155,7 @@ export const guideReadingTime = (guide: Guide) => `${guide.readingMinutes} min d
 
 export const guideCountLabel = (count: number) => `${count} ${count === 1 ? 'guía' : 'guías'}`;
 
-export const featuredGuide: Guide | undefined = guides.find((guide) => guide.slug === planningSlug) ?? guides.find((guide) => guide.featured) ?? guides[0];
+export const featuredGuide: Guide | undefined = guides.find((guide) => guide.slug === islandGuideSlug) ?? guides.find((guide) => guide.featured) ?? guides[0];
 
 const siloOrder: GuideSilo[] = ['general', ...destinations.map((destination) => destination.id)];
 

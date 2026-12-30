@@ -1,3 +1,5 @@
+import { islandsContent } from './islas';
+import { islandGuideSlug } from './island-route';
 import { reviseSamana, needsSamanaUpdate } from './samana';
 import { itineraryGuides } from './guides';
 import { inlineMarkdown } from '../../lib/guides/inline-markdown';
@@ -65,6 +67,8 @@ export const guideContents: Record<string, GuideContent> = Object.fromEntries(pu
 	}
 	return [row.slug, content];
 }));
+
+guideContents[islandGuideSlug] = islandsContent();
 
 export const guideContent = (slug: string): GuideContent | undefined => guideContents[slug];
 
