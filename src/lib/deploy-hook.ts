@@ -10,13 +10,15 @@ async function recordRebuildRequest(reason: string, userId: string | null): Prom
 	}
 }
 
-export async function triggerRebuild(reason: string, userId: string | null): Promise<void> {
+export async function triggerRebuild(reason: string, userId: string | null): Promise<boolean> {
 	await recordRebuildRequest(reason, userId);
-	if (!VERCEL_DEPLOY_HOOK_URL) return;
+	if (!VERCEL_DEPLOY_HOOK_URL) return false;
 	try {
 		const response = await fetch(VERCEL_DEPLOY_HOOK_URL, { method: 'POST' });
 		if (!response.ok) console.error('deploy hook responded', response.status);
+		return response.ok;
 	} catch (error) {
 		console.error('deploy hook failed', error);
+		return false;
 	}
 }
