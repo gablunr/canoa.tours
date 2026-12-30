@@ -30,6 +30,7 @@ const defaultStatus: TourStatus = list.counts.active === 0 && list.counts.draft 
 const activeTab = statusTabs.find((tab) => tab.id === requestedStatus) ?? statusTabs.find((tab) => tab.id === defaultStatus) ?? statusTabs[0];
 const groups = list.groups(activeTab.id);
 
+const flagged = groups.flatMap(group => group.tours).filter(tour => tour.issues.length);
 const activeTabCount = list.counts[activeTab.id];
 const destinationFilters = groups.map((group) => ({ id: group.destination.id, name: group.destination.name, count: group.tours.length }));
 
@@ -60,6 +61,23 @@ const pathPrefixes = Object.fromEntries(destinations.map((destination) => [desti
 				</button>
 			)}
 		</ManagePageHeader>
+
+		{isAdmin && flagged.length > 0 && (
+			<details class="group/checks rounded-3xl border border-sun-200 bg-sun-50 px-4 text-sm">
+				<summary class="flex min-h-12 cursor-pointer list-none items-center gap-2 font-semibold text-primary">
+					Revisar tarifas y recogidas ({flagged.length})
+					<ChevronDown class="ml-auto shrink-0 group-open/checks:rotate-180" size={16} aria-hidden="true" />
+				</summary>
+				<ul class="divide-y divide-sun-200 pb-2">
+					{flagged.map(tour => (
+						<li class="grid gap-1 py-3 sm:grid-cols-[minmax(0,1fr)_2fr] sm:gap-4">
+							<a href={`/manage/tours/${tour.id}`} class="font-medium text-accent-strong underline underline-offset-2">{tour.name}</a>
+							<p>{tour.issues.join(' ')}</p>
+						</li>
+					))}
+				</ul>
+			</details>
+		)}
 
 		<div class="mt-1 mb-1 grid animate-fade-up gap-2.5 sm:mt-5 sm:mb-3" style="animation-delay: 100ms">
 			<div class="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3">

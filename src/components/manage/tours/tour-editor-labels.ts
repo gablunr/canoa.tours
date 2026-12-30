@@ -24,14 +24,14 @@ export const pregnancyOptions: { value: PregnancyPolicyValue; label: string }[] 
 
 const moneyOrEmpty = (amount: number | null) => (amount === null ? 'Sin precio' : formatPrice(amount));
 
-export function priceFacts(operations: TourOperations) {
+export function priceFacts(operations: TourOperations, adultFare: boolean) {
 	const { prices, pricingMode } = operations;
 	const perGroup = pricingMode === 'per_group';
 	return [
 		{ label: perGroup ? 'Precio del grupo' : 'Precio del adulto', value: `${moneyOrEmpty(prices.base)} ${operations.priceUnit}`.trim() },
 		...(perGroup
 			? [{ label: 'Grupo', value: operations.maxGroupSize ? `Hasta ${operations.maxGroupSize} personas` : 'Sin tamaño' }]
-			: [{ label: 'Niños', value: prices.child ? `${formatPrice(prices.child.amount)}, de ${prices.child.minAge} a ${prices.child.maxAge} años` : 'Sin precio de niño' }]),
+			: [{ label: 'Niños', value: adultFare ? 'Tarifa de adulto desde los 3 años' : prices.child ? `${formatPrice(prices.child.amount)}, de ${prices.child.minAge} a ${prices.child.maxAge} años` : 'Sin precio de niño' }]),
 		{ label: 'Bebés', value: operations.infantsOccupySeat ? 'No pagan y ocupan plaza' : 'No pagan ni ocupan plaza' },
 		{ label: 'Depósito', value: moneyOrEmpty(operations.depositValue) },
 	];

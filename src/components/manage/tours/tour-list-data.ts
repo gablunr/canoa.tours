@@ -1,3 +1,4 @@
+import { commercialChecks } from '../../../lib/tours/commercial-checks';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { destinationHref, destinations, type Destination } from '../../../data/tours/destinations';
 import { formatPrice } from '../../../lib/format';
@@ -27,6 +28,7 @@ export interface TourListItem {
 	mostBookedPosition: number | null;
 	pendingOnWeb: boolean;
 	missingCount: number;
+	issues: string[];
 	searchText: string;
 }
 
@@ -234,6 +236,7 @@ export async function loadTourList(supabase: Supabase, now = new Date()): Promis
 			facts,
 			mostBookedPosition: row.most_booked_position,
 			pendingOnWeb: row.status === 'active' && hasPendingChanges(row.updated_at, buildStartedAt),
+			issues: row.status === 'active' ? commercialChecks(row, translation, today) : [],
 			missingCount: row.status === 'draft' ? missingForSaleCount(row, translation, prices) : 0,
 			searchText: normalizeSearchText(`${translation.name} ${shortName} ${translation.slug} ${destination.name}`),
 		};
