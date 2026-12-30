@@ -2,8 +2,9 @@
 import { whaleBadge } from '../../../data/tours/samana';
 import TourCard from '../../ui/cards/TourCard.astro';
 import UnderlineLink from '../../ui/UnderlineLink.astro';
+import { itineraryGuides } from '../../../data/guides/guides';
 import type { CatalogGroup } from '../../../data/tours/catalog';
-import { destinationHref, tourCountLabel } from '../../../data/tours/destinations';
+import { destinationHref, tourCountLabel, type DestinationId } from '../../../data/tours/destinations';
 import {
 	destinationToursTitle,
 	durationCategoryLabels,
@@ -21,6 +22,13 @@ interface Props {
 }
 
 const { destination, anchor, intro, tours } = Astro.props.group;
+const guideLabels: Partial<Record<DestinationId, string>> = {
+	samana: 'Cómo es un día en Samaná',
+	'santo-domingo': 'Qué ver en la Zona Colonial en 90 minutos',
+	'isla-catalina': '¿Cuándo necesitas el PADI en Catalina?',
+};
+const guide = itineraryGuides[destination.id];
+const guideLabel = guideLabels[destination.id];
 const titleId = `${anchor}-title`;
 const pillarLabel = `Todo sobre ${destination.kind === 'place' ? destination.name : destinationToursTitle(destination).toLowerCase()}`;
 ---
@@ -35,7 +43,9 @@ const pillarLabel = `Todo sobre ${destination.kind === 'place' ? destination.nam
 			<h2 id={titleId} class="mt-1 text-3xl leading-[1.1] font-semibold tracking-[-0.03em] text-primary md:text-4xl">
 				{destinationToursTitle(destination)}
 			</h2>
-			<p class="mt-3 max-w-xl text-[15px] leading-relaxed text-pretty text-secondary">{intro}</p>
+			<p class="mt-3 max-w-xl text-[15px] leading-relaxed text-pretty text-secondary">
+				{intro}{guide && guideLabel && <>{' '}<a class="text-accent-strong underline underline-offset-4" href={guide}>{guideLabel}</a></>}
+			</p>
 		</div>
 		<UnderlineLink href={destinationHref(destination)} tone="accent" class="shrink-0">{pillarLabel}</UnderlineLink>
 	</div>

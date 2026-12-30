@@ -1,7 +1,7 @@
 ---
 title: Dudas sobre las excursiones en Punta Cana
 description: ¿Pueden ir bebés? ¿Se paga aparte la recogida? Resuelve dudas sobre edades mínimas, accesibilidad, pagos y cambios por mal tiempo.
-updatedAt: 2026-12-29
+updatedAt: 2026-12-30T00:13:58Z
 ---
 
 ## Reservas y pagos

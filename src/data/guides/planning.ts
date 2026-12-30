@@ -1,6 +1,7 @@
 import { inlineMarkdown } from '../../lib/guides/inline-markdown';
 import { clockLabel, durationLabel, scheduleLabel, tourDetails, tourDetailsHref, type TourDetails } from '../tours/tours';
 import { catalinaFlightNote } from '../tours/catalina';
+import type { DestinationId } from '../tours/destinations';
 import type { GuideContent, GuideBlock } from './guide-content';
 
 export const planningSlug = 'cuantas-excursiones-hacer-en-punta-cana';
@@ -13,7 +14,9 @@ const itinerary = (entries: [string, string][]): GuideBlock => ({
 });
 const tourLink = (tour: TourDetails) => inlineMarkdown(`[${tour.title}](${tourDetailsHref(tour)})`);
 
-export function revisePlanning(content: GuideContent): GuideContent {
+export function revisePlanning(content: GuideContent, guides: Partial<Record<DestinationId, string>>): GuideContent {
+	const walk = guides['santo-domingo'];
+	const reef = guides['isla-catalina'];
 	const days = tourDetails.filter((tour) => tour.durationCategory === 'full-day');
 	const shorts = tourDetails.filter((tour) => tour.durationCategory !== 'full-day');
 	const table = (tours: TourDetails[]): GuideBlock => ({
@@ -36,7 +39,7 @@ export function revisePlanning(content: GuideContent): GuideContent {
 					paragraph('Deja libres la llegada y la salida. Si llegas el miércoles y vuelves el martes, tienes cinco días enteros para repartir entre excursiones y descanso.'),
 					itinerary([
 						['5 días', 'Dedica uno a [Isla Saona en catamarán](/isla-saona/catamaran), descansa al siguiente y reserva medio día para los [buggies de Macao](/aventura-punta-cana/buggies).'],
-						['7 días', 'Elige dos salidas largas. Si te interesa la historia, cambia una de las islas por [Santo Domingo](/santo-domingo#comparar). Añade una salida en buggy o en barco.'],
+						['7 días', `Elige dos salidas largas. Si te interesa la historia, cambia una de las islas por [Santo Domingo](/santo-domingo#comparar) y recorre ${walk ? `[la Zona Colonial a pie](${walk})` : 'la Zona Colonial a pie'}.`],
 						['10 días', 'Puedes combinar [Samaná](/samana#comparar), Santo Domingo y [snorkel en Isla Catalina](/isla-catalina/snorkel) con días de descanso entre las tres. Reserva primero las que tengan menos días de salida.'],
 					]),
 					paragraph('Antes de elegir, [compara los precios desde tu hotel](/excursiones). La recogida puede cambiar el presupuesto de toda la semana.'),
@@ -47,7 +50,7 @@ export function revisePlanning(content: GuideContent): GuideContent {
 				blocks: [
 					itinerary([
 						['Miércoles', 'Llegada y descanso.'],
-						['Jueves', '[Cruce en barco a Samaná](/samana/cayo-levantado-el-limon) para visitar la cascada El Limón y Cayo Levantado.'],
+						['Jueves', `[Cruce en barco a Samaná](/samana/cayo-levantado-el-limon) para visitar la cascada El Limón y Cayo Levantado.${guides.samana ? ` Mira [cómo se reparte el día en Samaná](${guides.samana}).` : ''}`],
 						['Viernes', 'Día de hotel después del madrugón.'],
 						['Sábado', '[Buggies en Macao](/aventura-punta-cana/buggies) o [fiesta en barco](/fiesta-punta-cana/party-boat) con snorkel en Bávaro.'],
 						['Domingo', 'Isla Saona en catamarán.'],
@@ -61,7 +64,7 @@ export function revisePlanning(content: GuideContent): GuideContent {
 				blocks: [
 					paragraph('También el [safari de cacao y café](/aventura-punta-cana/safari) ocupa el día completo. Los horarios son orientativos. Confirma la recogida de tu hotel antes de hacer planes para la vuelta.'),
 					table(days),
-					paragraph(catalinaFlightNote),
+					paragraph(reef ? `Si dudas entre [snorkel y buceo en Catalina](${reef}), ten en cuenta la fecha de tu vuelo. ${catalinaFlightNote}` : catalinaFlightNote),
 					paragraph('Si el tiempo obliga a aplazar una excursión, la siguiente salida puede quedar fuera de tu viaje. Revisa las [condiciones de cambio y cancelación](/cancelaciones) antes de elegir fecha.'),
 				],
 			},

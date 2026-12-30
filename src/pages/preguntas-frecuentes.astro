@@ -1,4 +1,6 @@
 ---
+import { itineraryGuides } from '../data/guides/guides';
+import { inlineMarkdown } from '../lib/guides/inline-markdown';
 import Layout from '../layouts/Layout.astro';
 import DocumentHeader from '../components/sections/document/DocumentHeader.astro';
 import DocumentBody from '../components/sections/document/DocumentBody.astro';
@@ -9,6 +11,15 @@ import { helpLinks } from '../data/site/navigation';
 import { faqSchema } from '../lib/seo/structured-data';
 
 const helpDocument = await getHelpDocument('preguntas-frecuentes');
+const samana = itineraryGuides.samana;
+const walk = itineraryGuides['santo-domingo'];
+const section = { slug: 'recorridos-a-pie', text: 'Recorridos a pie' };
+const question = '¿Cuánto se camina en Santo Domingo y Samaná?';
+const answer = [
+	`El paseo por ${walk ? `[la Zona Colonial de Santo Domingo](${walk})` : 'la Zona Colonial de Santo Domingo'} cubre unos 2 km, en parte por calles adoquinadas.`,
+	`En Samaná, si vas a pie a la cascada El Limón, calcula 40 minutos de ida y otros 40 de vuelta. Con 3 Maravillas evitas ese sendero.${samana ? ` Compara [los dos recorridos por Samaná](${samana}).` : ''}`,
+].join(' ');
+const questions = questionsFromMarkdown(`${helpDocument.body}\n\n### ${question}\n${answer}`);
 ---
 
 <Layout
@@ -17,11 +28,16 @@ const helpDocument = await getHelpDocument('preguntas-frecuentes');
 	breadcrumbs={[{ name: helpDocument.data.title, path: documentHref(helpDocument) }]}
 	modifiedAt={helpDocument.data.updatedAt}
 	pageType="FAQPage"
-	mainEntity={faqSchema(questionsFromMarkdown(helpDocument.body))}
+	mainEntity={faqSchema(questions)}
 >
 	<article data-document>
 		<DocumentHeader entry={helpDocument} />
-		<DocumentBody entry={helpDocument} relatedTitle="Más ayuda" relatedLinks={helpLinks}>
+		<DocumentBody entry={helpDocument} relatedTitle="Más ayuda" relatedLinks={helpLinks} extraSections={[section]}>
+			<Fragment slot="extra-content">
+				<h2 id={section.slug}>{section.text}</h2>
+				<h3>{question}</h3>
+				<p set:html={inlineMarkdown(answer)} />
+			</Fragment>
 			<WhatsAppClosing
 				title="¿No está tu pregunta?"
 				text="Escríbenos con la excursión y la fecha que te interesan y te respondemos por WhatsApp."

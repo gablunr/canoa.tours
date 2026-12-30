@@ -41,7 +41,10 @@ const isGuideSilo = (silo: string): silo is GuideSilo => siloIds.has(silo);
 
 const editorialDate = new Date('2026-12-28');
 
+const linksDate = new Date('2026-12-30T00:13:58Z');
 const guideRevisions: Record<string, Date> = {
+	[planningSlug]: linksDate,
+	'que-llevar-a-isla-saona': linksDate,
 	[samanaGuideSlug]: tourDetails.find((tour) => tour.productKey === 'samana/3-maravillas')?.updatedAt ?? editorialDate,
 };
 
@@ -118,6 +121,17 @@ export const guideSiloTitle = (silo: GuideSilo) => siloDetails(silo).title;
 
 export const guideHref = (guide: Guide) =>
 	guide.silo === 'general' ? `${routes.guides}/${guide.slug}` : `${destinationHref(findDestination(guide.silo))}/${guide.slug}`;
+
+function publishedPath(slug: string) {
+	const guide = guides.find((item) => item.slug === slug);
+	return guide && guideHref(guide);
+}
+
+export const itineraryGuides: Partial<Record<DestinationId, string>> = {
+	samana: publishedPath(samanaGuideSlug),
+	'santo-domingo': publishedPath(zonaColonialSlug),
+	'isla-catalina': publishedPath('snorkel-o-buceo-en-isla-catalina'),
+};
 
 export const guideReadingTime = (guide: Guide) => `${guide.readingMinutes} min de lectura`;
 

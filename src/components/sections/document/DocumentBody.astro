@@ -80,6 +80,7 @@ const sectionNumber = (index: number) => String(index + 1).padStart(2, '0');
 
 			<div class="document-content">
 				<Content />
+				<slot name="extra-content" />
 			</div>
 
 			<slot />

@@ -1,4 +1,6 @@
 import { reviseSamana, needsSamanaUpdate } from './samana';
+import { itineraryGuides } from './guides';
+import { inlineMarkdown } from '../../lib/guides/inline-markdown';
 import { reviseCatalina } from './catalina';
 import { fiestaGuideSlug, reviseFiesta } from './fiesta';
 import { planningSlug, buggyGuideSlug, revisePlanning, reviseBuggyGuide } from './planning';
@@ -40,10 +42,18 @@ export const guideContents: Record<string, GuideContent> = Object.fromEntries(pu
 	if (needsSamanaUpdate(row.slug, row.updatedAt)) return [row.slug, reviseSamana(content)];
 	if (row.slug === fiestaGuideSlug && row.updatedAt < fiestaContentDate) return [row.slug, reviseFiesta(content)];
 	if (row.slug === 'snorkel-o-buceo-en-isla-catalina' && row.updatedAt < catalinaContentDate) return [row.slug, reviseCatalina(content)];
-	if (row.slug === planningSlug && row.updatedAt < adventureContentDate) return [row.slug, revisePlanning(content)];
+	if (row.slug === planningSlug && row.updatedAt < adventureContentDate) return [row.slug, revisePlanning(content, itineraryGuides)];
 	if (row.slug === buggyGuideSlug && row.updatedAt < adventureContentDate) return [row.slug, reviseBuggyGuide(content)];
 	if (needsZonaColonialUpdate(row.slug, row.updatedAt)) return [row.slug, reviseZonaColonial(content)];
 	if (row.slug === 'que-llevar-a-isla-saona') {
+		const reef = itineraryGuides['isla-catalina'];
+		const equipment = content.sections.find((section) => section.title === 'Qué cambia según la excursión que elijas');
+		if (reef && equipment && !equipment.blocks.some((block) => block.type === 'paragraph' && block.html.includes(reef))) {
+			equipment.blocks.push({
+				type: 'paragraph',
+				html: inlineMarkdown(`Si tu prioridad es ver peces, antes de meter las gafas y el tubo en la mochila compara las opciones de [snorkel y buceo en Isla Catalina](${reef}).`),
+			});
+		}
 		for (const section of content.sections) {
 			for (const block of section.blocks) {
 				if (block.type !== 'table') continue;

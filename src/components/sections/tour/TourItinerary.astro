@@ -2,7 +2,7 @@
 import TourSection from './TourSection.astro';
 import UnderlineLink from '../../ui/UnderlineLink.astro';
 import { destinationHref } from '../../../data/tours/destinations';
-import { guideHref, siloGuides } from '../../../data/guides/guides';
+import { guideHref, itineraryGuides, siloGuides } from '../../../data/guides/guides';
 import { fiestaGuideSlug } from '../../../data/guides/fiesta';
 import { clockLabel, tourDetails, tourDetailsHref, type TourDetails } from '../../../data/tours/tours';
 
@@ -11,6 +11,7 @@ interface Props {
 }
 
 const { details } = Astro.props;
+const reefGuide = details.productKey === 'aventura/seaquarium' && itineraryGuides['isla-catalina'];
 const isFiesta = details.destination.id === 'fiesta';
 const isBoat = details.productKey === 'fiesta/party-boat';
 const guide = isFiesta && siloGuides('fiesta').find((item) => item.slug === fiestaGuideSlug);
@@ -44,6 +45,11 @@ const snorkel = isBoat && tourDetails.find((tour) => tour.productKey === 'isla-c
 			</li>
 		))}
 	</ol>
+	{reefGuide && (
+		<p class="mt-4 text-[15px] leading-relaxed text-pretty text-secondary">
+			¿Prefieres nadar en el arrecife en vez de caminar con casco? Compara el <a href={reefGuide} class="text-accent-strong underline underline-offset-4">snorkel y el buceo en Isla Catalina</a>.
+		</p>
+	)}
 	{isFiesta && (
 		<p class="mt-4 flex flex-wrap gap-x-6 gap-y-3 max-lg:justify-center">
 			{guide && !isBoat && <UnderlineLink href={guideHref(guide)} tone="accent">Qué llevar a Coco Bongo y cómo volver al hotel</UnderlineLink>}
