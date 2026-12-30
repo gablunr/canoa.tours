@@ -1,0 +1,186 @@
+---
+import { Search } from '@lucide/astro';
+import IntentCard from './IntentCard.astro';
+import { activeGuideIntents, directoryGuides, featuredGuide, guideGroups, guideSiloTitle } from '../../../data/guides/guides';
+import { guideSearchKey } from '../../../data/guides/intents';
+
+const filters = [{ id: '', label: 'Todas' }, ...activeGuideIntents];
+---
+
+<section aria-label="Directorio de guías" class="mt-7 sm:mt-10" data-directory>
+	<div class="tools">
+		<label class="relative flex h-12 items-center gap-2 rounded-full border border-border bg-white px-4 text-secondary focus-within:ring-2 focus-within:ring-accent-strong">
+			<Search size={18} aria-hidden="true" />
+			<input type="search" aria-label="Buscar guías" placeholder="Buscar guías" class="h-full w-full min-w-0 outline-none" />
+		</label>
+		<div role="group" aria-label="Filtrar por tema" class="filters">
+			{filters.map(({ id, label }) => <button type="button" aria-pressed={!id} data-filter={id}>{label}</button>)}
+		</div>
+		<span class="sr-only" role="status"></span>
+	</div>
+	<ul class="stories">
+		{directoryGuides.map(guide => {
+			const group = guideGroups.find(item => item.silo === guide.silo);
+			const anchor = guide.silo !== 'general' && group?.guides[0] === guide ? group.anchor : undefined;
+			const search = guideSearchKey([guide.title, guide.slug, guide.description, guideSiloTitle(guide.silo), guide.intent].join(' '));
+			return (
+				<li id={anchor} data-spotlight={guide === featuredGuide ? '' : undefined} data-topic={guide.intent} data-search={search} class="min-w-0 scroll-mt-28">
+					<IntentCard guide={guide} featured={guide === featuredGuide} headingLevel="h2" />
+				</li>
+			);
+		})}
+	</ul>
+	<div data-empty hidden class="rounded-3xl bg-surface px-4 py-12 text-center">
+		<p class="text-xl font-medium text-primary">No encontramos guías con esos filtros</p>
+		<button type="button" class="mt-4 rounded-full bg-primary px-6 py-3 text-sm text-white">Ver todas las guías</button>
+	</div>
+</section>
+
+<script>
+	import { intentFromHash, matchesGuide } from '../../../data/guides/intents';
+
+	const directory = document.querySelector<HTMLElement>('[data-directory]');
+	if (directory) {
+		const tools = directory.querySelector<HTMLElement>('.tools')!;
+		const search = tools.querySelector('input')!;
+		const filters = [...tools.querySelectorAll('button')];
+		const status = tools.querySelector('[role=status]')!;
+		const list = directory.querySelector('ul')!;
+		const items = [...list.querySelectorAll('li')];
+		const spotlight = list.querySelector('[data-spotlight]');
+		const empty = directory.querySelector<HTMLElement>('[data-empty]')!;
+		let active = '';
+
+		function update() {
+			spotlight?.toggleAttribute('data-spotlight', !active && !search.value.trim());
+			let count = 0;
+			for (const item of items) {
+				item.hidden = Boolean(active && active !== item.dataset.topic) || !matchesGuide(item.dataset.search!, search.value);
+				if (!item.hidden) count++;
+			}
+			for (const button of filters) button.setAttribute('aria-pressed', String(button.dataset.filter === active));
+			status.textContent = count === 1 ? '1 guía' : count + ' guías';
+			empty.hidden = count > 0;
+		}
+
+		function select(topic: string) {
+			active = topic;
+			const url = new URL(location.href);
+			url.hash = topic;
+			if (url.href !== location.href) history.pushState(null, '', url);
+			update();
+		}
+
+		function navigate() {
+			const topic = intentFromHash(location.hash);
+			active = filters.some(button => button.dataset.filter === topic) ? topic ?? '' : '';
+			search.value = '';
+			update();
+			items.find(item => item.id && '#' + item.id === location.hash)?.scrollIntoView();
+		}
+
+		search.addEventListener('input', update);
+		for (const button of filters) button.addEventListener('click', () => select(button.dataset.filter!));
+		empty.querySelector('button')!.addEventListener('click', () => {
+			search.value = '';
+			select('');
+			filters[0].focus();
+		});
+		window.addEventListener('hashchange', navigate);
+		navigate();
+	}
+</script>
+
+<style>
+	.tools {
+		display: flex;
+		flex-direction: column;
+		gap: 0.8rem;
+		margin-bottom: 1.55rem;
+	}
+	.filters {
+		display: flex;
+		justify-content: space-between;
+		padding: 4px;
+		border-radius: 3rem;
+		background: linear-gradient(155deg, #e1f3f5e6, #edf5f6b3);
+		border: 1px solid #073a4812;
+		box-shadow:
+			inset 0 1px 2px #fff,
+			0 3px 12px #00344109;
+		backdrop-filter: blur(16px);
+	}
+	.filters button {
+		flex: auto;
+		min-height: 40px;
+		padding: 0 0.15rem;
+		font-size: clamp(0.69rem, 3.2vw, 0.875rem);
+		letter-spacing: -0.02em;
+		color: var(--color-secondary);
+		font-weight: 500;
+		border-radius: 3rem;
+		transition:
+			background 0.2s,
+			color 0.2s;
+	}
+	.filters button:hover {
+		background: #fff9;
+	}
+	.filters button[aria-pressed='true'] {
+		background: linear-gradient(140deg, #fff, #ffffffc9);
+		box-shadow:
+			inset 0 0 0 1px white,
+			0 2px 6px #00273120;
+		color: var(--color-accent-strong);
+		font-weight: 600;
+	}
+	.stories {
+		display: grid;
+		grid-auto-rows: 1fr;
+		gap: 1.25rem;
+	}
+	.stories:has(> [data-spotlight]) {
+		grid-template-rows: auto;
+	}
+	[data-spotlight] {
+		grid-column: 1 / -1;
+	}
+	@media (min-width: 40rem) {
+		.filters {
+			align-self: center;
+		}
+		.filters button {
+			padding: 0 1rem;
+		}
+		.stories {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			row-gap: 2.5rem;
+		}
+	}
+	@media (min-width: 48rem) {
+		.tools {
+			flex-direction: row-reverse;
+			justify-content: space-between;
+			align-items: center;
+			margin-bottom: 2rem;
+		}
+		.tools label {
+			min-width: 0;
+			width: 18rem;
+		}
+		.filters button {
+			padding: 0 clamp(0.7rem, 1.55vw, 1.3rem);
+		}
+	}
+	@media (min-width: 64rem) {
+		.stories {
+			grid-template-columns: repeat(4, minmax(0, 1fr));
+			column-gap: 1.5rem;
+		}
+	}
+	@media (scripting: none) {
+		.tools {
+			display: none;
+		}
+	}
+</style>

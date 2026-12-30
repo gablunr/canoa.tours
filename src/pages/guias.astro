@@ -1,41 +1,37 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import PageHeader from '../components/sections/page/PageHeader.astro';
-import FeaturedGuide from '../components/sections/guides/FeaturedGuide.astro';
-import GuidesByDestination from '../components/sections/guides/GuidesByDestination.astro';
+import GuideDirectory from '../components/sections/guides/GuideDirectory.astro';
 import EdgeWaves from '../components/ui/EdgeWaves.astro';
-import { guides, guidesIntro, guidesUpdatedAt } from '../data/guides/guides';
+import { directoryGuides, guideHref, guidesIntro, guidesUpdatedAt } from '../data/guides/guides';
 import { catalogLink, guidesLink, pickupZonesLink } from '../data/site/navigation';
+import { canonicalUrl } from '../lib/seo/seo';
+import { itemListSchema } from '../lib/seo/structured-data';
+import { ArrowUpRight } from '@lucide/astro';
+
+const title = 'Guías de Punta Cana';
+const guideList = itemListSchema(canonicalUrl(guidesLink.href), title,
+	directoryGuides.map(guide => ({ name: guide.title, path: guideHref(guide) })));
 ---
 
 <Layout
 	title="Guías para organizar tu viaje a Punta Cana"
 	description={guidesIntro}
 	pageType="CollectionPage"
+	mainEntity={guideList}
 	breadcrumbs={[{ name: guidesLink.label, path: guidesLink.href }]}
 	modifiedAt={guidesUpdatedAt}
-	noindex={guides.length === 0}
+	noindex={directoryGuides.length === 0}
 >
 	<EdgeWaves />
-	<PageHeader title="Guías para organizar tus excursiones en Punta Cana" intro={guidesIntro} centered />
-	{guides.length > 0 ? (
-		<>
-			<nav class="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-2 px-4 text-sm text-accent-strong underline underline-offset-4" aria-label="Planifica tu viaje">
-				<a href={catalogLink.href}>Comparar precios y fechas</a>
-				<a href={pickupZonesLink.href}>Buscar mi hotel</a>
-			</nav>
-			<div id="planear-el-viaje" class="scroll-mt-24"><FeaturedGuide /></div>
-			<GuidesByDestination />
-		</>
-	) : (
-		<div class="px-4 pt-12 sm:px-6 md:pt-16">
-			<div class="mx-auto max-w-xl rounded-[2rem] bg-surface p-8 text-center sm:p-10">
-				<h2 class="text-2xl font-semibold tracking-[-0.03em] text-primary">Estamos preparando las primeras guías</h2>
-				<p class="mt-3 text-secondary">Mientras tanto, cada excursión tiene en su ficha qué incluye, a qué hora sale y dónde te recogen.</p>
-				<a href={catalogLink.href} class="mt-6 inline-flex h-11 items-center rounded-full bg-primary px-6 text-sm font-medium text-white transition-colors duration-300 ease-smooth hover:bg-primary/85">
-					{catalogLink.label}
-				</a>
-			</div>
-		</div>
-	)}
+	<div class="mx-auto max-w-[75rem] px-4 sm:px-6">
+		<header class="pt-10 text-center sm:pt-14 lg:pt-16">
+			<h1 class="text-[clamp(1.95rem,8vw,4rem)] leading-tight font-semibold tracking-[-0.045em] text-primary">{title}</h1>
+			<p class="mt-2 text-base text-balance text-secondary sm:mt-3 sm:text-lg">Qué excursiones elegir, cómo combinar tus días y qué llevar.</p>
+		</header>
+		{directoryGuides.length > 0 && <GuideDirectory />}
+		<nav class="mt-10 flex flex-wrap justify-center gap-x-7 gap-y-3 border-t border-border pt-7 text-sm font-medium text-accent-strong sm:mt-16 sm:text-base" aria-label="Planifica tu viaje">
+			<a class="flex items-center gap-1" href={catalogLink.href}>Ver excursiones y precios <ArrowUpRight size={17} aria-hidden="true" /></a>
+			<a class="flex items-center gap-1" href={pickupZonesLink.href}>Buscar mi hotel <ArrowUpRight size={17} aria-hidden="true" /></a>
+		</nav>
+	</div>
 </Layout>

@@ -1,0 +1,229 @@
+---
+import { Picture } from 'astro:assets';
+import { ArrowRight, Clock3, Bookmark } from '@lucide/astro';
+import { imageSource } from '../../../lib/images';
+import { guideHref, type Guide } from '../../../data/guides/guides';
+import { guideIntents } from '../../../data/guides/intents';
+
+interface Props {
+	guide: Guide;
+	featured?: boolean;
+	headingLevel?: 'h2' | 'h3';
+}
+
+const { guide, featured = false, headingLevel: Heading = 'h3' } = Astro.props;
+const date = guide.updatedAt ?? guide.publishedAt;
+const label = guideIntents.find(({ id }) => id === guide.intent)?.label;
+---
+
+<article class="h-full">
+	<a href={guideHref(guide)} class="group">
+		<div class="photo">
+			<Picture {...imageSource(guide.image)} alt={guide.imageAlt} formats={['webp']}
+				widths={featured ? [360, 480, 640, 800, 1120] : [220, 300, 480, 600, 800, 960]}
+				sizes={featured ? '(min-width: 1200px) 540px, (min-width: 768px) 46vw, 100vw' : Heading === 'h2' ? '(min-width: 1200px) 270px, (min-width: 1024px) 23vw, (min-width: 640px) 46vw, 112px' : '(min-width: 896px) 410px, (min-width: 640px) 46vw, 112px'}
+				loading={featured ? 'eager' : 'lazy'} fetchpriority={featured ? 'high' : 'auto'}
+				class="absolute inset-0 size-full object-cover motion-safe:transition-transform motion-safe:duration-500 group-hover:scale-105" />
+			{featured && (
+				<span class="tag">
+					<Bookmark size={14} aria-hidden="true" />
+					Guía destacada
+				</span>
+			)}
+		</div>
+		<div class="copy">
+			<span class="text-xs font-semibold text-accent-strong sm:text-sm">{label}</span>
+			<Heading class="title text-pretty font-semibold text-primary transition-colors group-hover:text-accent-strong">{guide.title}</Heading>
+			{featured && <p class="summary text-pretty text-secondary">{guide.description}</p>}
+			<div class="meta flex flex-wrap items-center gap-x-3 gap-y-1 text-secondary">
+				<time datetime={date.toISOString()}>{date.toLocaleDateString('es-ES', {day:'numeric', month:'short', year:'numeric', timeZone:'America/Santo_Domingo'}).replace('.', '')}</time>
+				<span class="flex items-center gap-1"><Clock3 size={14} aria-hidden="true" />{guide.readingMinutes} min</span>
+			</div>
+			{featured && (
+				<span class="read">
+					Leer guía
+					<span class="arrow"><ArrowRight size={16} aria-hidden="true" /></span>
+				</span>
+			)}
+		</div>
+	</a>
+</article>
+
+<style>
+	a {
+		display: grid;
+		height: 100%;
+		grid-template-columns: min(28%, 7rem) minmax(0, 1fr);
+		gap: 1rem;
+		align-items: center;
+		border-radius: 1rem;
+	}
+	.photo {
+		position: relative;
+		overflow: hidden;
+		border-radius: 1rem;
+		height: 100%;
+		min-height: 7.5rem;
+		background: var(--color-surface);
+	}
+	.tag {
+		position: absolute;
+		top: 1rem;
+		left: 1rem;
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35rem;
+		padding: 0.4rem 0.75rem;
+		font-size: 0.75rem;
+		font-weight: 500;
+		color: white;
+		border: 1px solid #fff6;
+		border-radius: 2rem;
+		background: #00283199;
+		backdrop-filter: blur(16px);
+	}
+	.copy {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+	}
+	.title {
+		font-size: clamp(1rem, 4.4vw, 1.15rem);
+		line-height: 1.25;
+		letter-spacing: -0.025em;
+		margin: 0.35rem 0 0.75rem;
+		overflow-wrap: anywhere;
+	}
+	.meta {
+		margin-top: auto;
+		font-size: 0.75rem;
+	}
+	@media (min-width: 40rem) {
+		a {
+			grid-template-columns: minmax(0, 1fr);
+			grid-template-rows: auto 1fr;
+			align-items: stretch;
+		}
+		.photo {
+			width: 100%;
+			height: auto;
+			min-height: 0;
+			aspect-ratio: 16/10;
+			border-radius: 1.25rem;
+		}
+		.copy {
+			padding-inline: 0.15rem;
+		}
+		.title {
+			font-size: clamp(1.125rem, 1.63vw, 1.25rem);
+		}
+		.meta {
+			font-size: 0.8125rem;
+			column-gap: 1rem;
+		}
+	}
+	:global(li:not([data-spotlight])) :is(.summary, .read, .tag) {
+		display: none;
+	}
+	:global([data-spotlight]) a {
+		grid-template-columns: 1fr;
+		grid-template-rows: auto;
+		gap: 0;
+		overflow: hidden;
+		position: relative;
+		isolation: isolate;
+		--inset: clamp(0.45rem, 0.85vw, 0.7rem);
+		--radius: clamp(1.5rem, 2.5vw, 2rem);
+		padding: var(--inset);
+		border-radius: var(--radius);
+		background:
+			radial-gradient(ellipse at 100% 105%, #aeebe992, transparent 48%),
+			linear-gradient(125deg, #dcf4f7, #fbfefe 67%, #eaf8fa);
+		box-shadow:
+			inset 0 1px 2px white,
+			0 0 0 1px #004b6014,
+			0 3px 6px #00333d08,
+			0 16px 36px -14px #004f6029;
+	}
+	:global([data-spotlight]) a::before {
+		content: '';
+		position: absolute;
+		z-index: -1;
+		inset: 0;
+		background: repeating-radial-gradient(ellipse 55% 85% at 108% 118%, #fff9 0 1px, transparent 1.5px 14px);
+		mask-image: radial-gradient(ellipse 48% 54% at bottom right, black, transparent);
+	}
+	:global([data-spotlight]) .photo::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		border-radius: inherit;
+		box-shadow: inset 0 0 0 1px #ffffff66;
+	}
+	:global([data-spotlight]) .photo :global(img) {
+		filter: saturate(1.18) contrast(1.04);
+	}
+	:global([data-spotlight]) .tag {
+		background: linear-gradient(120deg, #043741b0, #00293285);
+		box-shadow: inset 0 1px 1px #ffffff40, 0 3px 10px #00273221;
+	}
+	:global([data-spotlight]) .photo {
+		aspect-ratio: 2;
+		width: 100%;
+		height: auto;
+		min-height: 0;
+		border-radius: calc(var(--radius) - var(--inset));
+		box-shadow: 0 4px 12px #003a4614;
+	}
+	:global([data-spotlight]) .copy {
+		padding: 1.1rem 0.9rem 0.95rem;
+	}
+	:global([data-spotlight]) .title {
+		font-size: clamp(1.45rem, 2.65vw, 2.125rem);
+		letter-spacing: -0.035em;
+		line-height: 1.15;
+	}
+	.summary {
+		font-size: clamp(0.875rem, 1.35vw, 1rem);
+		line-height: 1.5;
+		margin-bottom: 1rem;
+	}
+	.read {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.875rem;
+		margin-top: 1.125rem;
+		padding: 0.375rem 0.375rem 0.375rem 1.25rem;
+		background: linear-gradient(155deg, #0b4855, var(--color-primary) 80%);
+		box-shadow: inset 0 1px 1px #ffffff45, 0 5px 12px -4px #002c3a55;
+		color: white;
+		border-radius: 2rem;
+		font-size: 0.875rem;
+		font-weight: 500;
+	}
+	.arrow {
+		display: grid;
+		place-items: center;
+		width: 2rem;
+		height: 2rem;
+		border-radius: 50%;
+		background: #ffffff1f;
+		box-shadow: inset 0 1px 1px #ffffff38;
+	}
+	a:is(:hover, :focus-visible) .arrow {
+		background: #ffffff35;
+	}
+	@media (min-width: 48rem) {
+		:global([data-spotlight]) .copy {
+			padding: clamp(1rem, 2vw, 1.75rem) clamp(1.5rem, 3vw, 2.5rem);
+		}
+		:global([data-spotlight]) a {
+			grid-template-columns: 46% 1fr;
+			align-items: center;
+		}
+		:global([data-spotlight]) .photo {
+			aspect-ratio: auto;
+			align-self: stretch;
+		}
+	}
+</style>

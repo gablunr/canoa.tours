@@ -4,7 +4,7 @@ import { ArrowUpRight, CalendarCheck, CalendarClock, ChevronDown, ChevronRight, 
 import { cancellationInsurancePriceLabel } from '../../../data/booking/booking-policy';
 import { company } from '../../../data/site/company';
 import { destinationHref, destinationImage, destinations, lowestFromPrice } from '../../../data/tours/destinations';
-import { featuredGuide, guideGroups, guideHref, guideReadingTime, guides } from '../../../data/guides/guides';
+import { featuredGuide, activeGuideIntents, guideHref, guideReadingTime, guides } from '../../../data/guides/guides';
 import {
 	cancellationsLink,
 	catalogLink,
@@ -26,8 +26,7 @@ interface Props {
 const { currentPath } = Astro.props;
 
 const tourCount = destinations.reduce((total, destination) => total + destination.tours.length, 0);
-const planningGuides = guides.filter((guide) => guide.silo === 'general' && guide !== featuredGuide).slice(0, 2);
-const destinationGroups = guideGroups.filter((group) => group.silo !== 'general');
+const planningGuides = guides.filter((guide) => guide.intent === 'planificar' && guide !== featuredGuide).slice(0, 2);
 const whatsapp = company.whatsapp;
 
 const section =
@@ -161,12 +160,12 @@ const photo = 'absolute inset-0 -z-10 size-full object-cover saturate-150 contra
 					))}
 
 					<div class="bento-glass rounded-2xl p-4">
-						<p class="text-xs text-muted-on-dark">Guías por destino</p>
+						<p class="text-xs text-muted-on-dark">Guías por tema</p>
 						<ul class="mt-3 flex flex-wrap gap-1.5">
-							{destinationGroups.map((group) => (
+							{activeGuideIntents.map((group) => (
 								<li>
 									<a
-										href={`${guidesLink.href}#${group.anchor}`}
+										href={`${guidesLink.href}#${group.id}`}
 										class="block rounded-full bg-white/10 px-3 py-1.5 text-xs transition-colors duration-300 ease-smooth hover:bg-white hover:text-primary"
 									>
 										{group.title}
