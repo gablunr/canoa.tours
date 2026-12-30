@@ -32,7 +32,7 @@ import {
 	type TourDetails,
 } from '../tours/tours';
 import { priceFromBavaro } from './kit';
-import { samanaPrices } from './samana';
+import { samanaIntro, samanaPrices } from './samana';
 import { fiestaAnswer } from './fiesta';
 import { santoDomingoAnswer } from './santo-domingo';
 import { crossSiloLinks, pillarContents } from './index';
@@ -161,7 +161,7 @@ export function destinationAnswer(destination: Destination) {
 		}
 	}
 	if (destination.id === 'samana' && samanaPrices) {
-		return `${samanaPrices} En temporada de ballenas cambia la tarifa.`;
+		return samanaIntro ?? samanaPrices;
 	}
 	if (destination.id === 'isla-catalina') {
 		const snorkel = tours.find(({ tour }) => tour.slug === 'snorkel');

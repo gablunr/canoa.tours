@@ -1,4 +1,5 @@
 ---
+import { whaleBadge } from '../../../data/tours/samana';
 import TourCard from '../../ui/cards/TourCard.astro';
 import UnderlineLink from '../../ui/UnderlineLink.astro';
 import type { CatalogGroup } from '../../../data/tours/catalog';
@@ -45,8 +46,8 @@ const pillarLabel = `Todo sobre ${destination.kind === 'place' ? destination.nam
 				<TourCard
 					href={tourDetailsHref(details)}
 					title={details.title}
-					badge={durationCategoryLabels[details.durationCategory]}
-					price={formatPrice(details.price)}
+					badge={whaleBadge(details.seasonal) ?? durationCategoryLabels[details.durationCategory]}
+					price={details.seasonal?.featured ? `Desde ${formatPrice(details.price)}` : formatPrice(details.price)}
 					priceUnit={details.priceUnit}
 					schedule={scheduleLabel(details.days)}
 					departure={tourDeparture(details)}

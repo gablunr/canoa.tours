@@ -1,4 +1,5 @@
 ---
+import { whaleBadge } from '../../../data/tours/samana';
 import PageSection from '../page/PageSection.astro';
 import TourCard from '../../ui/cards/TourCard.astro';
 import UnderlineLink from '../../ui/UnderlineLink.astro';
@@ -33,8 +34,8 @@ const siblings = siblingTourDetails(details);
 					<TourCard
 						href={tourDetailsHref(sibling)}
 						title={sibling.title}
-						badge={durationCategoryLabels[sibling.durationCategory]}
-						price={formatPrice(sibling.price)}
+						badge={whaleBadge(sibling.seasonal) ?? durationCategoryLabels[sibling.durationCategory]}
+						price={sibling.seasonal?.featured ? `Desde ${formatPrice(sibling.price)}` : formatPrice(sibling.price)}
 						priceUnit={sibling.priceUnit}
 						schedule={scheduleLabel(sibling.days)}
 						departure={tourDeparture(sibling)}

@@ -1,3 +1,5 @@
+import { whaleCalendar } from './whale-calendar';
+import { samanaContentDate, whaleDates } from '../../data/tours/samana';
 import { usesAdultFareForChildren } from '../../data/tours/santo-domingo';
 import { departurePorts } from '../../data/tours/departure-ports';
 import type { Destination } from '../../data/tours/destinations';
@@ -144,24 +146,17 @@ export function catalogRates(row: Pick<TourRow, 'key' | 'prices' | 'pricing_mode
 	const current = resolveTourPrices(row.prices, row.pricing_mode, today);
 	if (row.key !== 'samana/3-maravillas') return { prices: current };
 
-	const periods = row.prices
-		.filter((rate) => rate.passenger_type === 'adult')
-		.sort((a, b) => a.valid_from.localeCompare(b.valid_from));
-	// A temporary surcharge ends when the regular price resumes.
-	const window = periods.find((rate, index) => rate.valid_to && rate.valid_to >= today
-		&& periods[index + 1]?.amount < rate.amount);
-	if (!window?.valid_to) return { prices: current };
-	const winter = resolveTourPrices(row.prices, row.pricing_mode, window.valid_from);
-	if (winter.base === null) return { prices: current };
-	const after = new Date(window.valid_to + 'T00:00:00Z');
-	after.setUTCDate(after.getUTCDate() + 1);
-	const regular = today < window.valid_from ? current : resolveTourPrices(row.prices, row.pricing_mode, after.toISOString().slice(0, 10));
-	const label = new Intl.DateTimeFormat('es', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+	const { window, featured, active, lastChange } = whaleCalendar(row.prices, today);
+	const revised = Math.max(samanaContentDate.getTime(), lastChange ? Date.parse(lastChange + 'T04:00:00Z') : 0);
+	if (!window) return { prices: current, revised };
+	const winter = resolveTourPrices(row.prices, row.pricing_mode, window.from);
+	if (winter.base === null) return { prices: current, revised };
+	const regular = active ? resolveTourPrices(row.prices, row.pricing_mode, window.after) : current;
 	return {
 		prices: regular.base === null ? current : regular,
+		revised,
 		seasonal: {
-			from: window.valid_from, to: window.valid_to,
-			label: 'Del ' + label.formatRange(new Date(window.valid_from), new Date(window.valid_to)),
+			from: window.from, to: window.to, label: whaleDates(window), featured, active,
 			adultPrice: winter.base, childPrice: winter.child?.amount ?? null,
 		},
 	};
@@ -203,7 +198,7 @@ export function tourRowToDetails(row: TourRow, context: TourRowContext): TourDet
 	const destination = destinationFor(row, context.destinations);
 	const shortName = translation.short_name?.trim() || translation.name;
 	const tour = destination.tours.find((candidate) => candidate.slug === translation.slug) ?? { name: shortName, slug: translation.slug };
-	const { prices, seasonal } = catalogRates(row, context.today);
+	const { prices, seasonal, revised } = catalogRates(row, context.today);
 	const schedule = activeSchedule(row);
 	const startTime = clockFromDatabase(schedule?.start_time) ?? '';
 	const sameFare = usesAdultFareForChildren(row.key);
@@ -252,7 +247,7 @@ export function tourRowToDetails(row: TourRow, context: TourRowContext): TourDet
 		faqs: parseFaqs(translation.faqs),
 		bestFor: translation.best_for ?? '',
 		includesSummary: translation.includes_summary ?? '',
-		updatedAt: new Date(row.updated_at),
+		updatedAt: new Date(Math.max(Date.parse(row.updated_at), revised ?? 0)),
 	};
 }
 

@@ -16,7 +16,9 @@ const { details } = Astro.props;
 const { destination, tour } = details;
 const photo = tourPhoto(details) ?? palmBeach;
 const facts = [
-	{ label: 'Precio desde', value: formatPrice(details.price), note: details.priceUnit },
+	details.seasonal?.featured
+		? { label: 'En temporada', value: formatPrice(details.seasonal.adultPrice), note: details.priceUnit }
+		: { label: 'Precio desde', value: formatPrice(details.price), note: details.priceUnit },
 	{ label: !details.returnAt || destination.id === 'isla-saona' ? 'Duración' : 'Desde el hotel', value: durationLabel(details) },
 	{ label: 'Salidas', value: scheduleLabel(details.days) },
 	{ label: 'Recogida', value: pickupLabel(details) },

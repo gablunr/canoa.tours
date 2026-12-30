@@ -6,6 +6,7 @@ import { latestDate } from '../../lib/format';
 import { publishedGuideRows } from '../../lib/guides/published-guides';
 import { destinationHref, destinations, findDestination, type DestinationId } from '../tours/destinations';
 import { zonaColonialSlug } from './zona-colonial';
+import { tourDetails } from '../tours/tours';
 import { routes } from '../site/routes';
 
 export type GuideSilo = DestinationId | 'general';
@@ -39,6 +40,10 @@ const siloIds = new Set<string>(['general', ...destinations.map((destination) =>
 const isGuideSilo = (silo: string): silo is GuideSilo => siloIds.has(silo);
 
 const editorialDate = new Date('2026-12-28');
+
+const guideRevisions: Record<string, Date> = {
+	[samanaGuideSlug]: tourDetails.find((tour) => tour.productKey === 'samana/3-maravillas')?.updatedAt ?? editorialDate,
+};
 
 const copy: Record<string, Partial<Pick<Guide, 'title' | 'seoTitle' | 'brandTitle' | 'description' | 'readingMinutes'>>> = {
 	[samanaGuideSlug]: {
@@ -92,7 +97,7 @@ export const guides: Guide[] = publishedGuideRows.flatMap((row) =>
 					imageAlt: row.imageAlt,
 					readingMinutes: row.readingMinutes,
 					publishedAt: row.publishedAt,
-					updatedAt: copy[row.slug] ? latestDate([row.updatedAt, editorialDate]) : row.updatedAt,
+					updatedAt: copy[row.slug] ? latestDate([row.updatedAt, editorialDate, guideRevisions[row.slug] ?? editorialDate]) : row.updatedAt,
 					featured: row.featured,
 					...(editorialDate > row.updatedAt && copy[row.slug]),
 				},

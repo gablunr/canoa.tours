@@ -55,6 +55,11 @@ export function searchCopy(details: TourDetails): SearchCopy | undefined {
 			};
 		case 'samana/3-maravillas': {
 			const dates = details.seasonal;
+			if (dates?.featured) return {
+				title: `Ballenas en Samaná ${dates.to.slice(0, 4)} desde Punta Cana`,
+				heading: 'Samaná 3 Maravillas con avistamiento de ballenas',
+				description: `${dates.label}, sal a buscar ballenas en lugar de ir a Playa Esmeralda. Incluye Cayo Levantado y Montaña Redonda. ${formatPrice(dates.adultPrice)} por adulto.`,
+			};
 			const season = dates
 				? `Del ${monthDay.format(new Date(dates.from))} al ${monthDay.format(new Date(dates.to))}, la salida para buscar ballenas sustituye a Playa Esmeralda.`
 				: `Disfruta de Playa Esmeralda. Desde ${unit}.`;

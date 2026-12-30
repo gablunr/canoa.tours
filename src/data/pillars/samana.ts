@@ -1,5 +1,5 @@
 import type { PillarContent } from './types';
-import { samanaContentDate, samanaSeason } from '../tours/samana';
+import { samanaContentDate, samanaSeason, whaleAnswer } from '../tours/samana';
 import { samanaGuideSlug } from '../guides/samana';
 import { departureDaysOf, formatPrice, fromPriceOf, guidePath, link, pillarPath, priceFromBavaro, tourPath, toursOf } from './kit';
 
@@ -7,6 +7,11 @@ const routes = toursOf('samana');
 const three = routes.find((tour) => tour.productKey === 'samana/3-maravillas');
 const limon = routes.find((tour) => tour.productKey === 'samana/cayo-levantado-el-limon');
 
+const season = three?.seasonal;
+const featured = season?.featured ? season : undefined;
+export const samanaIntro = featured
+	? `${featured.label}, busca ballenas en 3 Maravillas (${formatPrice(featured.adultPrice)} por adulto) o visita la cascada El Limón. Ambas rutas pasan por Cayo Levantado.`
+	: undefined;
 const limonTotal = priceFromBavaro(limon);
 const threeTotal = priceFromBavaro(three);
 export const samanaPrices = limonTotal !== undefined && threeTotal !== undefined
@@ -14,11 +19,11 @@ export const samanaPrices = limonTotal !== undefined && threeTotal !== undefined
 	: undefined;
 
 export const pillar: PillarContent = {
-	seoTitle: 'Excursiones a Samaná desde Punta Cana',
+	seoTitle: featured ? 'Samaná desde Punta Cana con ballenas o El Limón' : 'Excursiones a Samaná desde Punta Cana',
 	heading: 'Excursiones a Samaná desde Punta Cana',
-	description: samanaPrices
+	description: samanaIntro ?? (samanaPrices
 		? `${samanaPrices} Compara las paradas.`
-		: `Excursiones a Samaná desde ${fromPriceOf('samana')}. Consulta las paradas, los días de salida y el precio con recogida en tu hotel.`,
+		: `Excursiones a Samaná desde ${fromPriceOf('samana')}. Consulta las paradas, los días de salida y el precio con recogida en tu hotel.`),
 	imageAlt: 'Palmeras junto al mar en Cayo Levantado',
 	comparisonTitle: '¿Montaña Redonda o cascada El Limón?',
 	comparisonIntro: 'Las dos rutas visitan Cayo Levantado. En 3 Maravillas vas al mirador y en la otra recorres el sendero de la cascada.',
@@ -33,7 +38,7 @@ export const pillar: PillarContent = {
 		{
 			title: 'Montaña Redonda, Playa Esmeralda y la temporada de ballenas',
 			blocks: [
-				{ type: 'paragraph', html: `En ${three ? link(tourPath(three), 'Samaná 3 Maravillas') : '3 Maravillas'} tienes unos 90 minutos en Cayo Levantado y cerca de una hora en Playa Esmeralda. El recorrido termina en los columpios del mirador de Montaña Redonda.` },
+				{ type: 'paragraph', html: `En ${three ? link(tourPath(three), 'Samaná 3 Maravillas') : '3 Maravillas'} tienes unos 90 minutos en Cayo Levantado y, fuera de temporada, cerca de una hora en Playa Esmeralda. El recorrido termina en los columpios del mirador de Montaña Redonda.` },
 				{ type: 'paragraph', html: samanaSeason(three) },
 			],
 		},
@@ -48,7 +53,7 @@ export const pillar: PillarContent = {
 	facts: [
 		{ label: 'Salidas', value: departureDaysOf('samana') },
 		{ label: 'Playa en ambas rutas', value: 'Cayo Levantado' },
-		{ label: 'Avistamiento en 3 Maravillas', value: 'Del 15 de enero al 15 de marzo' },
+		...(season ? [{ label: 'Ballenas en 3 Maravillas', value: season.label }] : []),
 		{ label: 'Cascada El Limón', value: 'Sendero a pie o a caballo' },
 	],
 	faqs: [
@@ -62,7 +67,7 @@ export const pillar: PillarContent = {
 		},
 		{
 			question: '¿Se ven ballenas en estas excursiones?',
-			answer: 'Solo 3 Maravillas sale a buscar ballenas del 15 de enero al 15 de marzo. Son animales en libertad y no se puede garantizar el avistamiento.',
+			answer: whaleAnswer(season),
 		},
 		{
 			question: '¿Qué gastos tengo que prever además de la excursión?',

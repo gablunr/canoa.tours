@@ -1,3 +1,4 @@
+import { samanaDetails, samanaSeason } from './samana';
 import { divingFaqs } from './catalina';
 import { balanceDue } from '../../lib/tours/operator';
 import { searchCopy, searchDescription } from './search';
@@ -92,7 +93,7 @@ export interface TourDetails {
 	pricePer: PricePer;
 	maxGroupSize?: number;
 	childPrice?: ChildPrice;
-	seasonal?: { from: string; to: string; label: string; adultPrice: number; childPrice: number | null };
+	seasonal?: { featured?: boolean; active?: boolean; from: string; to: string; label: string; adultPrice: number; childPrice: number | null };
 	deposit: number;
 	durationCategory: DurationCategory;
 	durationHours: number;
@@ -130,7 +131,7 @@ function detailsFromRow(row: TourRow): TourDetails[] {
 		}
 		const photo = localCover(tour);
 		if (!tour.images.length && photo) tour.imageAlt = photo.alt;
-		return [withPickupTerms(tour, pickupZones)];
+		return [withPickupTerms(samanaDetails(tour), pickupZones)];
 	} catch (error) {
 		console.warn(`La excursión ${row.key} no sale en la web: ${error instanceof Error ? error.message : String(error)}`);
 		return [];
@@ -267,7 +268,8 @@ export function tourFacts(details: TourDetails): TourFact[] {
 	const santo = details.destination.id === 'santo-domingo';
 
 	return [
-		{ label: 'Precio', value: childPrice ? `${priceLabel(details)}. ${childPrice}` : priceLabel(details) },
+		{ label: details.seasonal ? 'Precio habitual' : 'Precio', value: childPrice ? `${priceLabel(details)}. ${childPrice}` : priceLabel(details) },
+		...(details.seasonal ? [{ label: 'Temporada de ballenas', value: samanaSeason(details) }] : []),
 		{ label: 'Anticipo', value: `${depositLabel(details)}. El resto, ${balanceDue(details.productKey)}` },
 		{ label: !details.returnAt || details.destination.id === 'isla-saona' ? 'Duración' : 'Tiempo estimado desde el hotel', value: durationLabel(details) },
 		{ label: 'Días de salida', value: scheduleLabel(details.days) },

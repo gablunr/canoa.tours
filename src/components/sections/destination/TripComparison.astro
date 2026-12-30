@@ -58,19 +58,22 @@ const zones = pickupZones.filter(({ id }) => rates.some((rate) => Number.isFinit
 const zone = zones.find(({ id }) => id === 'bavaro')?.id ?? zones[0]?.id ?? (allowOwnTransport ? 'port' : '');
 const days = weekdays.filter((day) => rates.some((rate) => rate.days.includes(day)));
 const season = rows.find(({ details }) => details.seasonal)?.details.seasonal;
-const seasonDates = season && new Intl.DateTimeFormat('es', {
-	day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
-}).formatRange(new Date(season.from), new Date(season.to));
 const bands = childBands(rates, minChild);
 const showDay = !samana || rates.some((rate) => rate.days.length !== days.length);
 const adults = 2;
-const { offers, label, difference } = compareTrips(rates, { zone, adults, children: 0, day: 'all', category: 'all' });
+const { offers, label, difference } = compareTrips(rates, { zone, adults, children: 0, whales: season?.active, day: 'all', category: 'all' });
 const selectClass = 'h-12 w-full min-w-0 cursor-pointer appearance-none rounded-xl border border-border bg-background pl-3 pr-7 text-base font-medium text-primary outline-none hover:border-accent focus-visible:ring-2 focus-visible:ring-accent';
 const arrowClass = 'pointer-events-none absolute top-1/2 right-3 -translate-y-1/2';
 const guide = guides[0];
 ---
 
 <div data-trip-comparison class="w-full">
+	{season && (
+		<div class="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-2xl bg-accent-soft px-4 py-3 text-sm text-accent-strong">
+			<p><strong class="font-semibold">Ballenas en 3 Maravillas</strong> <span class="block sm:inline sm:ml-1">{season.label}</span></p>
+			<p>{formatPrice(season.adultPrice)} por adulto{season.childPrice !== null && ` y ${formatPrice(season.childPrice)} por niño`}</p>
+		</div>
+	)}
 	{adventure && (
 		<fieldset class="mb-3 flex flex-wrap gap-1.5 sm:gap-2">
 			<legend class="sr-only">Tipo de aventura</legend>
@@ -110,8 +113,8 @@ const guide = guides[0];
 			Temporada
 			<span class="relative min-w-0">
 				<select name="season" disabled class={selectClass}>
-					<option value="regular">Habitual</option>
-					<option value="whales">Ballenas</option>
+					<option value="regular" selected={!season.active}>Habitual</option>
+					<option value="whales" selected={season.active}>Ballenas</option>
 				</select>
 				<ChevronDown size={16} class={arrowClass} aria-hidden="true" />
 			</span>
@@ -129,7 +132,6 @@ const guide = guides[0];
 		<p data-trip-difference class="text-secondary empty:hidden">{difference}</p>
 	</div>
 	<div class="mt-1 text-sm leading-snug text-muted">
-		{season && <p>Ballenas en 3 Maravillas · {seasonDates}</p>}
 		{allowOwnTransport && <p data-trip-meeting hidden={zone !== 'port'}>Si vas por tu cuenta, <a href={routes.contact} class="underline underline-offset-2">confirma el punto de encuentro y la hora</a> antes de reservar.</p>}
 	</div>
 	<p data-trip-empty hidden class="mt-5 text-sm text-secondary">No hay salidas para esta combinación. Prueba otro día o elige todas las actividades.</p>

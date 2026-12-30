@@ -1,4 +1,5 @@
 ---
+import { whaleBadge } from '../../../data/tours/samana';
 import PageSection from '../page/PageSection.astro';
 import TourCard from '../../ui/cards/TourCard.astro';
 import type { PillarPage } from '../../../data/pillars/pillar-page';
@@ -35,8 +36,8 @@ const sizes = pair
 				<TourCard
 					href={tourDetailsHref(details)}
 					title={details.title}
-					badge={durationLabel(details)}
-					price={formatPrice(details.price)}
+					badge={whaleBadge(details.seasonal) ?? durationLabel(details)}
+					price={details.seasonal?.featured ? `Desde ${formatPrice(details.price)}` : formatPrice(details.price)}
 					priceUnit={details.priceUnit}
 					schedule={scheduleLabel(details.days)}
 					departure={tourDeparture(details)}

@@ -1,7 +1,7 @@
 import { formatPrice } from '../../lib/format';
 import { inlineMarkdown } from '../../lib/guides/inline-markdown';
 import { destinationHref } from '../tours/destinations';
-import { samanaContentDate, samanaSeason } from '../tours/samana';
+import { samanaContentDate, samanaSeason, whaleAnswer } from '../tours/samana';
 import { scheduleLabel, tourDetails, tourDetailsHref } from '../tours/tours';
 import type { GuideContent } from './guide-content';
 
@@ -45,7 +45,15 @@ export function reviseSamana(content: GuideContent): GuideContent {
 				title: 'Cuánto tiempo hay de playa en 3 Maravillas',
 				blocks: [
 					paragraph('En Cayo Levantado, también conocido como isla Bacardí, tienes unos **90 minutos** para nadar o descansar en una tumbona. Si quieres aprovechar el agua desde que llegas, lleva el traje de baño puesto.'),
-					paragraph(`De camino a los columpios de Montaña Redonda, la parada en Playa Esmeralda dura cerca de una hora. ${samanaSeason(three)}`),
+					paragraph('Fuera de la temporada de ballenas, tienes cerca de una hora en Playa Esmeralda antes de subir a los columpios de Montaña Redonda.'),
+				],
+			},
+			{
+				title: 'Cuándo ver ballenas en Samaná',
+				blocks: [
+					paragraph(samanaSeason(three)),
+					paragraph(`Si quieres salir a buscarlas, elige [3 Maravillas](${threeHref}). El barco recorre la bahía y la ruta conserva Cayo Levantado y Montaña Redonda. El avistamiento depende de los animales y no está garantizado.`),
+					paragraph('En la excursión a El Limón cruzas la bahía rumbo a Santa Bárbara de Samaná. El barco no se detiene a buscar ballenas.'),
 				],
 			},
 			{
@@ -75,7 +83,7 @@ export function reviseSamana(content: GuideContent): GuideContent {
 		faqs: [
 			{
 				question: '¿Se ven ballenas en estas rutas?',
-				answer: 'Solo 3 Maravillas sale a buscar ballenas del 15 de enero al 15 de marzo. Son animales en libertad y no se puede garantizar el avistamiento.',
+				answer: whaleAnswer(three.seasonal),
 			},
 			{
 				question: '¿Qué pasa si llueve el día de la excursión?',
