@@ -10,7 +10,7 @@ const limon = routes.find((tour) => tour.productKey === 'samana/cayo-levantado-e
 const season = three?.seasonal;
 const featured = season?.featured ? season : undefined;
 export const samanaIntro = featured
-	? `${featured.label}, busca ballenas en 3 Maravillas (${formatPrice(featured.adultPrice)} por adulto) o visita la cascada El Limón. Ambas rutas pasan por Cayo Levantado.`
+	? `${featured.label}, busca ballenas en 3 Maravillas (${formatPrice(featured.adultPrice)} por adulto) o elige El Limón. Ambas rutas incluyen Cayo Levantado.`
 	: undefined;
 const limonTotal = priceFromBavaro(limon);
 const threeTotal = priceFromBavaro(three);
