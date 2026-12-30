@@ -150,7 +150,7 @@ export const guideSiloTitle = (silo: GuideSilo) => siloDetails(silo).title;
 export const guideHref = (guide: Guide) =>
 	guide.silo === 'general' ? `${routes.guides}/${guide.slug}` : `${destinationHref(findDestination(guide.silo))}/${guide.slug}`;
 
-function publishedPath(slug: string) {
+export function publishedPath(slug: string) {
 	const guide = guides.find((item) => item.slug === slug);
 	return guide && guideHref(guide);
 }

@@ -16,20 +16,29 @@ const arrival = (tour?: TourDetails) => tour?.returnAt ? `Hacia las ${clockLabel
 function childFares(vip?: TourDetails, catalina?: TourDetails) {
 	const a = vip?.childPrice;
 	const b = catalina?.childPrice;
-	if (!a || !b) return 'Al comparar el presupuesto, comprueba qué edades tienen tarifa infantil en la fecha del viaje.';
-	return `En Saona VIP 4 Playas, los niños de ${a.fromAge} a ${a.toAge} años pagan ${formatPrice(a.amount)}. En el snorkel de Catalina, los niños de ${b.fromAge} a ${b.toAge} años pagan ${formatPrice(b.amount)}. Son precios sin traslado.`;
+	if (!vip || !a || !b) return 'Al comparar el presupuesto, comprueba qué edades tienen tarifa infantil en la fecha del viaje.';
+	const age = a.toAge + 1;
+	const example = age >= b.fromAge && age <= b.toAge
+		? ` Si tu hijo ya tiene **${age} años**, en Saona VIP paga como adulto (${formatPrice(vip.price)}) y en Catalina aún paga ${formatPrice(b.amount)}.`
+		: '';
+	return `En Saona VIP 4 Playas, los niños de ${a.fromAge} a ${a.toAge} años pagan ${formatPrice(a.amount)}. En el snorkel de Catalina, los niños de ${b.fromAge} a ${b.toAge} años pagan ${formatPrice(b.amount)}. Son precios sin traslado.${example}`;
 }
 
-export function islandsContent(): GuideContent {
+export function islandsContent(publishedPath?: (slug: string) => string | undefined): GuideContent {
+	const guideLink = (title: string, slug: string) => {
+		const href = publishedPath?.(slug);
+		return href ? `[${title}](${href})` : title;
+	};
 	const catamaran = tourByKey('isla-saona/catamaran');
 	const catalina = tourByKey('isla-catalina/snorkel');
 	const vip = tourByKey('isla-saona/vip-4-playas');
 	const firstClass = tourByKey('isla-saona/first-class');
 	const privateBoat = tourByKey('isla-saona/privada');
 	const dive = tourByKey('isla-catalina/buceo');
+	const availableWithoutVip = catalina?.days.filter(day => !vip?.days.includes(day));
 
 	return {
-		answer: 'Si solo tienes un día libre en Punta Cana, te recomendamos Isla Saona VIP 4 Playas. Pasas más de seis horas de playa y te bañas en la piscina natural. Si llevas todo el viaje soñando con nadar entre peces y corales, elige Isla Catalina.',
+		answer: 'Para un día de playa desde Punta Cana, elegiríamos Isla Saona VIP 4 Playas. Tienes más de seis horas de playa y una última parada en la piscina natural. Si prefieres el snorkel, en Isla Catalina puedes nadar una hora y media sobre el arrecife de El Acuario.',
 		sections: [
 			{
 				title: 'Dónde disfrutar más de la playa',
@@ -45,7 +54,7 @@ export function islandsContent(): GuideContent {
 				blocks: [
 					paragraph(`Puedes llevar tus gafas a Saona y explorar la orilla por tu cuenta. Si lo que quieres es nadar sobre un arrecife, reserva el ${tourLink(catalina, 'snorkel en Isla Catalina')}. Tienes **una hora y media de snorkel en El Acuario**. La excursión incluye máscara, tubo y chaleco.`),
 					paragraph('En El Acuario miras hacia abajo desde la superficie. Hay entre 3 y 6 metros de profundidad y, si hay buena visibilidad, puedes seguir con la vista a los peces entre los corales. En la piscina natural de Saona, en cambio, bajo los pies encontrarás sobre todo arena. Puede que veas alguna estrella de mar. Déjala en el fondo, sin tocarla ni levantarla para una foto.'),
-					paragraph('Hay otra distinción importante si has visto vídeos de **La Pared**, también llamada El Muro. En Canoa esa parada forma parte de la salida de buceo con botella. Si quieres bajar con instructor, aquí tienes las diferencias entre [snorkel, bautismo y buceo con certificado en Catalina](/isla-catalina/snorkel-o-buceo-en-isla-catalina).'),
+					paragraph(`Para conocer **La Pared**, también llamada El Muro, necesitas bucear con botella. La reserva online de buceo requiere certificado PADI. Si es tu primera inmersión, pide el bautismo por WhatsApp. Puedes ${guideLink('comparar las tres opciones de Catalina', 'snorkel-o-buceo-en-isla-catalina')} antes de elegir.`),
 				],
 			},
 			{
@@ -75,21 +84,21 @@ export function islandsContent(): GuideContent {
 					paragraph('Si tus hijos disfrutan explorando calas y quieren bañarse en todas, elegiríamos **Saona VIP**. Con niños pequeños, piensa en cuántas veces tendrás que recoger las cosas y volver a embarcar. Si prefieres pasar el rato en una sola playa con tumbona y comer en mesa, mira **First Class**.'),
 					paragraph('Si ya hacen snorkel, **Catalina** puede ser lo mejor del viaje. Ten en cuenta que en El Acuario se entra al agua desde el barco. Antes de reservar, consulta el nivel de natación que pide el guía, las tallas de chaleco y quién acompaña a los menores.'),
 					paragraph(childFares(vip, catalina)),
-					paragraph('Si viajas con un bebé, indícalo en la reserva aunque viaje gratis. Si llevas un carrito o necesitas ayuda para subir a la embarcación, avisa antes de elegir la salida.'),
+					paragraph('Si tu hijo aún no llega a la edad mínima de la tarifa infantil, consulta el precio antes de reservar. Los bebés viajan gratis y hay que incluirlos en la reserva. Si llevas carrito, consulta si se puede subir a bordo y dónde se guarda.'),
 				],
 			},
 			{
 				title: 'Qué excursión elegir según tu plan',
 				blocks: [
-					paragraph('En Saona, cambiar de barco cambia el día entero. Piensa si prefieres aprovechar cada parada para bañarte o pasar buena parte de la mañana en cubierta.'),
+					paragraph('¿Saona VIP o First Class? Fíjate en el trayecto. En la VIP vas en lancha para aprovechar las calas. En First Class, parte del atractivo es la propia travesía en catamarán.'),
 					list([
 						...(vip ? [`**Quieres conocer varias playas.** Nuestra primera opción es ${tourLink(vip, 'Saona VIP 4 Playas')}. La lancha lleva hasta ${vipPassengers} pasajeros y sale ${scheduleWhen(vip.days)}.`] : []),
 						...(firstClass ? [`**Buscas comodidad.** En ${tourLink(firstClass, 'Saona First Class')} tienes una zona reservada en el catamarán, tumbona en la playa y almuerzo servido en mesa. Sale ${scheduleWhen(firstClass.days)}.`] : []),
 						...(catamaran ? [`**Prefieres gastar menos.** ${tourLink(catamaran, 'Saona en catamarán')} cuesta ${formatPrice(catamaran.price)} por adulto sin traslado. Disfrutas de música en cubierta a la ida y vuelves en lancha rápida.`] : []),
 						...(privateBoat ? [`**Quieres decidir cuánto tiempo pasar en cada sitio.** En la ${tourLink(privateBoat, 'lancha privada de Saona')} puedes acordar las paradas con el capitán. El precio es de ${formatPrice(privateBoat.price)} por grupo${privateBoat.maxGroupSize ? ` de hasta ${privateBoat.maxGroupSize} personas` : ''} antes de los posibles suplementos de recogida.`] : []),
-						...(dive ? [`**Uno quiere bucear y el otro hacer snorkel.** En Catalina, quienes reservan la ${tourLink(dive, 'excursión de buceo')} comparten barco con quienes hacen snorkel. Pueden ir juntos y elegir una actividad distinta para cada uno.`] : []),
+						...(dive ? [`**Uno quiere bucear y el otro hacer snorkel.** En Catalina los dos salen en el mismo barco. Comprueba que haya plazas para el snorkel y para la ${tourLink(dive, 'excursión de buceo')} en la misma fecha.`] : []),
 					]),
-					paragraph('Si quieres cambiar de playa varias veces, revisa [qué llevar a Isla Saona](/isla-saona/que-llevar-a-isla-saona). Una bolsa pequeña que puedas cerrar bien resulta mucho más cómoda al cambiar de embarcación.'),
+					paragraph(`Si quieres cambiar de playa varias veces, revisa ${guideLink('qué llevar a Isla Saona', 'que-llevar-a-isla-saona')}. Una bolsa pequeña que puedas cerrar bien resulta mucho más cómoda al cambiar de embarcación.`),
 				],
 			},
 			{
@@ -98,10 +107,10 @@ export function islandsContent(): GuideContent {
 					paragraph('Si te apetece recorrer las calas de Saona y también explorar el arrecife de Catalina, merece la pena visitar las dos. Si lo que buscas es descansar en la playa, elige una y guarda el otro día para el hotel.'),
 					list([
 						'**4 o 5 días** Elige una isla y deja un día libre por si la salida cambia de fecha.',
-						'**Una semana** Puedes combinar una isla con un paseo por la [Zona Colonial de Santo Domingo](/santo-domingo/que-ver-en-la-zona-colonial). Si prefieres conocer ambas islas, deja un día de descanso entre las dos salidas.',
+						`**Una semana** Puedes combinar una isla con un paseo por la ${guideLink('Zona Colonial de Santo Domingo', 'que-ver-en-la-zona-colonial')}. Si prefieres conocer ambas islas, deja un día de descanso entre las dos salidas.`,
 						'**10 días o más** Prueba a ir a Saona al principio del viaje y a Catalina a mitad de las vacaciones. Así tendrás margen para cambiar de fecha.',
 					]),
-					paragraph('Para organizar el resto del viaje, consulta [cuántas excursiones hacer en Punta Cana](/guias/cuantas-excursiones-hacer-en-punta-cana) y [qué pasa si se aplaza una salida]({{cancellationsHref}}).'),
+					paragraph(`Para organizar el resto del viaje, consulta ${guideLink('cuántas excursiones hacer en Punta Cana', 'cuantas-excursiones-hacer-en-punta-cana')} y [qué pasa si se aplaza una salida]({{cancellationsHref}}).`),
 				],
 			},
 			{
@@ -110,6 +119,7 @@ export function islandsContent(): GuideContent {
 					paragraph(`Para una primera visita nos quedaríamos con ${tourLink(vip, '**Saona VIP 4 Playas**')}. La gracia está en cómo cambia el paisaje de una parada a otra, desde las calas de la mañana hasta el banco de arena en mitad del mar.`),
 					...(firstClass ? [paragraph(`Si prefieres instalarte en una playa y quedarte allí hasta la vuelta, elegiríamos ${tourLink(firstClass, 'Saona First Class')}. Tienes la tumbona reservada y te sirven el almuerzo en la mesa.`)] : []),
 					paragraph(`Si lo primero que has metido en la maleta son las gafas de snorkel, ve a ${tourLink(catalina, 'Isla Catalina')}. Podrás nadar sobre el arrecife de El Acuario y todavía te quedará la playa después.`),
+					...(vip && availableWithoutVip?.length ? [paragraph(`**¿Ya tienes fecha?** El snorkel en Catalina también sale ${scheduleWhen(availableWithoutVip)}, cuando no hay salida de Saona VIP. Si prefieres ir a Saona, consulta el calendario de First Class y del catamarán.`)] : []),
 					paragraph('Puedes comparar [las salidas a Saona](/isla-saona#comparar) o consultar [las opciones de Catalina](/isla-catalina#comparar) con recogida en tu zona.'),
 				],
 			},
