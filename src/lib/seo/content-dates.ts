@@ -1,9 +1,9 @@
 const editorialRevisions = {
-	tours: '2026-12-28T22:57:46Z',
-	destinations: '2026-12-28T22:57:46Z',
-	home: '2026-12-28T22:57:47Z',
-	catalog: '2026-12-28T22:57:47Z',
-	about: '2026-12-28T22:57:47Z',
+	tours: '2026-12-29T23:57:19Z',
+	destinations: '2026-12-29T23:57:19Z',
+	home: '2026-12-29T23:57:19Z',
+	catalog: '2026-12-29T23:57:19Z',
+	about: '2026-12-29T23:57:19Z',
 	legal: '2026-12-28T22:57:47Z',
 	reviews: '2026-12-28T22:57:47Z',
 };
