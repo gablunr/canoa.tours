@@ -178,4 +178,14 @@ export const guideGroups: GuideGroup[] = siloOrder.flatMap((silo) => {
 
 export const guideSiloHref = (silo: GuideSilo) => (silo === 'general' ? routes.guides : destinationHref(findDestination(silo)));
 
-export const siblingGuides = (guide: Guide) => guides.filter((candidate) => candidate.silo === guide.silo && candidate.slug !== guide.slug);
+export const activeGuideIntents = guideIntents.filter(({ id }) => guides.some(guide => guide.intent === id));
+
+const directoryIntents = [
+	...activeGuideIntents.filter(({ id }) => id === featuredGuide?.intent),
+	...activeGuideIntents.filter(({ id }) => id !== featuredGuide?.intent),
+];
+
+export const directoryGuides = [
+	...(featuredGuide ? [featuredGuide] : []),
+	...directoryIntents.flatMap(({ id }) => guides.filter(guide => guide.intent === id && guide !== featuredGuide)),
+];
