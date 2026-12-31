@@ -2,9 +2,9 @@
 import TourSection from './TourSection.astro';
 import UnderlineLink from '../../ui/UnderlineLink.astro';
 import { destinationHref } from '../../../data/tours/destinations';
-import { guideHref, itineraryGuides, siloGuides } from '../../../data/guides/guides';
+import { guideHref, itineraryGuides, publishedPath, siloGuides } from '../../../data/guides/guides';
 import { fiestaGuideSlug } from '../../../data/guides/fiesta';
-import { islandGuideHref, islandItineraryLinks } from '../../../data/guides/island-route';
+import { islandGuideSlug, islandItineraryLinks } from '../../../data/guides/island-route';
 import { clockLabel, tourDetails, tourDetailsHref, type TourDetails } from '../../../data/tours/tours';
 
 interface Props {
@@ -12,6 +12,7 @@ interface Props {
 }
 
 const { details } = Astro.props;
+const islandGuideHref = publishedPath(islandGuideSlug);
 const islandComparison = islandItineraryLinks[details.productKey];
 const reefGuide = details.productKey === 'aventura/seaquarium' && itineraryGuides['isla-catalina'];
 const isFiesta = details.destination.id === 'fiesta';
@@ -51,7 +52,7 @@ const snorkel = isBoat && tourDetails.find((tour) => tour.productKey === 'isla-c
 			</li>
 		))}
 	</ol>
-	{islandComparison && (
+	{islandGuideHref && islandComparison && (
 		<p class="mt-4 text-[15px] leading-relaxed text-pretty">
 			<a href={islandGuideHref} class="text-accent-strong underline underline-offset-4">{islandComparison}</a>
 		</p>

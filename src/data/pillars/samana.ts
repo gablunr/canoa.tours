@@ -1,7 +1,7 @@
 import type { PillarContent } from './types';
 import { samanaContentDate, samanaSeason, whaleAnswer } from '../tours/samana';
 import { samanaGuideSlug } from '../guides/samana';
-import { departureDaysOf, formatPrice, fromPriceOf, guidePath, link, pillarPath, priceFromBavaro, tourPath, toursOf } from './kit';
+import { departureDaysOf, formatPrice, fromPriceOf, guideNavLink, guideParagraph, link, pillarPath, priceFromBavaro, tourPath, toursOf } from './kit';
 
 const routes = toursOf('samana');
 const three = routes.find((tour) => tour.productKey === 'samana/3-maravillas');
@@ -46,7 +46,7 @@ export const pillar: PillarContent = {
 			title: 'A pie o a caballo hasta la cascada',
 			blocks: [
 				{ type: 'paragraph', html: `En ${limon ? link(tourPath(limon), 'Cayo Levantado y El Limón') : 'Cayo Levantado y El Limón'} embarcas en Las Cañitas rumbo a Santa Bárbara de Samaná. Para llegar a la cascada puedes caminar unos 40 minutos o ir a caballo con un cuidador. Lleva calzado cerrado que se pueda mojar.` },
-				{ type: 'paragraph', html: link(guidePath(samanaGuideSlug), 'Cómo es un día en Samaná desde Punta Cana') },
+				...guideParagraph(samanaGuideSlug, 'Cómo es un día en Samaná desde Punta Cana'),
 			],
 		},
 	],
@@ -81,7 +81,7 @@ export const pillar: PillarContent = {
 		{
 			question: '¿En qué momento del viaje conviene hacer Samaná?',
 			answer: `Reserva para los primeros días. Hay salidas ${departureDaysOf('samana')}. Si el tiempo obliga a aplazar la excursión, pueden pasar varios días hasta la siguiente salida.`,
-			link: { label: 'Cuántas excursiones hacer en una semana', href: guidePath('cuantas-excursiones-hacer-en-punta-cana') },
+			link: guideNavLink('cuantas-excursiones-hacer-en-punta-cana', 'Cuántas excursiones hacer en una semana'),
 		},
 	],
 	cta: {

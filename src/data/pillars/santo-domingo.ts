@@ -3,8 +3,8 @@ import type { PillarContent } from './types';
 import {
 	clockLabel,
 	formatPrice,
-	guidePath,
-	isGuidePublished,
+	guideNavLink,
+	publishedPath,
 	link,
 	pillarPath,
 	priceFromBavaro,
@@ -18,8 +18,8 @@ const clasica = tourOf('santo-domingo/clasica');
 const vip = tourOf('santo-domingo/vip');
 const commonDays = clasica.days.filter((day) => vip.days.includes(day));
 const priceGap = vip.price - clasica.price;
-const guideSlug = 'que-ver-en-la-zona-colonial';
-const guideLink = isGuidePublished(guideSlug) ? ` Consulta ${link(guidePath(guideSlug), 'qué ver en la Zona Colonial')} para preparar el paseo.` : '';
+const guide = publishedPath('que-ver-en-la-zona-colonial');
+const guideLink = guide ? ` Consulta ${link(guide, 'qué ver en la Zona Colonial')} para preparar el paseo.` : '';
 const compareLink = link(`${pillarPath('santo-domingo')}#comparar`, 'calcula el total para tu grupo');
 const classicTotal = priceFromBavaro(clasica);
 const vipTotal = priceFromBavaro(vip);
@@ -128,7 +128,7 @@ export const pillar: PillarContent = {
 		{
 			question: '¿Vale la pena la excursión a Santo Domingo desde Punta Cana?',
 			answer: 'Reserva un día entero. Si quieres conocer la historia de la capital, en una sola salida puedes visitar las cuevas y recorrer el casco antiguo a pie. Si prefieres pasar poco tiempo en carretera, ten en cuenta que solo los trayectos de ida y vuelta suman unas cinco horas.',
-			link: { label: 'Cuántas excursiones hacer en una semana', href: guidePath('cuantas-excursiones-hacer-en-punta-cana') },
+			link: guideNavLink('cuantas-excursiones-hacer-en-punta-cana', 'Cuántas excursiones hacer en una semana'),
 		},
 		{
 			question: '¿Qué días sale cada excursión a Santo Domingo?',

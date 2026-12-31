@@ -1,5 +1,6 @@
 import { saonaContentDate, saonaPortDeadline, vipPassengers } from '../tours/saona';
-import { islandGuideDate, islandGuideHref, islandGuideSlug } from '../guides/island-route';
+import { guideRevision } from '../guides/guides';
+import { islandGuideSlug } from '../guides/island-route';
 import type { PillarContent } from './types';
 import {
 	clockLabel,
@@ -7,8 +8,7 @@ import {
 	distanceLabel,
 	formatPrice,
 	fromPriceOf,
-	guidePath,
-	isGuidePublished,
+	publishedPath,
 	link,
 	pillarPath,
 	priceFromBavaro,
@@ -25,7 +25,9 @@ const firstClass = tours.find((tour) => tour.productKey === 'isla-saona/first-cl
 const privateBoat = tours.find((tour) => tour.productKey === 'isla-saona/privada');
 const bavaroPrices = tours.map(priceFromBavaro).filter((price) => price !== undefined);
 const tourCount = tours.length === 4 ? 'cuatro excursiones' : 'excursiones';
-const islandComparison = isGuidePublished(islandGuideSlug)
+const packingGuide = publishedPath('que-llevar-a-isla-saona');
+const islandGuideHref = publishedPath(islandGuideSlug);
+const islandComparison = islandGuideHref
 	? ` Si te interesa el snorkel, ${link(islandGuideHref, 'compara las paradas de Saona y Catalina')}.`
 	: '';
 const vipDifference = vip && catamaran && vip.price > catamaran.price
@@ -90,7 +92,9 @@ export const pillar: PillarContent = {
 			blocks: [
 				{
 					type: 'paragraph',
-					html: `Lleva efectivo para los extras y revisa la lista de ${link(guidePath('que-llevar-a-isla-saona'), 'qué llevar a Isla Saona')} antes de salir del hotel.`,
+					html: packingGuide
+						? `Lleva efectivo para los extras y revisa la lista de ${link(packingGuide, 'qué llevar a Isla Saona')} antes de salir del hotel.`
+						: 'Lleva efectivo para los extras.',
 				},
 				{
 					type: 'paragraph',
@@ -146,5 +150,5 @@ export const pillar: PillarContent = {
 		text: 'Dinos tu hotel, la fecha y cuántos viajan. Te ayudamos a elegir el barco y a calcular el precio con recogida o desde el puerto.',
 		whatsappMessage: 'Hola, quiero ir a Isla Saona el [fecha]. Somos [personas] y nos hospedamos en [hotel]. ¿Qué excursión nos recomiendan?',
 	},
-	updatedAt: new Date(Math.max(saonaContentDate.getTime(), islandGuideDate.getTime())),
+	updatedAt: new Date(Math.max(saonaContentDate.getTime(), guideRevision(islandGuideSlug)?.getTime() ?? 0)),
 };

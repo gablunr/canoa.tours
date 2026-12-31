@@ -3,7 +3,8 @@ import { fiestaContentDate } from '../tours/fiesta';
 import type { PillarContent } from './types';
 import {
 	formatPrice,
-	guidePath,
+	guideNavLink,
+	publishedPath,
 	link,
 	pillarPath,
 	routes,
@@ -16,6 +17,8 @@ import {
 const coco = tourOf('fiesta/coco-bongo');
 const imagine = tourOf('fiesta/imagine-cave');
 const boat = tourOf('fiesta/party-boat');
+const cocoGuide = publishedPath('que-saber-antes-de-ir-a-coco-bongo');
+const planningGuide = publishedPath('cuantas-excursiones-hacer-en-punta-cana');
 const sameNight = coco.days.filter((day) => boat.days.includes(day));
 
 export const fiestaAnswer = `El barco de día admite niños. Para Coco Bongo e Imagine hay que tener 18 años. La entrada a Imagine cuesta ${formatPrice(imagine.price)} por persona sin traslado.`;
@@ -61,7 +64,7 @@ export const pillar: PillarContent = {
 			blocks: [
 				{
 					type: 'paragraph',
-					html: `Para las discotecas, lleva ropa seca y calzado cómodo para bailar. Si eliges el espectáculo, revisa ${link(guidePath('que-saber-antes-de-ir-a-coco-bongo'), 'qué llevar a Coco Bongo y cómo volver al hotel')}.`,
+					html: `Para las discotecas, lleva ropa seca y calzado cómodo para bailar.${cocoGuide ? ` Si eliges el espectáculo, revisa ${link(cocoGuide, 'qué llevar a Coco Bongo y cómo volver al hotel')}.` : ''}`,
 				},
 				{
 					type: 'paragraph',
@@ -74,7 +77,7 @@ export const pillar: PillarContent = {
 			blocks: [
 				{
 					type: 'paragraph',
-					html: `Si madrugas al día siguiente, elige el barco de día o una ${link(pillarPath('aventura'), 'excursión de aventura')} de medio día. De las discotecas vuelves de madrugada, así que evita reservar una salida temprana para el día siguiente. Aquí tienes ${link(guidePath('cuantas-excursiones-hacer-en-punta-cana'), 'planes para 5, 7 y 10 días en Punta Cana')}.`,
+					html: `Si madrugas al día siguiente, elige el barco de día o una ${link(pillarPath('aventura'), 'excursión de aventura')} de medio día. De las discotecas vuelves de madrugada, así que evita reservar una salida temprana para el día siguiente.${planningGuide ? ` Aquí tienes ${link(planningGuide, 'planes para 5, 7 y 10 días en Punta Cana')}.` : ''}`,
 				},
 			],
 		},
@@ -102,7 +105,7 @@ export const pillar: PillarContent = {
 		{
 			question: '¿A qué hora estoy de vuelta en el hotel?',
 			answer: 'La hora depende de tu hotel y del día. Si contratas el traslado, comprueba cuándo sale el transporte de vuelta. En las discotecas puede salir antes del cierre.',
-			link: { href: guidePath('que-saber-antes-de-ir-a-coco-bongo'), label: 'Horarios y traslado de vuelta de Coco Bongo' },
+			link: guideNavLink('que-saber-antes-de-ir-a-coco-bongo', 'Horarios y traslado de vuelta de Coco Bongo'),
 		},
 		{
 			question: '¿Puedo ir al party boat y a Coco Bongo el mismo día?',

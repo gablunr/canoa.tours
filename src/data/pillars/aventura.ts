@@ -1,6 +1,6 @@
 import { adventureContentDate } from '../tours/aventura';
 import type { PillarContent } from './types';
-import { formatPrice, guidePath, link, pillarPath, tourOf, tourPath, toursOf } from './kit';
+import { formatPrice, guideParagraph, link, pillarPath, tourOf, tourPath, toursOf } from './kit';
 
 const buggies = tourOf('aventura/buggies');
 const predator = tourOf('aventura/buggies-predator');
@@ -58,7 +58,7 @@ export const pillar: PillarContent = {
 		{
 			title: 'Qué ropa llevar',
 			blocks: [
-				{ type: 'paragraph', html: link(guidePath('que-ropa-llevar-a-los-buggies'), 'Qué ropa y calzado llevar a los buggies en Punta Cana') },
+				...guideParagraph('que-ropa-llevar-a-los-buggies', 'Qué ropa y calzado llevar a los buggies en Punta Cana'),
 				{
 					type: 'paragraph',
 					html: 'A los buggies ve con ropa que no te importe manchar y calzado cerrado, porque vuelves lleno de barro. Lleva el traje de baño puesto para la cueva, una muda limpia en una bolsa y gafas de sol. Lleva tu propio pañuelo para el polvo, especialmente en Bayahíbe.',
@@ -76,10 +76,7 @@ export const pillar: PillarContent = {
 					type: 'paragraph',
 					html: 'De diciembre a abril es la época más seca y en los caminos hay más polvo, así que el pañuelo se agradece. De mayo a noviembre llueve más, casi siempre en chaparrones cortos, y los buggies vuelven con más barro. La temporada de huracanes va del 1 de junio al 30 de noviembre, con más actividad de agosto a octubre.',
 				},
-				{
-					type: 'paragraph',
-					html: `Para repartir la semana entre medios días y días completos, en ${link(guidePath('cuantas-excursiones-hacer-en-punta-cana'), 'cuántas excursiones hacer en una semana')} hay un plan para cada duración.`,
-				},
+				...guideParagraph('cuantas-excursiones-hacer-en-punta-cana', 'Cómo repartir las excursiones de medio día y de día completo en una semana'),
 			],
 		},
 	],

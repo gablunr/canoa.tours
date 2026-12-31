@@ -1,13 +1,15 @@
 import type { PillarContent } from './types';
-import { islandGuideDate, islandGuideHref, islandGuideSlug } from '../guides/island-route';
+import { guideRevision } from '../guides/guides';
+import { islandGuideSlug } from '../guides/island-route';
 import { baptismAnswer, catalinaContentDate, catalinaFlightNote, catalinaPrices, sharedBoatAnswer } from '../tours/catalina';
-import { departurePorts, fromPriceOf, guidePath, isGuidePublished, link, pillarPath, routes, tourPath, toursOf } from './kit';
+import { departurePorts, fromPriceOf, guideParagraph, publishedPath, link, pillarPath, routes, tourPath, toursOf } from './kit';
 
 const port = departurePorts.catalina.port;
 const tours = toursOf('isla-catalina');
 const snorkel = tours.find((tour) => tour.productKey === 'isla-catalina/snorkel');
 const dive = tours.find((tour) => tour.productKey === 'isla-catalina/buceo');
-const islandComparison = isGuidePublished(islandGuideSlug)
+const islandGuideHref = publishedPath(islandGuideSlug);
+const islandComparison = islandGuideHref
 	? ` Si prefieres pasar más tiempo en la arena, mira ${link(islandGuideHref, 'cómo se reparte el día en Catalina y en Saona')}.`
 	: '';
 
@@ -33,7 +35,7 @@ export const pillar: PillarContent = {
 					type: 'paragraph',
 					html: `Si eliges ${dive ? link(tourPath(dive), 'buceo con instructor') : 'buceo con instructor'}, haces dos inmersiones. Una en El Muro, también llamado La Pared, donde el fondo cae hacia aguas profundas, y otra en El Acuario. El instructor adapta la profundidad a tu experiencia.`,
 				},
-				{ type: 'paragraph', html: link(guidePath('snorkel-o-buceo-en-isla-catalina'), 'Snorkel o buceo en Catalina si es tu primera vez o viajas con niños') },
+				...guideParagraph('snorkel-o-buceo-en-isla-catalina', 'Snorkel o buceo en Catalina si es tu primera vez o viajas con niños'),
 			],
 		},
 		{
@@ -95,5 +97,5 @@ export const pillar: PillarContent = {
 		text: 'Dinos tu fecha y si quieres hacer snorkel o buceo. Te confirmamos dónde embarcar y a qué hora llegar.',
 		whatsappMessage: 'Hola, quiero ir a Isla Catalina el [fecha] sin traslado desde el hotel. ¿Dónde y a qué hora tengo que presentarme?',
 	},
-	updatedAt: new Date(Math.max(catalinaContentDate.getTime(), islandGuideDate.getTime())),
+	updatedAt: new Date(Math.max(catalinaContentDate.getTime(), guideRevision(islandGuideSlug)?.getTime() ?? 0)),
 };

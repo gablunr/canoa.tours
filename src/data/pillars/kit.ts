@@ -1,13 +1,12 @@
-import { guideHref, guides } from '../guides/guides';
+import { publishedPath } from '../guides/guides';
 import { destinationHref, findDestination, type DestinationId } from '../tours/destinations';
 import { scheduleWhen, tourDetails, tourDetailsHref, weekdayLabel, weekdays, type TourDetails } from '../tours/tours';
 import { formatPrice } from '../../lib/format';
-import { routes } from '../site/routes';
 import type { PillarCitedTourKey } from './cited-tours';
 
 export { formatPrice } from '../../lib/format';
 export { routes } from '../site/routes';
-export { isGuidePublished } from '../guides/guide-content';
+export { publishedPath };
 export { pickupZonesLink } from '../site/navigation';
 export { departurePorts, distanceLabel } from '../tours/departure-ports';
 export { cancellationInsurancePriceLabel, cancellationNoticeLabel, maxDateChangesLabel } from '../booking/booking-policy';
@@ -49,12 +48,17 @@ export const fromPriceOf = (destinationId: DestinationId) => formatPrice(findDes
 export const departureDaysOf = (destinationId: DestinationId) =>
 	scheduleWhen(weekdays.filter((day) => toursOf(destinationId).some((details) => details.days.includes(day))));
 
-export function guidePath(slug: string) {
-	const guide = guides.find((candidate) => candidate.slug === slug);
-	return guide ? guideHref(guide) : routes.guides;
+export const link = (href: string, label: string) => `<a href="${href}">${label}</a>`;
+
+export function guideNavLink(slug: string, label: string) {
+	const href = publishedPath(slug);
+	return href ? { href, label } : undefined;
 }
 
-export const link = (href: string, label: string) => `<a href="${href}">${label}</a>`;
+export function guideParagraph(slug: string, label: string) {
+	const href = publishedPath(slug);
+	return href ? [{ type: 'paragraph' as const, html: link(href, label) }] : [];
+}
 
 export function weekdayRows(destinationId: DestinationId): string[][] {
 	const listFormat = new Intl.ListFormat('es', { type: 'conjunction' });

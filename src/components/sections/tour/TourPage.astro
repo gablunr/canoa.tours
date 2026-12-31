@@ -1,6 +1,7 @@
 ---
 import { contentModifiedAt } from '../../../lib/seo/content-dates';
-import { islandGuideDate, islandItineraryLinks } from '../../../data/guides/island-route';
+import { guideRevision } from '../../../data/guides/guides';
+import { islandGuideSlug, islandItineraryLinks } from '../../../data/guides/island-route';
 import Layout from '../../../layouts/Layout.astro';
 import LiquidWarpFilter from '../../ui/LiquidWarpFilter.astro';
 import TourHeader from './TourHeader.astro';
@@ -32,7 +33,8 @@ interface Props {
 }
 
 const { details, preview = false } = Astro.props;
-const tourRevision = islandItineraryLinks[details.productKey] && details.updatedAt < islandGuideDate ? islandGuideDate : details.updatedAt;
+const islandGuideDate = guideRevision(islandGuideSlug);
+const tourRevision = islandItineraryLinks[details.productKey] && islandGuideDate && details.updatedAt < islandGuideDate ? islandGuideDate : details.updatedAt;
 const href = tourDetailsHref(details);
 const url = canonicalUrl(href);
 const faqs = tourFaqs(details);
