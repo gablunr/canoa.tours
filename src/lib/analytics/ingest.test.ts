@@ -1,4 +1,3 @@
-import { islandGuideHref } from '../../data/guides/island-route';
 import type { APIContext } from 'astro';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { POST } from '../../pages/api/analytics';
@@ -30,7 +29,9 @@ const destinations = {
 const products = Object.entries(destinations).flatMap(([destination_slug, slugs]) =>
 	slugs.map((slug) => ({ destination_slug, translations: [{ locale: 'es', slug, name: slug }] })),
 );
+const islandGuideHref = '/guias/isla-saona-o-isla-catalina';
 const guides = [
+	{ silo: 'general', slug: 'isla-saona-o-isla-catalina', title: 'Comparativa publicada', hasComparison: true },
 	{ silo: 'general', slug: 'cuantas-excursiones-hacer-en-punta-cana' },
 	{ silo: 'aventura', slug: 'que-ropa-llevar-a-los-buggies' },
 	{ silo: 'fiesta', slug: 'que-saber-antes-de-ir-a-coco-bongo' },
@@ -47,10 +48,19 @@ const body = (...events: object[]) => ({ session, events });
 const parse = (extra: object) => parseBatch(body(event(extra)), catalog, new Headers());
 
 describe('inventario y contrato de eventos', () => {
-	it('cubre las 46 páginas del inventario de salida, incluidas las guías y el contacto', () => {
+	it('reconoce comparadores por el bloque publicado sin depender de una URL fija', () => {
+		const inventory = buildCatalog(products, [
+			{ silo: 'general', slug: 'comparar-planes', hasComparison: true },
+			{ silo: 'general', slug: 'isla-saona-o-isla-catalina' },
+		]);
+		expect(inventory.comparisons.has('/guias/comparar-planes')).toBe(true);
+		expect(inventory.comparisons.has(islandGuideHref)).toBe(false);
+	});
+
+	it('incluye todas las guías publicadas del inventario de prueba y el contacto', () => {
 		expect(catalog.pages.size).toBe(46);
 		expect(catalog.guides.size).toBe(8);
-		expect(catalog.guides.has(islandGuideHref)).toBe(true);
+		expect(catalog.guides.get(islandGuideHref)).toBe('Comparativa publicada');
 		expect(catalog.guides.has('/guias')).toBe(false);
 		expect(catalog.pages.has(islandGuideHref)).toBe(true);
 		expect(catalog.pages.has('/guias/cuantas-excursiones-hacer-en-punta-cana')).toBe(true);
@@ -64,6 +74,22 @@ describe('inventario y contrato de eventos', () => {
 			);
 			expect(parseBatch(batch, catalog, new Headers())?.events.length, path).toBe(8);
 		}
+	});
+
+	it('retira también el comparador cuando deja de publicarse la guía de islas', () => {
+		const unpublished = buildCatalog(products, []);
+		expect(unpublished.pages.has(islandGuideHref)).toBe(false);
+		expect(unpublished.guides.size).toBe(0);
+		expect(unpublished.comparisons.has(islandGuideHref)).toBe(false);
+	});
+
+	it.each([
+		['ChatGPT.com', 'chatgpt'], ['chat.openai.com', 'chatgpt'], ['claude.ai', 'claude'],
+		['www.perplexity.ai', 'perplexity'], ['gemini.google.com', 'gemini'], ['copilot.microsoft.com', 'copilot'],
+	])('guarda %s como código compatible con reservas y eventos', (source, code) => {
+		expect(parse({ source, medium: 'organic' })?.events[0]).toMatchObject({ channel: 'ai', source: code });
+		expect(parse({ source: code })?.events[0]).toMatchObject({ channel: 'ai', source: code });
+		expect(parse({ source, medium: 'cpc' })?.events[0].channel).toBe('paid');
 	});
 
 	it('acepta los controles del catálogo, la guía de islas y los seis destinos', () => {
@@ -102,7 +128,8 @@ describe('inventario y contrato de eventos', () => {
 		{ name: 'checkout_error' }, { name: 'checkout_error', reason: 'link' }, { name: 'checkout_error', reason: 'texto libre' },
 		{ value: 10 }, { name: 'web_vital', value: -1, metric: 'CLS' }, { name: 'web_vital', value: 4e6, metric: 'INP' },
 		{ name: 'web_vital', value: 1, metric: 'FID' }, { name: 'web_vital', metric: 'LCP' },
-		{ source: 'a@example.test' }, { campaign: 'nombre y apellidos' }, { medium: 'a'.repeat(65) }, { term: 'libre' }, { content: 'contenido' },
+		{ source: 'chatgpt.com.ejemplo.net' }, { source: 'nombre.apellido' }, { source: 'https://chatgpt.com/' },
+		{ medium: 'chatgpt.com' }, { campaign: 'chatgpt.com' }, { source: 'a@example.test' }, { campaign: 'nombre y apellidos' }, { medium: 'a'.repeat(65) }, { term: 'libre' }, { content: 'contenido' },
 		{ referrer: 'https://dominio.test' }, { referrer: 'a.test/private' }, { referrer: '127.0.0.1' },
 		{ country: 'ES' }, { device: 'tablet' }, { channel: 'paid' }, { id: 'sin-uuid' },
 	])('descarta el lote completo al recibir %j', (bad) => {

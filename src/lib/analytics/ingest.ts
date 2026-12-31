@@ -1,7 +1,7 @@
 import { z } from 'astro/zod';
 import { eventNames, vitalNames, reasons, type AnalyticsEvent } from './events';
 import type { Catalog } from './catalog';
-import { acquisitionChannel } from './sources';
+import { acquisitionChannel, campaignSource } from './sources';
 import type { Device } from './report';
 
 export const campaignCode = z.string().regex(/^[a-zA-Z0-9_-]{1,64}$/);
@@ -13,7 +13,7 @@ const event = z.strictObject({
 	path,
 	tour: path.optional(),
 	referrer: z.string().max(253).regex(/^(?:[a-z0-9-]{1,63}\.)+[a-z]{2,24}$/).optional(),
-	source: campaignCode.optional(),
+	source: z.string().max(64).transform(campaignSource).pipe(campaignCode).optional(),
 	medium: campaignCode.optional(),
 	campaign: campaignCode.optional(),
 	metric: z.enum(vitalNames).optional(),

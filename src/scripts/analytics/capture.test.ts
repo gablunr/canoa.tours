@@ -1,4 +1,3 @@
-import { islandGuideHref } from '../../data/guides/island-route';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AnalyticsBatch } from '../../lib/analytics/events';
 import { startCapture } from './capture';
@@ -134,6 +133,16 @@ describe('preferencias de analítica', () => {
 });
 
 describe('captura de visitas y compra', () => {
+	it('conserva la fuente del asistente en eventos y reservas sin admitir otros códigos con puntos', () => {
+		vi.stubGlobal('location', new URL('https://canoa.tours' + path + '?utm_source=ChatGPT.com&utm_medium=claude.ai&utm_campaign=nombre.apellido'));
+		const capture = startCapture(path, allow);
+		capture.track('details_step');
+		expect(read().events[0].source).toBe('chatgpt');
+		expect(currentSession()?.utm).toEqual({ source: 'chatgpt' });
+		expect(capture.attribution()).toEqual({ analyticsSession: read().session, utm: { source: 'chatgpt' } });
+		capture.stop();
+	});
+
 	it('conserva la entrada, minimiza campaña y referente y separa una pestaña nueva', () => {
 		const initial = visit(true);
 		expect(initial.entry).toEqual({ referrer: 'google.es', source: 'social' });
@@ -191,7 +200,7 @@ describe('captura de visitas y compra', () => {
 
 	it.each([
 		['/isla-saona', 'data-trip-comparison'],
-		[islandGuideHref, 'data-island-comparison'],
+		['/guias/isla-saona-o-isla-catalina', 'data-island-comparison'],
 	])('agrupa filtros rápidos en %s sin copiar datos de controles, URLs privadas ni textos de WhatsApp', (page, comparison) => {
 		class Link {
 			constructor(public hostname: string, public pathname: string, public search: string) {}

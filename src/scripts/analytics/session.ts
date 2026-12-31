@@ -1,4 +1,5 @@
 import type { Acquisition, Campaign } from '../../lib/analytics/events';
+import { campaignSource } from '../../lib/analytics/sources';
 
 export const sessionKey = 'canoa:metrics-session';
 const idleLimit = 30 * 60 * 1000;
@@ -14,8 +15,10 @@ interface Session {
 function campaign(values: Campaign = {}) {
 	const result: Campaign = {};
 	for (const key of ['source', 'medium', 'campaign'] as const) {
-		const value = values[key];
-		if (typeof value === 'string' && validCode.test(value)) result[key] = value;
+		const raw = values[key];
+		if (typeof raw !== 'string') continue;
+		const value = key === 'source' ? campaignSource(raw) : raw;
+		if (validCode.test(value)) result[key] = value;
 	}
 	return Object.keys(result).length ? result : undefined;
 }

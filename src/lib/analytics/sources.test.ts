@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { acquisitionChannel } from './sources';
+import { acquisitionChannel, sourceName } from './sources';
 
 describe('canal de entrada', () => {
+	it('agrupa el dominio de referencia y el código UTM en la misma fuente', () => {
+		expect(sourceName('www.chatgpt.com', 'ai')).toBe(sourceName('chatgpt', 'ai'));
+		expect(sourceName('gemini.google.com', 'ai')).toBe('gemini');
+	});
+
 	it.each([
 		[{ referrer: 'google.es' }, 'search'],
 		[{ referrer: 'www.google.com.do' }, 'search'],
@@ -10,6 +15,11 @@ describe('canal de entrada', () => {
 		[{ referrer: 't.co' }, 'social'],
 		[{ referrer: 'www.youtube.com' }, 'social'],
 		[{ referrer: 'chatgpt.com' }, 'ai'],
+		[{ referrer: 'chatgpt.com.example.org' }, 'referral'],
+		[{ referrer: 'geminixgoogle.com' }, 'referral'],
+		[{ referrer: 'copilotxmicrosoft.com' }, 'referral'],
+		[{ referrer: 'blog.chatgpt.com' }, 'ai'],
+		[{ source: 'chatgpt.com', medium: 'email' }, 'email'],
 		[{ referrer: 'chat.openai.com' }, 'ai'],
 		[{ referrer: 'perplexity.ai' }, 'ai'],
 		[{ referrer: 'gemini.google.com' }, 'ai'],
