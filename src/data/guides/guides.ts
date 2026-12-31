@@ -1,3 +1,4 @@
+import { articleGuides } from './articles';
 import { guideIntentFor, guideIntents, type GuideIntent } from './intents';
 import { islandGuideDate, islandGuideSlug, islandGuideTitle, islandGuideReadingMinutes } from './island-route';
 import saona from '../../assets/images/islas/saona.jpg';
@@ -129,6 +130,10 @@ guides.unshift({
 	updatedAt: latestDate([islandGuideDate, ...tourDetails.filter((tour) => /^isla-(saona|catalina)\//.test(tour.productKey)).map((tour) => tour.updatedAt ?? islandGuideDate)]),
 	featured: !guides.some((guide) => guide.featured),
 });
+
+for (const article of articleGuides) {
+	if (!guides.some(guide => guide.slug === article.slug)) guides.push(article);
+}
 
 const guideEdition = new Date('2026-12-30T23:27:00Z');
 for (const guide of guides) {

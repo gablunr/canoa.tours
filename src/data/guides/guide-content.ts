@@ -1,3 +1,4 @@
+import { articles } from './articles';
 import { islandsContent } from './islas';
 import { islandGuideSlug } from './island-route';
 import { reviseSamana, needsSamanaUpdate } from './samana';
@@ -52,6 +53,8 @@ export const guideContents: Record<string, GuideContent> = Object.fromEntries(pu
 	}
 	return [row.slug, content];
 }));
+
+for (const article of articles) guideContents[article.slug] ??= article;
 
 guideContents[islandGuideSlug] = islandsContent(publishedPath);
 
