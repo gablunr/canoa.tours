@@ -1,6 +1,6 @@
 ---
 import { Image } from 'astro:assets';
-import type { ImageMetadata } from 'astro';
+import { articlePhotos, island, type Photo } from '../../../data/guides/article-photos';
 import macao from '../../../assets/images/tours/buggies.jpg';
 import limon from '../../../assets/images/tours/cayo-levantado-el-limon.jpg';
 import coco from '../../../assets/images/tours/coco-bongo.jpg';
@@ -18,27 +18,8 @@ interface Props {
 	index: number;
 }
 
-interface Photo {
-	src: ImageMetadata;
-	alt: string;
-	creator: string;
-	source: string;
-	license: string;
-	licenseUrl?: string;
-}
-
-function island(photo: (typeof photos)[keyof typeof photos]): Photo {
-	return {
-		src: photo.src,
-		alt: photo.alt,
-		creator: photo.author,
-		source: 'https://commons.wikimedia.org/wiki/File:' + photo.file,
-		license: 'CC ' + photo.license.replace('/', ' ').toUpperCase(),
-		licenseUrl: 'https://creativecommons.org/licenses/' + photo.license + '/',
-	};
-}
-
-const figures: Partial<Record<string, { after: number; photo: Photo; caption: string }>> = {
+const figures: Partial<Record<string, { after: number; photo: Photo; caption: string; cover?: Photo }>> = {
+	...articlePhotos,
 	[planningSlug]: {
 		after: 1,
 		photo: island(photos.saona),
@@ -78,6 +59,7 @@ const figures: Partial<Record<string, { after: number; photo: Photo; caption: st
 
 const { guide, index } = Astro.props;
 const figure = figures[guide.slug];
+const cover = figure?.cover;
 const photo = figure?.after === index ? figure.photo : undefined;
 ---
 
@@ -93,6 +75,12 @@ const photo = figure?.after === index ? figure.photo : undefined;
 				Foto de <a href={photo.source}>{photo.creator}</a>{' '}
 				{photo.licenseUrl ? <>con licencia <a href={photo.licenseUrl}>{photo.license}</a></> : 'en dominio público'}
 			</span>
+			{cover && (
+				<span class="block text-xs leading-relaxed text-muted">
+					Portada de <a href={cover.source}>{cover.creator}</a>{' '}
+					{cover.licenseUrl ? <>con licencia <a href={cover.licenseUrl}>{cover.license}</a></> : 'en dominio público'}
+				</span>
+			)}
 		</figcaption>
 	</figure>
 )}
