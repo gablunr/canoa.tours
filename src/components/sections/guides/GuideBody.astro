@@ -81,7 +81,7 @@ const actionLabel = destination ? {
 						dayPlans={guide.slug === planningSlug && index === 0}
 						checklist={index === 0 && [buggyGuideSlug, fiestaGuideSlug, 'que-llevar-a-isla-saona'].includes(guide.slug) ? section.title : undefined}
 					/>
-					{guide.slug === 'snorkel-o-buceo-en-isla-catalina' && index === 0 && <IslandReef />}
+					{['snorkel-o-buceo-en-isla-catalina', 'la-pared-o-el-acuario-snorkel-isla-catalina'].includes(guide.slug) && index === 0 && <IslandReef />}
 					<GuideFigure guide={guide} index={index} />
 					{nextQuestion?.section === index && nextGuide && <p><a href={guideHref(nextGuide)}>{nextQuestion.question}</a></p>}
 				</Fragment>
