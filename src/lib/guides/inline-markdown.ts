@@ -8,6 +8,7 @@ const isSafeHref = (href: string) => /^\/(?![/\\])/.test(href) || href.startsWit
 
 export function inlineMarkdown(text: string) {
 	return escapeHtml(fillContentTokens(text))
+		.replace(/\n/g, '<br>')
 		.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
 		.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, label: string, href: string) => (isSafeHref(href) ? `<a href="${href}">${label}</a>` : label));
 }

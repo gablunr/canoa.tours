@@ -8,6 +8,7 @@ import { departurePorts, distanceLabel } from '../tours/departure-ports';
 import { routes } from '../site/routes';
 
 export const contentTokens: Readonly<Record<string, string>> = {
+	br: '\n',
 	insurancePrice: cancellationInsurancePriceLabel,
 	noticeHours: cancellationNoticeLabel,
 	maxDateChanges: maxDateChangesLabel,
