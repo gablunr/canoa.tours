@@ -1,0 +1,89 @@
+---
+import { Image } from 'astro:assets';
+import { Plus } from '@lucide/astro';
+import { postcards } from '../../../data/guides/postcards';
+
+interface Props {
+	slug: string;
+}
+
+const { slug } = Astro.props;
+const card = postcards[slug];
+---
+
+{card && (
+	<aside aria-labelledby="postcard-question" class="postcard">
+		<Image src={card.image} alt={card.alt} loading="lazy" decoding="async" format="webp"
+			widths={[360, 560, 744, 1024, 1488].filter(width => width <= card.image.width)}
+			sizes="(min-width: 800px) 744px, (min-width: 640px) calc(100vw - 56px), calc(100vw - 32px)"
+			class="block h-auto w-full" />
+		<div class="panel">
+			<div id="postcard-question" class="font-display text-xl leading-tight font-semibold tracking-tight text-pretty text-primary sm:text-2xl">{card.question}</div>
+			<div class="mt-4 grid gap-2">
+				{card.choices.map(([label, answer]) => (
+					<details name="postcard">
+						<summary>
+							{label}
+							<Plus size={18} aria-hidden="true" />
+						</summary>
+						<div class="answer">{answer}</div>
+					</details>
+				))}
+			</div>
+		</div>
+	</aside>
+)}
+
+<style>
+	.postcard {
+		margin-block: clamp(2rem, 5vw, 3rem);
+		border-radius: clamp(1.25rem, 3vw, 1.75rem);
+		background: linear-gradient(155deg, #fff5dd, #eef9f8 82%);
+		overflow: hidden;
+		box-shadow: 0 0 0 1px #073a4814;
+	}
+	.panel {
+		padding: clamp(1rem, 3vw, 1.875rem);
+	}
+	details {
+		background: #ffffffd9;
+		border: 1px solid #073a481a;
+		border-radius: 1rem;
+	}
+	details[open] {
+		background: white;
+		border-color: #16828b80;
+	}
+	summary {
+		cursor: pointer;
+		list-style: none;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem;
+		padding: 0.875rem 1rem;
+		color: #004e5a;
+		font-size: 1rem;
+		font-weight: 600;
+		line-height: 1.35;
+		border-radius: inherit;
+	}
+	summary::-webkit-details-marker {
+		display: none;
+	}
+	summary:focus-visible {
+		outline: 2px solid #007586;
+	}
+	summary :global(svg) {
+		flex: none;
+	}
+	details[open] :global(svg) {
+		transform: rotate(45deg);
+	}
+	.answer {
+		padding: 0 1rem 1rem;
+		font-size: 1rem;
+		line-height: 1.6;
+		color: #29454c;
+	}
+</style>

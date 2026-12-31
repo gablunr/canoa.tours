@@ -1,4 +1,5 @@
 ---
+import GuidePostcard from './GuidePostcard.astro';
 import GlassAccordion from '../../ui/GlassAccordion.astro';
 import UnderlineLink from '../../ui/UnderlineLink.astro';
 import WhatsAppClosing from '../document/WhatsAppClosing.astro';
@@ -83,6 +84,7 @@ const actionLabel = destination ? {
 					/>
 					{['snorkel-o-buceo-en-isla-catalina', 'la-pared-o-el-acuario-snorkel-isla-catalina'].includes(guide.slug) && index === 0 && <IslandReef />}
 					<GuideFigure guide={guide} index={index} />
+						{index === 2 && <GuidePostcard slug={guide.slug} />}
 					{nextQuestion?.section === index && nextGuide && <p><a href={guideHref(nextGuide)}>{nextQuestion.question}</a></p>}
 				</Fragment>
 			))}
