@@ -18,7 +18,7 @@ const { destination, id, limit = 3, rail = false, class: className } = Astro.pro
 const title =
 	Astro.props.title ?? (destination.kind === 'place' ? `Guías para ir a ${destination.name}` : `Guías de ${destination.name.toLowerCase()}`);
 const guides = siloGuides(destination.id)
-	.toSorted((a, b) => Number(isGuidePublished(b.slug)) - Number(isGuidePublished(a.slug)))
+	.filter(guide => isGuidePublished(guide.slug))
 	.slice(0, limit);
 
 const listClass = !rail
@@ -42,7 +42,7 @@ const itemClass = rail && guides.length > 1 ? 'w-[82%] max-w-sm shrink-0 snap-st
 						title={guide.title}
 						description={guide.description}
 						image={guide.image}
-						badges={[isGuidePublished(guide.slug) ? guideReadingTime(guide) : 'En preparación']}
+						badges={[guideReadingTime(guide)]}
 						frameClass="h-96"
 						sizes={rail ? '36rem' : undefined}
 					/>

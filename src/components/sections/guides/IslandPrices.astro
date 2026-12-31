@@ -1,6 +1,7 @@
 ---
 import { Picture } from 'astro:assets';
-import { photos } from '../../../data/guides/island-photos';
+import saona from '../../../assets/images/islas/saona.jpg';
+import catalinaPhoto from '../../../assets/images/islas/catalina.jpg';
 import { ArrowUpRight, ChevronDown } from '@lucide/astro';
 import { pickupZones, tourDetails, tourDetailsHref } from '../../../data/tours/tours';
 import TravelerPicker from '../destination/TravelerPicker.astro';
@@ -10,8 +11,8 @@ import { compareIslands, islandRate, saonaChoices } from './island-prices';
 const choices = saonaChoices(tourDetails);
 const catalina = tourDetails.find((tour) => tour.productKey === 'isla-catalina/snorkel');
 const tours = choices.length && catalina ? [
-	{ ...choices[0], name: 'Saona', photo: photos.saona.src },
-	{ tour: catalina, name: 'Catalina', activity: 'Snorkel', photo: photos.catalina.src },
+	{ ...choices[0], name: 'Saona', photo: saona },
+	{ tour: catalina, name: 'Catalina', activity: 'Snorkel', photo: catalinaPhoto },
 ] : [];
 const saonaRates = choices.map(({ tour }) => islandRate(tour, 'Saona'));
 const catalinaRate = catalina && islandRate(catalina, 'Catalina');

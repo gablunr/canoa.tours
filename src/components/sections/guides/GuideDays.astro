@@ -1,9 +1,10 @@
 ---
 interface Props {
 	items: string[];
+	group: string;
 }
 
-const { items } = Astro.props;
+const { items, group } = Astro.props;
 const stays = [5, 7, 10];
 ---
 
@@ -12,7 +13,7 @@ const stays = [5, 7, 10];
 	<div class="choices">
 		{stays.map(days => (
 			<label>
-				<input type="radio" class="sr-only" name="stay" value={days} checked={days === 7} />
+				<input type="radio" class="sr-only" name={group} value={days} checked={days === 7} />
 				{days} días
 			</label>
 		))}

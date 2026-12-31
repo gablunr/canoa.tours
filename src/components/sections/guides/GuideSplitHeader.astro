@@ -1,0 +1,44 @@
+---
+import { Picture } from 'astro:assets';
+import { MapPin } from '@lucide/astro';
+import HeroBreadcrumb from '../../ui/HeroBreadcrumb.astro';
+import GuideByline from './GuideByline.astro';
+import { imageSource } from '../../../lib/images';
+import { remoteMediaImage } from '../../../lib/supabase/media';
+import { guideSiloTitle, type Guide } from '../../../data/guides/guides';
+
+interface Props {
+	guide: Guide;
+}
+
+const { guide } = Astro.props;
+const cover = guide.cover;
+const images = [{ src: guide.image, alt: guide.imageAlt }];
+if (cover?.src) images.push({ src: await remoteMediaImage(cover.src), alt: cover.alt ?? '' });
+const subtitle = cover?.title;
+const headline = subtitle && guide.title.endsWith(subtitle) ? guide.title.slice(0, -subtitle.length).trim() : guide.title;
+const labels = headline.replace(/[¿?]/g, '').split(' o ');
+---
+
+<header class="relative isolate -mt-14 grid min-h-[26rem] place-items-center overflow-hidden bg-primary text-white md:min-h-[32rem]">
+	{images.map((photo,i) => (<>
+		<div class:list={['absolute inset-y-0 -z-20 w-1/2', i ? 'right-0 border-l-2 border-white/70' : 'left-0']}>
+			<Picture {...imageSource(photo.src)} alt={photo.alt} widths={[480,768,1024,1440].filter(w=>w<=photo.src.width)}
+				sizes="(max-width: 760px) 620px, 50vw" formats={['avif','webp']} loading="eager" fetchpriority="high" class="h-full w-full object-cover" />
+		</div>
+		{labels.length === 2 && <span class:list={['absolute bottom-5 flex items-center gap-1 text-xs font-medium sm:bottom-7 sm:text-sm',i?'right-5 sm:right-10':'left-5 sm:left-10']}>
+			<MapPin size={15} aria-hidden="true" />{labels[i]}
+		</span>}
+	</>))}
+	<div class="absolute inset-0 -z-10 bg-linear-to-b from-primary/45 via-primary/55 to-primary/40"></div>
+	<div class="flex flex-col items-center px-4 pt-20 pb-14 text-center">
+		<HeroBreadcrumb items={[{label:'Guías',href:'/guias'},{label:guideSiloTitle(guide.silo)}]} />
+		<h1 class="mt-5 text-[clamp(2.5rem,6vw,5.25rem)] leading-none font-semibold tracking-[-0.045em] text-balance drop-shadow-lg">
+			{headline}
+			{subtitle && <span class="mt-4 block text-lg font-medium tracking-tight sm:text-2xl">{subtitle}</span>}
+		</h1>
+		<div class="mt-6 sm:mt-8">
+			<GuideByline guide={guide} />
+		</div>
+	</div>
+</header>

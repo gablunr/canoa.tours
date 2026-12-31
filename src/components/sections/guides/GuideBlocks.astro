@@ -1,22 +1,47 @@
 ---
 import GuideDays from './GuideDays.astro';
 import GuideChecklist from './GuideChecklist.astro';
+import GuidePostcard from './GuidePostcard.astro';
+import GuideFigure from './GuideFigure.astro';
+import IslandMap from './IslandMap.astro';
+import IslandReef from './IslandReef.astro';
+import IslandPrices from './IslandPrices.astro';
+import ZonaColonialWalk from './ZonaColonialWalk.astro';
 import type { GuideBlock } from '../../../data/guides/guide-content';
 
 interface Props {
 	blocks: GuideBlock[];
-	checklist?: string;
-	dayPlans?: boolean;
+	section?: string;
 }
 
-const { blocks, checklist, dayPlans } = Astro.props;
-const packingList = checklist && blocks.find(block => block.type === 'list');
+const { blocks, section = 'guia' } = Astro.props;
 ---
 
-{blocks.map((block) => {
+{blocks.map((block, i) => {
+	const id = section + '-' + i;
+	if (block.type === 'postcard') return <GuidePostcard card={block} id={'postal-' + id} />;
+	if (block.type === 'figure') {
+		if (blocks[i-1]?.type === 'figure') return null;
+		const gallery = [];
+		for (const item of blocks.slice(i)) {
+			if (item.type !== 'figure') break;
+			gallery.push(item);
+		}
+		if (gallery.length === 1) return <GuideFigure figure={block} />;
+		return <div class="gallery grid grid-cols-2 gap-3 sm:gap-5">{gallery.map(figure => <GuideFigure figure={figure} />)}</div>;
+	}
+	if (block.type === 'widget') {
+		switch (block.kind) {
+			case 'walk': return <ZonaColonialWalk />;
+			case 'map': return <IslandMap />;
+			case 'reef': return <IslandReef />;
+			case 'islands': return <IslandPrices />;
+			case 'days': return <GuideDays items={block.items ?? []} group={id} />;
+			case 'checklist': return <GuideChecklist items={block.items ?? []} title={block.title || 'Lista'} />;
+			default: return null;
+		}
+	}
 	if (block.type === 'paragraph') return <p set:html={block.html} />;
-	if (dayPlans && block.type === 'list' && block.items.length === 3 && block.items[0].startsWith('<strong>5 días</strong>')) return <GuideDays items={block.items} />;
-	if (block === packingList && checklist && block.items.length) return <GuideChecklist items={block.items} title={checklist} />;
 	if (block.type === 'list') return <ul role="list" class="list-none pl-0">{block.items.map((item) => <li set:html={item} />)}</ul>;
 	return (
 		<div class="comparison">
@@ -43,6 +68,9 @@ const packingList = checklist && blocks.find(block => block.type === 'list');
 })}
 
 <style>
+	.gallery :global(figure) { margin: 0; }
+	.gallery :global(img) { aspect-ratio: 4/5; }
+	@media(min-width: 40rem) { .gallery :global(img) { aspect-ratio: 4/3; } }
 	.comparison {
 		border: 1px solid var(--color-border);
 		border-radius: 1.25rem;

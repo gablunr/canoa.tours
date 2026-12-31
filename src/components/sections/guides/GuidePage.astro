@@ -1,11 +1,9 @@
 ---
 import Layout from '../../../layouts/Layout.astro';
-import IslandGuide from './IslandGuide.astro';
-import { islandGuideSlug } from '../../../data/guides/island-route';
+import GuideSplitHeader from './GuideSplitHeader.astro';
 import GuideHeader from './GuideHeader.astro';
 import GuideBody from './GuideBody.astro';
 import RelatedGuides from './RelatedGuides.astro';
-import UnderlineLink from '../../ui/UnderlineLink.astro';
 import { guideContent, type GuideContent } from '../../../data/guides/guide-content';
 import { guideHref, guideSiloHref, guideSiloTitle, type Guide } from '../../../data/guides/guides';
 import { guidesLink } from '../../../data/site/navigation';
@@ -52,28 +50,8 @@ import { seoImageSource } from '../../../lib/images';
 	noindex={!content || Boolean(previewContent)}
 >
 	<article data-guide>
-		{!previewContent && guide.slug === islandGuideSlug && content ? (
-			<IslandGuide guide={guide} content={content} />
-		) : (
-			<Fragment>
-				<GuideHeader guide={guide} />
-				{content ? (
-					<GuideBody guide={guide} content={content} />
-				) : (
-					<div class="px-4 pt-14 pb-24 sm:px-6 md:pt-20">
-						<div data-reveal class="mx-auto max-w-6xl rounded-3xl bg-surface p-6 text-center sm:p-8">
-							<p class="text-sm font-medium text-accent-strong">En preparación</p>
-							<p class="mt-3 text-lg leading-relaxed text-pretty text-primary">
-								Estamos escribiendo esta guía. Mientras tanto, puedes leer las demás.
-							</p>
-							<p class="mt-5">
-								<UnderlineLink href={guidesLink.href} tone="accent">Ver todas las guías de viaje</UnderlineLink>
-							</p>
-						</div>
-					</div>
-				)}
-			</Fragment>
-		)}
+		{guide.cover?.src ? <GuideSplitHeader guide={guide} /> : <GuideHeader guide={guide} />}
+		{content && <GuideBody guide={guide} content={content} />}
 	</article>
 	<RelatedGuides guide={guide} />
 	<slot name="notice" />

@@ -44,7 +44,10 @@ function visibleText({ content, heading, answer, keyFacts, rows, tableNote, faqs
 			...section.blocks.flatMap((block) => {
 				if (block.type === 'paragraph') return [plainText(block.html)];
 				if (block.type === 'list') return block.items.map(plainText);
-				return [...block.head, ...block.rows.flat().map(plainText)];
+				if (block.type === 'table') return [...block.head, ...block.rows.flat().map(plainText)];
+				if (block.type === 'figure') return [block.caption];
+				if (block.type === 'postcard') return [block.question, ...block.choices.flat()];
+				return [];
 			}),
 		]),
 		...(content.facts ?? []).map((fact) => `${fact.label} ${fact.value}`),

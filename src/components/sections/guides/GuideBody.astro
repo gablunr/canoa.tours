@@ -1,23 +1,15 @@
 ---
-import GuidePostcard from './GuidePostcard.astro';
 import GlassAccordion from '../../ui/GlassAccordion.astro';
 import UnderlineLink from '../../ui/UnderlineLink.astro';
 import WhatsAppClosing from '../document/WhatsAppClosing.astro';
-import ZonaColonialWalk from './ZonaColonialWalk.astro';
-import { zonaColonialSlug } from '../../../data/guides/zona-colonial';
-import { islandGuideSlug } from '../../../data/guides/island-route';
-import { buggyGuideSlug, planningSlug } from '../../../data/guides/planning';
-import GuideFigure from './GuideFigure.astro';
 import GuideIndex from './GuideIndex.astro';
-import IslandReef from './IslandReef.astro';
 import GuideBlocks from './GuideBlocks.astro';
 import { destinationHref, findDestination } from '../../../data/tours/destinations';
-import { isGuidePublished, type GuideContent } from '../../../data/guides/guide-content';
-import { guides, guideHref, type Guide } from '../../../data/guides/guides';
+import { inlineMarkdown } from '../../../lib/guides/inline-markdown';
+import type { GuideContent, GuideSection } from '../../../data/guides/guide-content';
+import type { Guide } from '../../../data/guides/guides';
 import { tourDetails, tourDetailsHref } from '../../../data/tours/tours';
 import { routes } from '../../../data/site/routes';
-import { fiestaGuideSlug } from '../../../data/guides/fiesta';
-import { samanaGuideSlug } from '../../../data/guides/samana';
 
 interface Props {
 	guide: Guide;
@@ -25,22 +17,6 @@ interface Props {
 }
 
 const { guide, content } = Astro.props;
-
-const islandQuestions: Partial<Record<string, string>> = {
-	[planningSlug]: '¿Merece la pena visitar Saona y Catalina en el mismo viaje?',
-	'que-llevar-a-isla-saona': '¿Qué cambia si eliges Catalina en lugar de Saona?',
-	'snorkel-o-buceo-en-isla-catalina': '¿Qué diferencia hay entre el snorkel en Catalina y un baño en la piscina natural de Saona?',
-};
-const planningQuestions: Partial<Record<string, { section: number; question: string }>> = {
-	[samanaGuideSlug]: { section: 0, question: '¿Cómo encajar un día en Samaná en una semana en Punta Cana?' },
-	[zonaColonialSlug]: { section: 2, question: '¿Cuántos días de excursión conviene reservar si vas a Santo Domingo?' },
-	[buggyGuideSlug]: { section: 1, question: '¿Con qué otras excursiones puedes combinar una mañana de buggies?' },
-	[fiestaGuideSlug]: { section: 2, question: '¿Cómo organizar las excursiones para no madrugar después de Coco Bongo?' },
-};
-const islandQuestion = islandQuestions[guide.slug];
-const nextQuestion = islandQuestion ? { section: 0, question: islandQuestion } : planningQuestions[guide.slug];
-const nextSlug = islandQuestion ? islandGuideSlug : planningSlug;
-const nextGuide = nextQuestion && isGuidePublished(nextSlug) && guides.find(candidate => candidate.slug === nextSlug);
 
 const anchorFor = (title: string) =>
 	title
@@ -51,8 +27,15 @@ const anchorFor = (title: string) =>
 		.replace(/^-|-$/g, '');
 
 const faqTitle = 'Preguntas frecuentes';
-const contents = [...content.sections.map((section) => section.title), ...(content.faqs.length > 0 ? [faqTitle] : [])];
-const entries = contents.map(title => [anchorFor(title), title]);
+const sectionAnchor = (section: GuideSection) => {
+	const anchor = section.blocks.find(block => block.type === 'widget' && block.kind === 'anchor');
+	return anchor?.type === 'widget' && anchor.title || anchorFor(section.title);
+};
+const calculator = content.sections.find(section => section.blocks.some(block => block.type === 'widget' && block.kind === 'islands'));
+const faqAnchor = guide.cover?.src ? 'preguntas' : anchorFor(faqTitle);
+const entries = content.sections.map(section => [sectionAnchor(section), section.title]);
+if (content.faqs.length) entries.push([faqAnchor, faqTitle]);
+const cover = guide.cover;
 
 const guideTour = content.tour;
 const guideTourDetails = guideTour && tourDetails.find((details) => details.destination.id === guideTour.destinationId && details.tour.slug === guideTour.tourSlug);
@@ -70,22 +53,13 @@ const actionLabel = destination ? {
 
 <div class="article-body mx-auto max-w-[50rem] px-4 pt-7 pb-8 sm:px-7 sm:pt-10">
 	<p class="font-display text-xl leading-relaxed tracking-tight text-pretty text-primary sm:text-2xl">{content.answer}</p>
-	<GuideIndex index={entries} actionHref={actionHref} actionText={destination ? 'Comparar' : 'Excursiones'} actionLabel={actionLabel} />
-	{guide.slug === zonaColonialSlug && <div class="mt-8"><ZonaColonialWalk /></div>}
+	<GuideIndex index={entries} actionHref={calculator ? '#' + sectionAnchor(calculator) : actionHref} actionText={calculator ? 'Calcular precio' : destination ? 'Comparar' : 'Excursiones'} actionLabel={calculator ? 'Calcular precio' : actionLabel} />
 	<div class="mt-10 sm:mt-14">
 		<div class="document-content">
-			{content.sections.map((section, index) => (
+			{content.sections.map(section => (
 				<Fragment>
-					<h2 id={anchorFor(section.title)}>{section.title}</h2>
-					<GuideBlocks
-						blocks={section.blocks}
-						dayPlans={guide.slug === planningSlug && index === 0}
-						checklist={index === 0 && [buggyGuideSlug, fiestaGuideSlug, 'que-llevar-a-isla-saona'].includes(guide.slug) ? section.title : undefined}
-					/>
-					{['snorkel-o-buceo-en-isla-catalina', 'la-pared-o-el-acuario-snorkel-isla-catalina'].includes(guide.slug) && index === 0 && <IslandReef />}
-					<GuideFigure guide={guide} index={index} />
-						{index === 2 && <GuidePostcard slug={guide.slug} />}
-					{nextQuestion?.section === index && nextGuide && <p><a href={guideHref(nextGuide)}>{nextQuestion.question}</a></p>}
+					<h2 id={sectionAnchor(section)}>{section.title}</h2>
+					<GuideBlocks blocks={section.blocks} section={sectionAnchor(section)} />
 				</Fragment>
 			))}
 		</div>
@@ -99,9 +73,9 @@ const actionLabel = destination ? {
 		)}
 
 		{content.faqs.length > 0 && (
-			<section aria-labelledby={anchorFor(faqTitle)} class="mt-14 border-t border-border/60 pt-14">
+			<section aria-labelledby={faqAnchor} class="mt-14 border-t border-border/60 pt-14">
 				<h2
-					id={anchorFor(faqTitle)}
+					id={faqAnchor}
 					class="scroll-mt-32 text-[1.625rem] leading-[1.2] font-medium tracking-[-0.02em] text-balance text-primary"
 				>
 					{faqTitle}
@@ -116,6 +90,15 @@ const actionLabel = destination ? {
 			</section>
 		)}
 
+		{cover?.creator && (
+			<details class="mt-8 text-sm text-secondary">
+				<summary class="cursor-pointer py-3">Créditos de portada</summary>
+				<div>{cover.source ? <a href={cover.source}>{cover.creator}</a> : cover.creator}{' '}
+					{cover.licenseUrl ? <a href={cover.licenseUrl}>{cover.license || 'Licencia'}</a> : cover.license}
+				</div>
+				{cover.secondCredit && <div set:html={inlineMarkdown(cover.secondCredit)} />}
+			</details>
+		)}
 		<WhatsAppClosing
 			title="¿Te queda alguna duda?"
 			text="Escríbenos y te ayudamos a preparar la excursión."
@@ -143,4 +126,8 @@ const actionLabel = destination ? {
 		font-size: clamp(1rem, 2vw, 1.1rem);
 		line-height: 1.75;
 	}
+	#ambas { line-height: 1.28; margin-bottom: 2rem; }
+	#ambas ~ :global(ul) { padding: 0; list-style: none; }
+	#ambas ~ :global(ul li) { border-top: 1px solid var(--color-border); padding-block: 1.25rem; }
+	#ambas ~ :global(li strong) { display: block; margin-bottom: .4rem; color: var(--color-accent-strong); }
 </style>

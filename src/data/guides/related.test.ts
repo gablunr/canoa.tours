@@ -1,56 +1,34 @@
-import { expect, it, vi } from 'vitest';
+import { expect, it } from 'vitest';
+import type { Guide } from './guides';
 import { relatedGuides } from './related';
-import { guideIntentFor } from './intents';
-import type { GuideSilo } from './guides';
 
-vi.mock('../tours/tours', () => ({ tourDetails: [] }));
-vi.mock('../tours/destinations', () => ({}));
+type Article = Pick<Guide, 'slug' | 'silo' | 'intent'> & { related?: string[] };
 
-const guide = (slug: string, silo: GuideSilo) => ({ slug, silo, intent: guideIntentFor(slug) });
-const island = guide('isla-saona-o-isla-catalina', 'general');
-const packing = guide('que-llevar-a-isla-saona', 'isla-saona');
-const reef = guide('snorkel-o-buceo-en-isla-catalina', 'isla-catalina');
-const planning = guide('cuantas-excursiones-hacer-en-punta-cana', 'general');
-const guides = [
-	island, packing, reef, planning,
-	guide('que-ropa-llevar-a-los-buggies', 'aventura'),
-	guide('que-saber-antes-de-ir-a-coco-bongo', 'fiesta'),
-	guide('como-es-un-dia-en-samana', 'samana'),
-	guide('que-ver-en-la-zona-colonial', 'santo-domingo'),
-];
+const islands: Article = { slug: 'isla-saona-o-isla-catalina', silo: 'general', intent: 'comparar' };
+const packing: Article = { slug: 'que-llevar-a-isla-saona', silo: 'isla-saona', intent: 'preparar' };
+const reef: Article = { slug: 'snorkel-o-buceo-en-isla-catalina', silo: 'isla-catalina', intent: 'comparar' };
+const port: Article = { slug: 'salidas-desde-bayahibe', silo: 'isla-saona', intent: 'planificar' };
+const hike: Article = { slug: 'preparar-el-limon', silo: 'samana', intent: 'preparar' };
+const library = [islands, packing, reef, port, hike];
 
-it('ofrece dos lecturas por guía y enlaza las ocho guías desde otros artículos', () => {
-	const incoming = new Set();
-	for (const source of guides) {
-		const recommendations = relatedGuides(source, guides);
-		expect(new Set(recommendations).size).toBe(2);
-		expect(recommendations).not.toContain(source);
-		for (const recommendation of recommendations) incoming.add(recommendation);
-	}
-	expect(incoming).toEqual(new Set(guides));
-	expect(relatedGuides(island, guides)).toEqual([packing, reef]);
+it('respeta el orden editorial publicado y limita las recomendaciones a dos', () => {
+	const source = { ...islands, related: [hike.slug, port.slug, reef.slug] };
+	expect(relatedGuides(source, library)).toEqual([hike, port]);
 });
 
-it('omite artículos retirados o repetidos y prioriza el mismo destino en guías nuevas', () => {
-	expect(relatedGuides(island, [island, reef, reef])).toEqual([reef]);
-	expect(relatedGuides(island, [island])).toEqual([]);
-	expect(relatedGuides(guide('otra', 'isla-saona'), guides)).toEqual([packing, planning]);
+it('permite cambiar las recomendaciones de una guía existente sin un mapa fijo por slug', () => {
+	expect(relatedGuides({ ...islands, related: [reef.slug, packing.slug] }, library)).toEqual([reef, packing]);
+	expect(relatedGuides({ ...islands, related: [packing.slug, reef.slug] }, library)).toEqual([packing, reef]);
 });
 
-it('conecta las diez guías nuevas con las ocho originales sin dejar lecturas aisladas', () => {
-	const library = [
-		...guides,
-		guide('saona-vip-o-first-class', 'isla-saona'),
-		guide('como-ir-a-isla-saona-desde-bayahibe', 'isla-saona'),
-		guide('la-pared-o-el-acuario-snorkel-isla-catalina', 'isla-catalina'),
-		guide('temporada-de-ballenas-en-samana', 'samana'),
-		guide('que-ver-en-los-tres-ojos-desde-punta-cana', 'santo-domingo'),
-		guide('safari-dominicano-o-buggies', 'aventura'),
-		guide('coco-bongo-vs-imagine-vs-party-boat', 'fiesta'),
-		guide('speed-boat-vs-parasailing', 'aventura'),
-		guide('excursiones-con-ninos-en-punta-cana', 'general'),
-		guide('presupuesto-excursiones-punta-cana-en-pareja', 'general'),
-	];
-	const incoming = new Set(library.flatMap(source => relatedGuides(source, library)));
-	expect(incoming).toEqual(new Set(library));
+it('completa las lecturas por destino y después por intención', () => {
+	expect(relatedGuides(packing, library)).toEqual([port, hike]);
+	expect(relatedGuides({ ...packing, related: [] }, library)).toEqual([port, hike]);
+});
+
+it('ignora referencias a la propia guía, repetidas o retiradas y completa el hueco disponible', () => {
+	const source = { ...packing, related: [packing.slug, 'borrador', reef.slug, reef.slug] };
+	expect(relatedGuides(source, library)).toEqual([reef, port]);
+	expect(relatedGuides(source, [packing, reef, reef])).toEqual([reef]);
+	expect(relatedGuides(source, [packing])).toEqual([]);
 });

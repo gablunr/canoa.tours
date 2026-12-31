@@ -1,27 +1,29 @@
 ---
 import { Image } from 'astro:assets';
 import { Plus } from '@lucide/astro';
-import { postcards } from '../../../data/guides/postcards';
+import type { PostcardBlock } from '../../../lib/guides/editorial';
+import { remoteMediaImage } from '../../../lib/supabase/media';
 
 interface Props {
-	slug: string;
+	card: PostcardBlock;
+	id: string;
 }
 
-const { slug } = Astro.props;
-const card = postcards[slug];
+const { card, id } = Astro.props;
+const image = await remoteMediaImage(card.src);
 ---
 
 {card && (
-	<aside aria-labelledby="postcard-question" class="postcard">
-		<Image src={card.image} alt={card.alt} loading="lazy" decoding="async" format="webp"
-			widths={[360, 560, 744, 1024, 1488].filter(width => width <= card.image.width)}
+	<aside aria-labelledby={id} class="postcard">
+		<Image src={image.src} width={image.width} height={image.height} alt={card.alt} loading="lazy" decoding="async" format="webp"
+			widths={[...new Set([360, 560, 744, 1024, 1488].map(width => Math.min(width, image.width)))]}
 			sizes="(min-width: 800px) 744px, (min-width: 640px) calc(100vw - 56px), calc(100vw - 32px)"
 			class="block h-auto w-full" />
 		<div class="panel">
-			<div id="postcard-question" class="font-display text-xl leading-tight font-semibold tracking-tight text-pretty text-primary sm:text-2xl">{card.question}</div>
+			<div id={id} class="font-display text-xl leading-tight font-semibold tracking-tight text-pretty text-primary sm:text-2xl">{card.question}</div>
 			<div class="mt-4 grid gap-2">
 				{card.choices.map(([label, answer]) => (
-					<details name="postcard">
+					<details name={id}>
 						<summary>
 							{label}
 							<Plus size={18} aria-hidden="true" />
