@@ -36,3 +36,21 @@ it('omite artículos retirados o repetidos y prioriza el mismo destino en guías
 	expect(relatedGuides(island, [island])).toEqual([]);
 	expect(relatedGuides(guide('otra', 'isla-saona'), guides)).toEqual([packing, planning]);
 });
+
+it('conecta las diez guías nuevas con las ocho originales sin dejar lecturas aisladas', () => {
+	const library = [
+		...guides,
+		guide('saona-vip-o-first-class', 'isla-saona'),
+		guide('como-ir-a-isla-saona-desde-bayahibe', 'isla-saona'),
+		guide('la-pared-o-el-acuario-snorkel-isla-catalina', 'isla-catalina'),
+		guide('temporada-de-ballenas-en-samana', 'samana'),
+		guide('que-ver-en-los-tres-ojos-desde-punta-cana', 'santo-domingo'),
+		guide('safari-dominicano-o-buggies', 'aventura'),
+		guide('coco-bongo-vs-imagine-vs-party-boat', 'fiesta'),
+		guide('speed-boat-vs-parasailing', 'aventura'),
+		guide('excursiones-con-ninos-en-punta-cana', 'general'),
+		guide('presupuesto-excursiones-punta-cana-en-pareja', 'general'),
+	];
+	const incoming = new Set(library.flatMap(source => relatedGuides(source, library)));
+	expect(incoming).toEqual(new Set(library));
+});
