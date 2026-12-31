@@ -1,0 +1,70 @@
+---
+import { publicMediaUrl } from '../../../lib/supabase/media';
+import { widgetNames } from '../../../lib/guides/guide-embeds';
+import { glassButton, glassButtonPrimary } from '../glass-classes';
+
+const credits = ['Enlace a la imagen', 'Autor', 'Licencia', 'Enlace a la licencia'];
+---
+<dialog aria-labelledby="embed-title" class="m-auto max-h-[90dvh] w-[min(34rem,94vw)] overflow-auto rounded-3xl bg-surface p-5 text-sm text-primary shadow-xl backdrop:bg-black/40" data-embed-dialog data-media={publicMediaUrl('')}>
+	<form class="grid gap-4">
+		<h2 id="embed-title" class="text-xl font-semibold">Foto o interactivo</h2>
+		<label>Tipo de bloque
+			<select name="block">
+				<option value="figure">Foto con pie</option>
+				<option value="postcard">Postal con respuestas</option>
+				{Object.entries(widgetNames).map(([key, name]) => <option value={key}>{name}</option>)}
+			</select>
+		</label>
+		<fieldset data-for="figure postcard cover">
+			<p data-for="cover">La primera foto se elige en la barra lateral. Añade aquí la segunda si quieres una portada doble.</p>
+			<img hidden alt="" class="h-36 w-full rounded-xl object-contain" />
+			<label>Subir foto JPG, PNG o WebP de hasta 4 MB
+				<input name="photo" type="file" accept="image/jpeg,image/png,image/webp" />
+			</label>
+			<label>O usar una ruta de la biblioteca de medios<input name="src" placeholder="guides/…/playa.webp" /></label>
+			<label>Texto alternativo<input name="alt" maxlength="300" /></label>
+		</fieldset>
+		<fieldset data-for="figure">
+			<label>Pie de foto<textarea rows="2" name="caption" maxlength="1000"></textarea></label>
+		</fieldset>
+		<fieldset data-for="figure cover">
+			{['source', 'creator', 'license', 'licenseUrl'].map((name, i) => <label>{credits[i]} (opcional)<input type={i === 0 || i === 3 ? 'url' : 'text'} name={name} /></label>)}
+		</fieldset>
+		<fieldset data-for="postcard">
+			<label>Pregunta<input name="question" maxlength="300" /></label>
+			<p>Escribe de dos a ocho opciones con su respuesta al pulsar.</p>
+			{Array.from({ length: 8 }, (_, i) => (
+				<div class="grid gap-1">
+					<label>Opción {i + 1}<input name={`choice${i}`} maxlength="200" /></label>
+					<label>Respuesta {i + 1}<textarea name={`response${i}`} rows="2" maxlength="1000"></textarea></label>
+				</div>
+			))}
+		</fieldset>
+		<fieldset data-for={Object.keys(widgetNames).join(' ')}>
+			<p data-for="anchor">Escribe en el título el identificador de sección sin #, por ejemplo, mejores-playas.</p>
+			<label>Título o subtítulo de portada (opcional)<input name="heading" maxlength="500" /></label>
+			<label data-for="related days checklist">Elementos, uno por línea
+				<span data-for="days">Escribe tres planes para estancias de 5, 7 y 10 días, en ese orden.</span>
+				<span data-for="related">Usa la última parte de cada dirección, sin barras.</span>
+				<textarea name="items" rows="5"></textarea>
+			</label>
+		</fieldset>
+		<fieldset data-for="cover">
+			<label>Título para buscadores<input name="seoTitle" /></label>
+			<label>Marca en el título<select name="brandTitle"><option value="">Automática</option><option value="brand">Con marca</option><option value="plain">Sin marca</option></select></label>
+			<label>Crédito de la segunda imagen en Markdown<input name="secondCredit" maxlength="1500" /></label>
+		</fieldset>
+		<div class="sticky bottom-0 grid gap-2 bg-surface py-2">
+			<p role="alert" class="text-error" hidden></p>
+			<div class="flex justify-end gap-2">
+				<button type="button" class={glassButton}>Cancelar</button>
+				<button type="submit" class={glassButtonPrimary}>Insertar</button>
+			</div>
+		</div>
+	</form>
+</dialog>
+<style>
+	fieldset:not([hidden]), label:not([hidden]) { display: grid; gap: .5rem; min-width: 0; }
+	:is(input, textarea, select) { width: 100%; min-width: 0; padding: .5rem .75rem; background: var(--color-background); border-radius: .75rem; border: 1px solid var(--color-border); }
+	label span, fieldset p { font-size: .8rem; color: var(--color-muted); }
+</style>

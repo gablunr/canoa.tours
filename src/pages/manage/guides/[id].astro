@@ -1,6 +1,7 @@
 ---
 import ManageLayout from '../../../layouts/ManageLayout.astro';
 import ConfirmDialog from '../../../components/manage/ConfirmDialog.astro';
+import GuideEmbedDialog from '../../../components/manage/guides/GuideEmbedDialog.astro';
 import GuideEditorToolbar from '../../../components/manage/guides/GuideEditorToolbar.astro';
 import GuideMarkdownCard from '../../../components/manage/guides/GuideMarkdownCard.astro';
 import GuideSidebar from '../../../components/manage/guides/GuideSidebar.astro';
@@ -45,6 +46,7 @@ const listHref = `/manage/guides?status=${guide.status}`;
 			<GuideSidebar guide={guide} products={products} />
 		</form>
 
+		<GuideEmbedDialog />
 		<ConfirmDialog
 			name="unpublish"
 			title="¿Pasar a borrador?"

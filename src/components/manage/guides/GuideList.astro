@@ -62,12 +62,12 @@ const chip = 'inline-flex h-6 items-center gap-1 rounded-full px-2.5 text-xs fon
 					)}
 				</div>
 				<h2 class="col-span-full row-start-2 sm:mt-1.5 sm:line-clamp-2 text-[15px] leading-snug font-semibold tracking-[-0.02em] text-pretty text-primary sm:text-base">
-					<a href={guide.readOnly ? guide.path : `/manage/guides/${guide.id}`} class="outline-none after:absolute after:inset-0 after:rounded-[1.5rem]" data-guide-link>
+					<a href={`/manage/guides/${guide.id}`} class="outline-none after:absolute after:inset-0 after:rounded-[1.5rem]" data-guide-link>
 						{guide.title}
 					</a>
 				</h2>
 				<p class="col-span-full row-start-3 -mt-1 text-xs text-muted sm:mt-1">
-					{guide.readOnly ? 'Guía especial de solo lectura' : activityLabel(guide)}
+					{activityLabel(guide)}
 					{guide.readingMinutes && <span class="max-sm:hidden">, {guide.readingMinutes} min de lectura</span>}
 				</p>
 			</div>
@@ -77,23 +77,21 @@ const chip = 'inline-flex h-6 items-center gap-1 rounded-full px-2.5 text-xs fon
 					href={guide.path}
 					target="_blank"
 					rel="noopener"
-					class:list={[glassCircle, 'relative z-10 col-start-3 row-start-1 shrink-0', !guide.readOnly && 'max-sm:hidden']}
+					class:list={[glassCircle, 'relative z-10 col-start-3 row-start-1 shrink-0 max-sm:hidden']}
 					aria-label={`Ver «${guide.title}» en la web`}
 					title="Ver en la web"
 				>
 					<ExternalLink size={15} stroke-width={1.75} aria-hidden="true" />
 				</a>
 			)}
-			{!guide.readOnly && (
-				<a
-					href={`/manage/guides/${guide.id}`}
-					class:list={[glassCircle, 'relative z-10 col-start-3 row-start-1 shrink-0 group-hover:bg-ink-200/90 group-hover:text-primary']}
-					aria-label={`Editar «${guide.title}»`}
-					title="Editar"
-				>
-					<Pencil size={15} stroke-width={1.75} aria-hidden="true" />
-				</a>
-			)}
+			<a
+				href={`/manage/guides/${guide.id}`}
+				class:list={[glassCircle, 'relative z-10 col-start-3 row-start-1 shrink-0 group-hover:bg-ink-200/90 group-hover:text-primary']}
+				aria-label={`Editar «${guide.title}»`}
+				title="Editar"
+			>
+				<Pencil size={15} stroke-width={1.75} aria-hidden="true" />
+			</a>
 		</li>
 	))}
 </ul>

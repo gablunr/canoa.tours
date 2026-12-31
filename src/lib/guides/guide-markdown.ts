@@ -1,3 +1,4 @@
+import { embedMarkdown, parseEmbed } from './guide-embeds';
 import type { QuestionAndAnswer } from '../seo/structured-data';
 import type { StoredGuideBlock, StoredGuideSection } from './render-guide-content';
 
@@ -39,6 +40,11 @@ const comparable = (text: string) =>
 const isFaqHeading = (title: string) => comparable(title) === comparable(faqHeading);
 
 const headingPattern = /^(#{1,6})\s+(.*?)\s*#*$/;
+export function canInsertEmbed(before: string) {
+	const last = before.split('\n').reverse().map(line => headingPattern.exec(line.trim())).find(match => match?.[1] === '##');
+	return Boolean(last && !isFaqHeading(last[2]));
+}
+
 const listItemPattern = /^[-*•]\s+(.*)$/;
 const tableSeparatorPattern = /^\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?$/;
 
@@ -51,7 +57,19 @@ const tableCells = (line: string) =>
 
 const tableRow = (cells: string[]) => `| ${cells.join(' | ')} |`;
 
+export function blockTexts(block: StoredGuideBlock): string[] {
+	switch (block.type) {
+		case 'paragraph': return [block.text];
+		case 'list': return block.items;
+		case 'table': return [...block.head, ...block.rows.flat()];
+		case 'figure': return [block.caption, block.creator ?? '', block.license ?? ''];
+		case 'postcard': return [block.question, ...block.choices.flat()];
+		case 'widget': return [block.title ?? '', block.secondCredit ?? '', block.seoTitle ?? '', ...(block.items ?? [])];
+	}
+}
+
 function blockMarkdown(block: StoredGuideBlock) {
+	if (block.type === 'figure' || block.type === 'postcard' || block.type === 'widget') return embedMarkdown(block);
 	if (block.type === 'paragraph') return block.text;
 	if (block.type === 'list') return block.items.map((item) => `- ${item}`).join('\n');
 	return [tableRow(block.head), tableRow(block.head.map(() => '---')), ...block.rows.map(tableRow)].join('\n');
@@ -153,6 +171,15 @@ export function parseGuideMarkdown(markdown: string): { content: GuideMarkdownCo
 
 			if (!line) {
 				flush();
+				return;
+			}
+
+			if (line.startsWith('::')) {
+				flush();
+				const embed = parseEmbed(line);
+				if (!embed) report(lineNumber, 'Revisa el bloque de foto, postal o interactivo. Debe ocupar una sola línea y tener todos los campos válidos.');
+				else if (area !== 'section') report(lineNumber, 'Inserta el bloque dentro de una sección, después de un título ## y antes de las preguntas frecuentes.');
+				else addBlock(embed, lineNumber);
 				return;
 			}
 

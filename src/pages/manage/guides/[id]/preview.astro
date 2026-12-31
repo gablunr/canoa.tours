@@ -4,6 +4,7 @@ import GuidePage from '../../../../components/sections/guides/GuidePage.astro';
 import { loadEditableGuide, previewGuide } from '../../../../components/manage/guides/guide-data';
 import { glassButtonPrimary, glassGroup } from '../../../../components/manage/glass-classes';
 import { canOpenSection } from '../../../../data/manage/sections';
+import { editorialSettings } from '../../../../lib/guides/editorial';
 import { renderGuideContent } from '../../../../lib/guides/render-guide-content';
 
 export const prerender = false;
@@ -13,7 +14,7 @@ if (!canOpenSection(Astro.locals.staffRole, 'guides')) return new Response(null,
 const editable = await loadEditableGuide(Astro.locals.supabase, Astro.params.id);
 if (!editable) return new Response(null, { status: 404, statusText: 'Not Found' });
 
-const guide = await previewGuide(editable);
+const guide = { ...await previewGuide(editable), ...editorialSettings(editable.sections) };
 const content = renderGuideContent({
 	answer: editable.answer,
 	sections: editable.sections,

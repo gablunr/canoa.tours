@@ -1,7 +1,11 @@
+import { guideEmbed } from '../lib/guides/guide-embeds';
+import { blockTexts } from '../lib/guides/guide-markdown';
 import { guideIntents } from '../data/guides/intents';
-import { islandGuideSlug } from '../data/guides/island-route';
+import { tourDetails, durationLabel, pickupSummary, tourDetailsHref } from '../data/tours/tours';
+import { createCatalogTokens, unknownCatalogTokens } from '../lib/guides/catalog-tokens';
 import { ActionError, defineAction } from 'astro:actions';
 import { z } from 'astro/zod';
+import sharp from 'sharp';
 import { unknownContentTokens } from '../data/guides/content-tokens';
 import { destinationDefinitions } from '../data/tours/destination-definitions';
 import { triggerRebuild } from '../lib/deploy-hook';
@@ -31,12 +35,32 @@ const silo = z.string().refine((value) => siloIds.includes(value), 'Elige un des
 const intent = z.string().refine((value) => guideIntents.some(({ id }) => id === value), 'Elige una intención de búsqueda.');
 
 const block = z.union([
+	guideEmbed,
 	z.object({ type: z.literal('paragraph'), text: text(1, 4000) }),
 	z.object({ type: z.literal('list'), items: z.array(text(1, 500)).min(1).max(30) }),
 	z
 		.object({ type: z.literal('table'), head: z.array(z.string().trim().max(80)).min(2).max(6), rows: z.array(z.array(z.string().trim().max(300))).min(1).max(40) })
 		.refine((table) => table.rows.every((row) => row.length === table.head.length), 'Cada fila de la tabla necesita una celda por columna.'),
 ]);
+
+const imageFile = z.instanceof(File)
+	.refine(file => file.size > 0 && file.size <= maxImageBytes, 'Elige una imagen de hasta 4 MB.')
+	.refine(file => Object.hasOwn(imageExtensions, file.type), 'Usa una imagen JPG, PNG o WebP.');
+
+async function uploadImage(id: string, image: File) {
+	const buffer = Buffer.from(await image.arrayBuffer());
+	const metadata = await sharp(buffer).metadata().catch(() => null);
+	if (!metadata?.width || !metadata.height || image.type !== `image/${metadata.format}`) {
+		throw new ActionError({ code: 'BAD_REQUEST', message: 'No pudimos leer la foto. Usa una imagen JPG, PNG o WebP válida.' });
+	}
+	const path = `guides/${id}/${crypto.randomUUID()}.${imageExtensions[image.type]}`;
+	const { error } = await supabaseAdmin.storage.from('media').upload(path, buffer, { contentType: image.type, upsert: false });
+	if (error) {
+		console.error('guide image upload failed', error);
+		throw new ActionError({ code: 'BAD_REQUEST', message: 'No pudimos subir la imagen. Prueba de nuevo.' });
+	}
+	return path;
+}
 
 const section = z.object({ title: text(2, 120), blocks: z.array(block).min(1).max(40) });
 const faq = z.object({ question: text(5, 200), answer: text(5, 2000) });
@@ -79,7 +103,6 @@ function failWithDbError(error: { code?: string } | null, fallback = 'No se pudo
 }
 
 async function assertRouteIsFree(guideSilo: string, guideSlug: string) {
-	if (guideSlug === islandGuideSlug) throw new ActionError({ code: 'CONFLICT', message: 'Esa dirección ya la usa la guía de Saona y Catalina. Elige otra.' });
 	const destination = destinationDefinitions.find((candidate) => candidate.id === guideSilo);
 	if (!destination) return;
 	const { data, error } = await supabaseAdmin
@@ -107,18 +130,15 @@ function guideTexts(fields: GuideFields) {
 		fields.tourNote,
 		...fields.sections.flatMap((guideSection) => [
 			guideSection.title,
-			...guideSection.blocks.flatMap((guideBlock) => {
-				if (guideBlock.type === 'paragraph') return [guideBlock.text];
-				if (guideBlock.type === 'list') return guideBlock.items;
-				return [...guideBlock.head, ...guideBlock.rows.flat()];
-			}),
+			...guideSection.blocks.flatMap(blockTexts),
 		]),
 		...fields.faqs.flatMap((entry) => [entry.question, entry.answer]),
 	];
 }
 
 function assertKnownTokens(fields: GuideFields) {
-	const unknown = [...new Set(guideTexts(fields).flatMap(unknownContentTokens))];
+	const catalog = createCatalogTokens(tourDetails, { durationLabel, pickupSummary, tourDetailsHref });
+	const unknown = [...new Set(guideTexts(fields).flatMap(text => [...unknownContentTokens(text), ...unknownCatalogTokens(text, catalog)]))];
 	if (unknown.length > 0) {
 		throw new ActionError({ code: 'BAD_REQUEST', message: `No existen estos marcadores: ${unknown.map((name) => `{{${name}}}`).join(', ')}.` });
 	}
@@ -225,28 +245,28 @@ export const guides = {
 		},
 	}),
 
+	uploadBlockImage: defineAction({
+		accept: 'form',
+		input: z.object({ id: z.uuid(), image: imageFile }),
+		handler: async ({ id, image }, context) => {
+			requireStaff(context, guideEditors);
+			await loadGuide(id);
+			return { imagePath: await uploadImage(id, image) };
+		},
+	}),
+
 	setImage: defineAction({
 		accept: 'form',
 		input: z.object({
 			id: z.uuid(),
-			image: z
-				.instanceof(File)
-				.refine((file) => file.size > 0, 'Elige una imagen.')
-				.refine((file) => file.size <= maxImageBytes, 'La imagen no puede pasar de 4 MB.')
-				.refine((file) => file.type in imageExtensions, 'Usa una imagen JPG, PNG o WebP.'),
+			image: imageFile,
 			imageAlt: text(5, 200),
 		}),
 		handler: async ({ id, image, imageAlt }, context) => {
 			const { userId } = requireStaff(context, guideEditors);
 			const current = await loadGuide(id);
 
-			const storagePath = `guides/${id}/${Date.now()}.${imageExtensions[image.type]}`;
-			const { error: uploadError } = await supabaseAdmin.storage.from('media').upload(storagePath, image, { contentType: image.type, upsert: false });
-			if (uploadError) {
-				console.error('guide image upload failed', uploadError);
-				throw new ActionError({ code: 'BAD_REQUEST', message: 'No pudimos subir la imagen. Prueba de nuevo.' });
-			}
-
+			const storagePath = await uploadImage(id, image);
 			const { error } = await supabaseAdmin.from('guides').update({ image_path: storagePath, image_alt: imageAlt }).eq('id', id);
 			if (error) {
 				await removeImage(storagePath);

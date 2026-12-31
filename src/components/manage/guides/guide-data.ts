@@ -1,7 +1,4 @@
-import { getImage } from 'astro:assets';
-import saona from '../../../assets/images/islas/saona.jpg';
-import { guideIntentFor, guideIntents, guideSearchKey, type GuideIntent } from '../../../data/guides/intents';
-import { islandGuideDate, islandGuideHref, islandGuideReadingMinutes, islandGuideSlug, islandGuideTitle } from '../../../data/guides/island-route';
+import { guideIntentFor, guideIntents, type GuideIntent } from '../../../data/guides/intents';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import palmBeachImage from '../../../assets/images/home/caribbean-palm-beach.jpg';
 import type { Guide, GuideSilo } from '../../../data/guides/guides';
@@ -24,7 +21,6 @@ export interface GuideListItem {
 	path: string;
 	siloLabel: string;
 	intent: GuideIntent;
-	readOnly?: boolean;
 	imageUrl: string | null;
 	featured: boolean;
 	readingMinutes: number | null;
@@ -87,8 +83,6 @@ const titleOrSlugMatches = (term: string) => {
 	return `title.imatch."${pattern}",slug.imatch."${pattern}"`;
 };
 
-const matchesIslandGuide = (term: string) => [islandGuideSlug, islandGuideTitle].some((value) => guideSearchKey(value).includes(guideSearchKey(term)));
-
 export async function loadGuideCounts(supabase: Supabase, query: string): Promise<Record<GuideStatus, number>> {
 	const term = searchTerm(query);
 	const countFor = async (status: GuideStatus) => {
@@ -99,14 +93,11 @@ export async function loadGuideCounts(supabase: Supabase, query: string): Promis
 		return count ?? 0;
 	};
 	const [draft, published] = await Promise.all([countFor('draft'), countFor('published')]);
-	return { draft, published: published + Number(matchesIslandGuide(term)) };
+	return { draft, published };
 }
 
 export async function loadGuideList(supabase: Supabase, status: GuideStatus, query: string, rangeStart: number, pageSize: number): Promise<GuideListItem[]> {
 	const term = searchTerm(query);
-	const includeIslandGuide = status === 'published' && matchesIslandGuide(term);
-	const offset = Number(includeIslandGuide);
-	const firstPage = includeIslandGuide && rangeStart === 0;
 	const columns = 'id, status, title, slug, silo, image_path, featured, reading_minutes, updated_at, published_at';
 	const loadRows = (legacy = false) => {
 		const guides = supabase.from('guides');
@@ -115,12 +106,12 @@ export async function loadGuideList(supabase: Supabase, status: GuideStatus, que
 			.eq('status', status);
 		if (term) request = request.or(titleOrSlugMatches(term));
 		return request.order(status === 'published' ? 'published_at' : 'updated_at', { ascending: false })
-			.range(Math.max(0, rangeStart - offset), rangeStart + pageSize - 1 - offset);
+			.range(rangeStart, rangeStart + pageSize - 1);
 	};
 	const result = await loadRows();
 	const { data, error } = result.error?.code === '42703' || result.error?.code === 'PGRST204' ? await loadRows(true) : result;
 	if (error) throw error;
-	const items = data.map<GuideListItem>((row) => {
+	return data.map<GuideListItem>((row) => {
 		const intent = 'search_intent' in row && typeof row.search_intent === 'string' ? row.search_intent : null;
 		return {
 			id: row.id,
@@ -130,37 +121,12 @@ export async function loadGuideList(supabase: Supabase, status: GuideStatus, que
 			siloLabel: guideSiloLabel(row.silo),
 			intent: guideIntentFor(row.slug, intent),
 			imageUrl: row.image_path ? publicMediaUrl(row.image_path) : null,
-			featured: Boolean(intent && row.featured),
+			featured: row.featured,
 			readingMinutes: row.reading_minutes,
 			updatedAt: row.updated_at,
 			publishedAt: row.published_at,
 		};
 	});
-	if (firstPage) {
-		const image = await getImage({ src: saona, width: 256, format: 'webp' });
-		let featured = !items.some((guide) => guide.featured);
-		if (!result.error && featured && (term || items.length === pageSize - 1)) {
-			const { count, error } = await supabase.from('guides').select('id', { count: 'exact', head: true })
-				.eq('locale', 'es').eq('status', 'published').eq('featured', true).not('search_intent', 'is', null);
-			if (error) throw error;
-			featured = count === 0;
-		}
-		items.unshift({
-			id: islandGuideSlug,
-			status: 'published',
-			title: islandGuideTitle,
-			path: islandGuideHref,
-			siloLabel: guideSiloLabel('general'),
-			intent: guideIntentFor(islandGuideSlug),
-			readOnly: true,
-			imageUrl: image.src,
-			featured,
-			readingMinutes: islandGuideReadingMinutes,
-			updatedAt: islandGuideDate.toISOString(),
-			publishedAt: islandGuideDate.toISOString(),
-		});
-	}
-	return items;
 }
 
 export async function loadEditableGuide(supabase: Supabase, id: string | undefined): Promise<EditableGuide | null> {
@@ -186,7 +152,7 @@ export async function loadEditableGuide(supabase: Supabase, id: string | undefin
 		imageUrl: data.image_path ? publicMediaUrl(data.image_path) : null,
 		imageAlt: data.image_alt ?? '',
 		readingMinutes: data.reading_minutes,
-		featured: Boolean(data.search_intent && data.featured),
+		featured: data.featured,
 		answer: data.answer ?? '',
 		sections: storedArray<StoredGuideSection>(data.sections),
 		faqs: storedArray<QuestionAndAnswer>(data.faqs),

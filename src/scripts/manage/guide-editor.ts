@@ -1,5 +1,6 @@
+import { initGuideEmbeds } from './guide-embeds';
 import { actions } from 'astro:actions';
-import { faqHeading, parseGuideMarkdown, type GuideMarkdownContent, type GuideMarkdownIssue } from '../../lib/guides/guide-markdown';
+import { blockTexts, faqHeading, parseGuideMarkdown, type GuideMarkdownContent, type GuideMarkdownIssue } from '../../lib/guides/guide-markdown';
 import { wireCharacterCounters } from '../ui/character-counter';
 import { initConfirmDialogs } from './confirm-dialogs';
 import { createEditorSession, type SaveResult } from './editor-session';
@@ -20,11 +21,7 @@ function readingMinutes(title: string, description: string, tourNote: string, co
 		content.answer,
 		...content.sections.flatMap((section) => [
 			section.title,
-			...section.blocks.flatMap((block) => {
-				if (block.type === 'paragraph') return [block.text];
-				if (block.type === 'list') return block.items;
-				return [...block.head, ...block.rows.flat()];
-			}),
+			...section.blocks.flatMap(blockTexts),
 		]),
 		...content.faqs.flatMap((faq) => [faq.question, faq.answer]),
 	];
@@ -387,6 +384,7 @@ export function initGuideEditor(root: HTMLElement) {
 		});
 	});
 
+	initGuideEmbeds(root, markdownInput, guideId, insertText);
 	initImageUpload(root, guideId, isPublished);
 	syncTourNote();
 	refreshFromBody();
