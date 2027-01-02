@@ -56,6 +56,10 @@ const fieldLabel = 'flex items-baseline justify-between gap-3 text-sm font-mediu
 			<span data-hotel-zone-text></span>
 		</p>
 		<p id={errorId} data-field-error class="mt-2 text-xs text-error" hidden></p>
+		<div data-pickup-feedback hidden class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-secondary">
+			<p data-pickup-status role="status"></p>
+			<button data-pickup-retry type="button" class="cursor-pointer font-medium text-accent-strong underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-accent">Reintentar</button>
+		</div>
 	</div>
 
 	<input type="hidden" name="hotelId" />

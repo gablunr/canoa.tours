@@ -130,10 +130,8 @@ const glassControl =
 		data-deposit-value={details.deposit}
 		data-insurance-price={bookingPolicy.cancellationInsurancePrice}
 	>
-		<div data-booking-unavailable data-nosnippet hidden class="grid gap-3">
-			<p class="text-[15px] leading-relaxed text-secondary">La reserva online no está disponible para esta excursión.</p>
-			<Button href={supportHref} variant="outline" size="lg" class="w-full">{supportLabel}</Button>
-		</div>
+		<p data-booking-unavailable data-nosnippet hidden tabindex="-1" role="status" class="text-[15px] leading-relaxed text-secondary"></p>
+		<Button data-booking-contact hidden href={supportHref} variant="outline" size="lg" class="w-full">{supportLabel}</Button>
 
 		<section data-step-panel="1" aria-labelledby="booking-step-1-title" class="grid grid-cols-[minmax(0,1fr)] gap-5">
 			<h3 id="booking-step-1-title" tabindex="-1" class={stepTitle}>Paso 1 de 3</h3>

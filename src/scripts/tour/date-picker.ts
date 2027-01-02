@@ -78,6 +78,7 @@ export function initDatePicker(root: HTMLElement, options: DatePickerOptions): D
 	const nextButton = part<HTMLButtonElement>(root, '[data-month-step="1"]');
 	const monthLabel = part<HTMLElement>(root, '[data-month-label]');
 	const grid = part<HTMLElement>(root, '[data-month-grid]');
+	const gridLabels = root.querySelectorAll<HTMLElement>('[data-date-weekdays], [data-date-legend]');
 	const status = part<HTMLElement>(root, '[data-date-status]');
 	const retryButton = part<HTMLButtonElement>(root, '[data-date-retry]');
 	const note = part<HTMLElement>(root, '[data-date-note]');
@@ -106,6 +107,7 @@ export function initDatePicker(root: HTMLElement, options: DatePickerOptions): D
 	}
 
 	function setStatus(text: string, canRetry: boolean) {
+		for (const label of gridLabels) label.hidden = !grid.childElementCount;
 		status.textContent = text;
 		status.hidden = !text;
 		retryButton.hidden = !canRetry;
@@ -209,7 +211,8 @@ export function initDatePicker(root: HTMLElement, options: DatePickerOptions): D
 		grid.removeAttribute('aria-busy');
 
 		const enabled = enabledDayButtons();
-		setStatus(enabled.length === 0 ? 'No quedan salidas este mes.' : '', false);
+		const alternative = month < options.maxMonth ? 'Consulta el mes siguiente.' : 'Consulta otro mes.';
+		setStatus(enabled.length === 0 ? `No quedan salidas este mes. ${alternative}` : '', false);
 		setRovingDay(activeDayButton());
 		if (selectedDate && monthOf(selectedDate) === month) updateNote();
 

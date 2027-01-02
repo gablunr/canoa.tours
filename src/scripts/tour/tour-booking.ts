@@ -39,6 +39,8 @@ const continueLabel = 'Continuar al pago';
 const continueBusyLabel = 'Preparando el pago…';
 const confirmBusyLabel = 'Procesando el pago…';
 const connectionMessage = 'No hemos podido conectar. Revisa tu conexión e inténtalo de nuevo.';
+const productUnavailable = (error: { code: string; message: string }) =>
+	error.code === 'NOT_FOUND' && error.message === bookingErrorMessage('product_not_available');
 
 export function initTourBooking(form: HTMLFormElement) {
 	const data = form.dataset;
@@ -62,6 +64,10 @@ export function initTourBooking(form: HTMLFormElement) {
 	if (!stepOne || !stepTwo || !stepThree || !paymentContainer || !dateRoot || !hotelRoot || !phoneRoot) return;
 
 	const unavailable = form.querySelector<HTMLElement>('[data-booking-unavailable]');
+	const bookingContact = form.querySelector<HTMLElement>('[data-booking-contact]');
+	const pickupFeedback = hotelRoot.querySelector<HTMLElement>('[data-pickup-feedback]');
+	const pickupStatus = hotelRoot.querySelector<HTMLElement>('[data-pickup-status]');
+	const pickupRetry = hotelRoot.querySelector<HTMLButtonElement>('[data-pickup-retry]');
 	const summaries = Array.from(form.querySelectorAll<HTMLElement>('[data-booking-summary]'));
 	const continueButton = form.querySelector<HTMLButtonElement>('[data-continue-payment]');
 	const paymentChoice = form.querySelector<HTMLElement>('[data-payment-choice]');
@@ -129,12 +135,20 @@ export function initTourBooking(form: HTMLFormElement) {
 	}, { rootMargin: '600px' });
 
 	function showUnavailable() {
+		if (!ready || !unavailable) return;
+		ready = false;
+		const moveFocus = form.contains(document.activeElement);
 		quotes.cancel();
 		teardownPayment();
 		stepOne!.hidden = true;
 		stepTwo!.hidden = true;
 		stepThree!.hidden = true;
-		if (unavailable) unavailable.hidden = false;
+		unavailable.hidden = false;
+		unavailable.textContent = bookingErrorMessage('product_not_available');
+		if (bookingContact) bookingContact.hidden = false;
+		const barLabel = document.querySelector('[data-booking-bar-label]');
+		if (barLabel) barLabel.textContent = 'Consultar';
+		if (moveFocus) unavailable.focus();
 	}
 
 	function showError(message: string | null) {
@@ -150,7 +164,7 @@ export function initTourBooking(form: HTMLFormElement) {
 		});
 		if (error) {
 			bookingStep('checkout_error', 'availability');
-			if (error.code === 'NOT_FOUND') showUnavailable();
+			if (productUnavailable(error)) showUnavailable();
 			throw error;
 		}
 		return result.days;
@@ -193,20 +207,32 @@ export function initTourBooking(form: HTMLFormElement) {
 		remember(minMonth, range);
 		remember(nextMonth, range);
 
-		actions.bookings
-			.pickupOptions({ productKey })
-			.then(({ data: options, error }) => {
-				if (options) {
-					hotelPicker.setOptions(options);
-					lastKey = null;
-					update();
-				} else {
-					bookingStep('checkout_error', 'pickup');
-					if (error?.code === 'NOT_FOUND') showUnavailable();
-				}
-			})
-			.catch(() => bookingStep('checkout_error', 'pickup'));
+		void loadPickupOptions();
 	}
+
+	async function loadPickupOptions() {
+		if (pickupRetry) pickupRetry.disabled = true;
+		if (pickupStatus) pickupStatus.textContent = 'Cargando hoteles…';
+		const result = await actions.bookings.pickupOptions({ productKey }).catch(() => null);
+		if (!ready) return;
+		if (pickupRetry) pickupRetry.disabled = false;
+		if (result?.data) {
+			hotelPicker.setOptions(result.data);
+			if (pickupFeedback) pickupFeedback.hidden = true;
+			lastKey = null;
+			update();
+			return;
+		}
+		bookingStep('checkout_error', 'pickup');
+		if (result?.error && productUnavailable(result.error)) {
+			showUnavailable();
+			return;
+		}
+		if (pickupFeedback) pickupFeedback.hidden = false;
+		if (pickupStatus) pickupStatus.textContent = 'No pudimos cargar los hoteles. Puedes escribir el tuyo a mano.';
+	}
+
+	pickupRetry?.addEventListener('click', () => void loadPickupOptions());
 
 	const datePicker = initDatePicker(dateRoot, {
 		minMonth,
@@ -334,7 +360,7 @@ export function initTourBooking(form: HTMLFormElement) {
 
 		if (outcome.kind === 'network') bookingStep('checkout_error', 'quote');
 		if (outcome.kind === 'error') {
-			if (outcome.code === 'NOT_FOUND') {
+			if (productUnavailable(outcome)) {
 				showUnavailable();
 				return;
 			}
@@ -386,6 +412,7 @@ export function initTourBooking(form: HTMLFormElement) {
 	}
 
 	function showStep(next: 1 | 2 | 3, moveFocus = true) {
+		if (!ready) return;
 		step = next;
 		stepOne!.hidden = next !== 1;
 		stepTwo!.hidden = next !== 2;
@@ -586,7 +613,7 @@ export function initTourBooking(form: HTMLFormElement) {
 			return;
 		}
 
-		if (error.code === 'NOT_FOUND') {
+		if (productUnavailable(error)) {
 			showUnavailable();
 			return;
 		}
@@ -638,6 +665,7 @@ export function initTourBooking(form: HTMLFormElement) {
 
 		submitting = false;
 		setContinueBusy(false);
+		if (!ready) return;
 		if (result?.data) {
 			openPayment(result.data.amount, result.data.clientSecret, option);
 			return;
@@ -686,7 +714,7 @@ export function initTourBooking(form: HTMLFormElement) {
 			return;
 		}
 
-		if (outcome.kind === 'error' && outcome.code === 'NOT_FOUND') {
+		if (outcome.kind === 'error' && productUnavailable(outcome)) {
 			showUnavailable();
 			return;
 		}
@@ -727,6 +755,7 @@ export function initTourBooking(form: HTMLFormElement) {
 
 	form.addEventListener('submit', (event) => {
 		event.preventDefault();
+		if (!ready) return;
 		if (step === 1) continueToDetails();
 		else if (step === 2) void continueToPayment();
 		else void confirmPayment();
