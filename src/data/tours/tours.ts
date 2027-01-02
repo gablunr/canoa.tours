@@ -10,7 +10,7 @@ import type { OfferOptions, QuestionAndAnswer } from '../../lib/seo/structured-d
 import { cancellationInsurancePriceLabel, cancellationNoticeLabel } from '../booking/booking-policy';
 import photoCredits from '../../assets/images/tours/credits.json';
 
-import { santoDetails, santoDurationLabel } from './santo-domingo';
+import { santoDetails, santoDurationLabel, santoFamilyFare } from './santo-domingo';
 import { hotelDuration } from './duration';
 import { pickupTerms, withPickupTerms } from './pickup';
 import { saonaDetails } from './saona';
@@ -267,14 +267,22 @@ export interface TourFact {
 	note?: string;
 }
 
+function reservationTerms(details: TourDetails) {
+	return `Anticipo de ${depositLabel(details)}. El resto, ${balanceDue(details.productKey)}.`;
+}
+
+function fareSummary(details: TourDetails) {
+	const family = details.destination.id === 'santo-domingo' ? santoFamilyFare : childPriceLabel(details);
+	return family ? `${priceLabel(details)}. ${family.replace(/\.$/, '')}.` : `${priceLabel(details)}.`;
+}
+
 export function tourFacts(details: TourDetails): TourFact[] {
-	const childPrice = childPriceLabel(details);
 	const santo = details.destination.id === 'santo-domingo';
 
 	return [
-		{ label: details.seasonal ? 'Precio habitual' : 'Precio', value: childPrice ? `${priceLabel(details)}. ${childPrice}` : priceLabel(details) },
+		{ label: details.seasonal ? 'Precio habitual' : 'Precio', value: fareSummary(details) },
 		...(details.seasonal ? [{ label: 'Temporada de ballenas', value: samanaSeason(details) }] : []),
-		{ label: 'Anticipo', value: `${depositLabel(details)}. El resto, ${balanceDue(details.productKey)}` },
+		{ label: 'Reserva online', value: reservationTerms(details) },
 		{ label: !details.returnAt || details.destination.id === 'isla-saona' ? 'Duración' : 'Tiempo estimado desde el hotel', value: durationLabel(details) },
 		{ label: 'Días de salida', value: scheduleLabel(details.days) },
 		...(details.returnAt ? [
@@ -282,7 +290,7 @@ export function tourFacts(details: TourDetails): TourFact[] {
 			{ label: 'Regreso aproximado', value: returnLabel(details) },
 		] : [{ label: 'Horario', value: 'Te confirmamos la hora según el hotel.' }]),
 		{ label: meetingPointTitle(details), value: details.meetingPoint },
-		{ label: 'Recogida en el hotel', value: pickupLabel(details) },
+		{ label: 'Recogida en el hotel', value: pickupSummary(details) },
 		{ label: 'Edad mínima', value: details.ageNote ? `${minAgeLabel(details)}. ${details.ageNote}` : minAgeLabel(details) },
 		{ label: 'Embarazadas', value: santo ? 'Consulta con el operador antes de reservar' : pregnancyLabel(details) },
 		{ label: 'Silla de ruedas', value: santo ? 'Confirma el acceso al vehículo. Hay escaleras para bajar a los lagos de Los Tres Ojos.' : wheelchairLabel(details) },
@@ -299,13 +307,11 @@ function pickupAnswer(details: TourDetails) {
 }
 
 export function tourFaqs(details: TourDetails): QuestionAndAnswer[] {
-	const child = details.childPrice;
-
 	return [
 		...(details.productKey === 'isla-catalina/buceo' ? divingFaqs(details) : details.faqs),
 		{
 			question: `¿Cuánto cuesta ${details.title}?`,
-			answer: `Desde ${priceLabel(details)}.${child ? ` Los niños de ${child.fromAge} a ${child.toAge} años pagan ${formatPrice(child.amount)}.` : ''} Reservas online con un depósito de ${depositLabel(details)} y el resto lo pagas ${balanceDue(details.productKey)}.`,
+			answer: `Desde ${fareSummary(details)} ${details.seasonal ? samanaSeason(details) + ' ' : ''}Reserva online con un anticipo de ${depositLabel(details)} y paga el resto ${balanceDue(details.productKey)}.`,
 		},
 		{ question: '¿Incluye la recogida en el hotel?', answer: pickupAnswer(details) },
 	];
@@ -316,9 +322,26 @@ export const weatherFaq: QuestionAndAnswer = {
 	answer: `Si el clima no deja salir, movemos la excursión al siguiente día disponible sin costo. Con el seguro de cancelación (${cancellationInsurancePriceLabel} por persona) también puedes cancelar hasta ${cancellationNoticeLabel} antes y te devolvemos el importe de la excursión, sin incluir el seguro.`,
 };
 
+function tourLogistics(details: TourDetails) {
+	const meeting = details.meetingPoint ? `${meetingPointTitle(details)}: ${details.meetingPoint.replace(/\.$/, '')}. ` : '';
+	return `${capitalize(scheduleSentence(details.days))}. ${meeting}${pickupSummary(details)}`;
+}
+
+export function tourCatalogSummary(details: TourDetails) {
+	return [
+		tourSeoDescription(details),
+		`${details.seasonal ? 'Precio habitual' : 'Precio'}: ${fareSummary(details)}`,
+		...(details.seasonal ? [samanaSeason(details)] : []),
+		`${durationLabel(details)}. ${tourLogistics(details)}`,
+		`Reserva online según disponibilidad. ${reservationTerms(details)}`,
+	];
+}
+
 export function tourOffers(details: TourDetails, url: string): OfferOptions[] {
 	const child = details.childPrice;
-	const pickup = pickupSummary(details);
+	const terms = `${tourLogistics(details)} ${reservationTerms(details)}`;
+	const season = details.seasonal ? ` ${samanaSeason(details)}` : '';
+	const description = (price: string) => `${details.seasonal ? 'Precio habitual de ' : ''}${price}.${season} ${terms}`;
 
 	return [
 		{
@@ -326,7 +349,7 @@ export function tourOffers(details: TourDetails, url: string): OfferOptions[] {
 			checkCalendar: true,
 			price: details.price,
 			name: details.title,
-			description: `${priceLabel(details)}. ${capitalize(scheduleSentence(details.days))}.${details.destination.id === 'isla-saona' ? ' Embarque en Bayahíbe.' : ''} ${pickup}`,
+			description: description(priceLabel(details)),
 			unitText: details.priceUnit,
 		},
 		...(child
@@ -335,7 +358,7 @@ export function tourOffers(details: TourDetails, url: string): OfferOptions[] {
 						url,
 						checkCalendar: true,
 						price: child.amount,
-						description: pickup,
+						description: description(`${formatPrice(child.amount)} por niño de ${child.fromAge} a ${child.toAge} años`),
 						name: `Niños de ${child.fromAge} a ${child.toAge} años`,
 						unitText: `por niño de ${child.fromAge} a ${child.toAge} años`,
 					},

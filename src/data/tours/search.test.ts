@@ -36,6 +36,14 @@ describe('Textos de las fichas comerciales', () => {
 		});
 	}
 
+	it('distingue la única parada de snorkel de las inmersiones de buceo', () => {
+		const summary = searchDescription(tour('isla-catalina/snorkel'));
+		expect(summary).toContain('El Acuario');
+		expect(summary).toContain('hora y media');
+		expect(summary).toContain('Cumayasa');
+		expect(summary).not.toMatch(/dos paradas|La Pared|La Romana/i);
+	});
+
 	it('conserva la unidad del grupo en Saona privada', () => {
 		const details = tour('isla-saona/privada', { priceUnit: 'por grupo de hasta 6 personas' });
 		expect(searchDescription(details)).toContain('US$80 por grupo de hasta 6 personas');

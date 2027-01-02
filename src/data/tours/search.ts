@@ -109,7 +109,7 @@ export function searchCopy(details: TourDetails): SearchCopy | undefined {
 			return {
 				title: 'Snorkel en Isla Catalina desde Punta Cana',
 				heading: 'Snorkel en El Acuario de Isla Catalina',
-				description: `Explora El Acuario con máscara, tubo y chaleco. Incluye buffet y tumbona. ${withPickup(' en Cumayasa')}`,
+				description: `La única parada de snorkel es en El Acuario y dura hora y media. ${withPickup(' en Cumayasa')} Incluye equipo y buffet.`,
 			};
 		case 'isla-catalina/buceo':
 			return {
