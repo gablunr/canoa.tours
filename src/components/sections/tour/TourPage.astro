@@ -51,7 +51,7 @@ const trip = { ...(await tripNode(details)), mainEntityOfPage: reference(pageNod
 	pageType="WebPage"
 	mainEntity={reference(pageNodeIds(url).trip)}
 	graph={[trip]}
-	modifiedAt={contentModifiedAt(details.productKey === 'aventura/seaquarium' ? 'seaquarium' : 'tours', tourRevision)}
+	modifiedAt={contentModifiedAt('tours', tourRevision)}
 	breadcrumbs={[
 		{ name: 'Excursiones', path: routes.catalog },
 		{ name: details.destination.name, path: destinationHref(details.destination) },
