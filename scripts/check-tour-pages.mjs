@@ -1,0 +1,68 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import assert from 'node:assert/strict';
+
+const root = process.argv[2] ?? ['.vercel/output/static', 'dist/client', 'dist'].find((dir) => existsSync(join(dir, 'sitemap-index.xml')));
+assert(root, 'Se necesita una compilación completa de Astro');
+const read = (file) => readFileSync(join(root, file), 'utf8');
+const page = (url) => read(join(new URL(url).pathname, 'index.html'));
+const links = (xml) => [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => match[1]);
+const sitemap = links(read('sitemap-index.xml')).flatMap((url) => read(new URL(url).pathname).match(/<url>[\s\S]*?<\/url>/g) ?? []);
+const catalog = read('excursiones/index.html');
+const keys = new Set([...catalog.matchAll(/data-catalog-key="([^"]+)"/g)].map((match) => match[1]));
+assert(keys.size, 'El catálogo no contiene productos');
+const rates = new Map([...catalog.matchAll(/<tr\b[^>]*data-comparison-row[^>]*>/g)].map(([row]) => {
+	const key = row.match(/data-key="([^"]+)"/)?.[1];
+	const rate = row.match(/data-rate="([^"]+)"/)?.[1];
+	assert(key && rate, 'Hay una fila del comparador sin tarifa');
+	return [key, JSON.parse(rate.replaceAll('&quot;', '"'))];
+}));
+const entries = read('llms.txt').split(/\n  - /);
+const money = (text) => [...text.matchAll(/US\$(\d+(?:[.,]\d{1,2})?)/g)].map((match) => Number(match[1].replace(',', '.')));
+const graph = (html) => JSON.parse(html.match(/<script type="application\/ld\+json"[^>]*>([\s\S]+?)<\/script>/)?.[1] ?? '{}')['@graph'] ?? [];
+const categories = new Map();
+const checked = new Set();
+
+for (const item of sitemap) {
+	const [url] = links(item);
+	const path = new URL(url).pathname;
+	if (path.split('/').length !== 3) continue;
+	const html = page(url);
+	const form = html.match(/<form\b[^>]*\bdata-booking-form\b[^>]*>/)?.[0];
+	if (!form) continue;
+	const attr = (name) => form.match(new RegExp('data-' + name + '="([^"]+)"'))?.[1];
+	const key = attr('product-key');
+	assert(keys.has(key) && !checked.has(key), path + ' falta en el catálogo o está duplicada');
+	checked.add(key);
+	assert.doesNotMatch(html, /la reserva online no está disponible|esta excursión no está disponible para reservar/i, path + ' expone un aviso de indisponibilidad');
+	assert.match(html, /<p\b[^>]*data-booking-unavailable\b[^>]*hidden[^>]*>\s*<\/p>/, path + ' debe iniciar con un aviso vacío y oculto');
+	const nodes = graph(html);
+	const trip = nodes.find((node) => node['@type'] === 'TouristTrip' && node.url === url);
+	assert(trip?.offers?.length, path + ' sin ofertas estructuradas');
+	const modified = nodes.find((node) => node.dateModified)?.dateModified;
+	assert(modified && Date.parse(modified) === Date.parse(item.match(/<lastmod>(.*?)<\/lastmod>/)?.[1]), path + ' fecha incorrecta en sitemap');
+	const parent = new URL('.', url).href;
+	if (!categories.has(parent)) categories.set(parent, graph(page(parent)));
+	const categoryTrip = categories.get(parent).find((node) => node.url === url && node['@type'] === 'TouristTrip');
+	assert.deepEqual(categoryTrip?.offers, trip.offers, path + ' ofertas distintas en su categoría');
+	const prices = [...new Set([attr('adult-price'), attr('child-price')].filter(Boolean).map(Number))];
+	const deposit = Number(attr('deposit-value'));
+	const rate = rates.get(key);
+	assert(rate && attr('pricing-mode') === 'per_' + rate.pricePer, path + ' unidad de cobro distinta en el comparador');
+	assert.deepEqual([rate.price, rate.childPrice?.amount].filter((value) => value != null), prices, path + ' tarifas distintas en el comparador');
+	assert(prices.length && prices.every((price) => price > 0) && Number.isFinite(deposit), path + ' sin datos de reserva');
+	assert.deepEqual(trip.offers.map((offer) => offer.price), prices, path + ' tarifas distintas en JSON-LD y formulario');
+	assert(trip.offers.every((offer) => offer.priceCurrency === 'USD' && offer.url === url + '#reservar'), path + ' moneda o enlace de reserva incorrecto');
+	const fact = (label) => html.match(new RegExp('>' + label + '</th><td[^>]*>([^<]+)</td>'))?.[1] ?? '';
+	const price = fact('Precio(?: habitual)?');
+	const terms = fact('Reserva online');
+	const pickup = fact('Recogida en el hotel');
+	assert(pickup && trip.offers.every((offer) => offer.description.includes(pickup)), path + ' recogida incoherente en las ofertas');
+	assert.deepEqual(money(price), prices, path + ' tarifas distintas en ficha y formulario');
+	assert.equal(money(terms)[0], deposit, path + ' anticipo distinto en ficha y formulario');
+	const entry = entries.find((text) => text.includes('](' + url + ')'));
+	assert(entry?.includes(trip.description) && entry.includes(price) && entry.includes(terms) && entry.includes(pickup), path + ' resumen comercial incoherente en llms.txt');
+	assert(trip.offers.every((offer) => offer.description.includes(terms)), path + ' anticipo incoherente en la oferta');
+}
+assert.deepEqual(checked, keys, 'Faltan fichas de reserva en el sitemap');
+console.log('Catálogo verificado:', checked.size, 'excursiones y', categories.size, 'categorías');
