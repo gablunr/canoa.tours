@@ -17,18 +17,42 @@ const catalogPickupLines = new Set([
 	'Traslado desde Bávaro, Arena Gorda, Macao y Uvero Alto',
 ]);
 
+function pickupUnit(tour: PickupTour) {
+	const byVehicle = tour.pricePer === 'group' && tour.productKey.startsWith('aventura/');
+	return byVehicle ? (tour.productKey === 'aventura/speed-boat' ? 'lancha' : 'vehículo') : 'persona';
+}
+
 export function pickupTerms(tour: PickupTour, zones: PickupZone[]) {
 	const included = zones.filter(({ id }) => tour.pickupFees[id] === 0);
 	const fees = zones.map(({ id }) => tour.pickupFees[id]).filter((fee) => fee > 0);
-	const byVehicle = tour.pricePer === 'group' && tour.productKey.startsWith('aventura/');
-	const unit = byVehicle ? (tour.productKey === 'aventura/speed-boat' ? 'lancha' : 'vehículo') : 'persona';
-	const charge = fees.length ? `desde ${formatPrice(Math.min(...fees))} por ${unit}` : '';
+	const charge = fees.length ? `desde ${formatPrice(Math.min(...fees))} por ${pickupUnit(tour)}` : '';
 	const freeZones = zoneNames.format(included.map(({ name }) => name));
 	const label = included.length ? `Incluida desde ${included[0].name}` : charge ? `Aparte, ${charge}` : 'Consultar disponibilidad';
 	const summary = freeZones
 		? `La recogida está incluida desde ${freeZones}.${charge ? ` En otras zonas hay un suplemento ${charge}.` : ''}`
 		: charge ? `La recogida se paga aparte, ${charge} según la zona.` : 'Consulta la disponibilidad de recogida en tu hotel.';
 	return { label, summary, freeZones, charge };
+}
+
+export function pickupAnswer(tours: (PickupTour & { shortName: string })[], zones: PickupZone[]) {
+	const areas = (group: PickupZone[]) => zoneNames.format(group.flatMap(({ name }) => name.split(' y ')));
+	const groups = Map.groupBy(tours, (tour) => {
+		const fees = zones.map(({ id }) => tour.pickupFees[id]);
+		return JSON.stringify([fees, fees.some((fee) => fee > 0) ? pickupUnit(tour) : null]);
+	});
+	return [...groups.values()].map((group) => {
+		const tour = group[0];
+		const names = zoneNames.format(group.map(({ shortName }) => shortName.replace('Bayahibe', 'Bayahíbe')));
+		const served = zones.filter(({ id }) => Number.isFinite(tour.pickupFees[id]));
+		if (!served.length) return `Para ${names}, consúltanos con el nombre de tu hotel.`;
+		const rates = Map.groupBy(served, ({ id }) => tour.pickupFees[id]);
+		const included = rates.get(0);
+		const paid = [...rates.entries()].filter(([fee]) => fee > 0).sort(([a], [b]) => a - b)
+			.map(([fee, places], index) => `${formatPrice(fee)}${index === 0 ? ` por ${pickupUnit(tour)}` : ''} desde ${areas(places)}`);
+		const free = included ? `está incluida desde ${areas(included)}.` : '';
+		const charges = paid.length ? `${included ? ' Cuesta' : 'cuesta'} ${zoneNames.format(paid)}.` : '';
+		return `En ${names}, la recogida ${free}${charges}`;
+	}).join(' ');
 }
 
 export function withPickupTerms(tour: TourDetails, zones: PickupZone[]): TourDetails {

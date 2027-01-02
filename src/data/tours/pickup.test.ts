@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { pickupTerms, withPickupTerms } from './pickup';
+import { pickupAnswer, pickupTerms, withPickupTerms } from './pickup';
 import { saonaDetails } from './saona';
 import { searchDescription } from './search';
 import { tourFaqs, tourOffers, type TourDetails } from './tours';
@@ -29,6 +29,24 @@ const privateTour = {
 } as unknown as TourDetails;
 
 describe('Información de recogida según las zonas del catálogo', () => {
+	it('separa en la categoría los traslados incluidos y los suplementos según las tarifas de cada excursión', () => {
+		const shared = { ...privateTour, shortName: 'Catamarán', pricePer: 'person' as const, pickupFees: { bavaro: 15, macao: 20 } };
+		const privateBoat = { ...privateTour, shortName: 'Privada' };
+		const answer = pickupAnswer([shared, { ...shared, shortName: 'First Class' }, privateBoat], zones);
+		expect(answer).toContain('En Catamarán y First Class, la recogida cuesta US$15 por persona desde Bávaro y Arena Gorda');
+		expect(answer).toContain('En Privada, la recogida está incluida desde Bávaro y Arena Gorda. Cuesta US$20 por persona desde Macao');
+		expect(answer).not.toContain('Bayahíbe');
+		expect(pickupAnswer([{ ...privateBoat, pickupFees: { bayahibe: 0 } }], zones)).toBe('En Privada, la recogida está incluida desde Bayahíbe y Dominicus.');
+	});
+
+	it('no agrupa iguales importes si se cobran por unidades distintas', () => {
+		const boat = { ...privateTour, shortName: 'Speed boat', productKey: 'aventura/speed-boat', pickupFees: { bavaro: 10 } };
+		const person = { ...boat, shortName: 'Parasailing', productKey: 'aventura/parasailing', pricePer: 'person' as const };
+		const answer = pickupAnswer([boat, person], zones);
+		expect(answer).toContain('En Speed boat, la recogida cuesta US$10 por lancha');
+		expect(answer).toContain('En Parasailing, la recogida cuesta US$10 por persona');
+	});
+
 	it('separa la tarifa de la lancha privada del suplemento por pasajero', () => {
 		const tour = withPickupTerms(saonaDetails(privateTour), zones);
 		expect(tour.includes).toEqual(['Almuerzo en la playa', 'Recogida desde Bávaro y Arena Gorda']);

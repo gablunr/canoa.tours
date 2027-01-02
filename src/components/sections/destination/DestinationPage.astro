@@ -1,5 +1,4 @@
 ---
-import { contentModifiedAt } from '../../../lib/seo/content-dates';
 import Layout from '../../../layouts/Layout.astro';
 import CatalogCta from '../catalog/CatalogCta.astro';
 import Faq from '../home/Faq.astro';
@@ -39,7 +38,7 @@ const doubtSubject = destination.kind === 'place' ? `las excursiones a ${destina
 	about={schema.about}
 	mainEntity={schema.mainEntity}
 	graph={schema.graph}
-	modifiedAt={contentModifiedAt('destinations', page.updatedAt)}
+	modifiedAt={page.updatedAt}
 	breadcrumbs={[
 		{ name: 'Excursiones', path: routes.catalog },
 		{ name: destination.name, path: page.href },

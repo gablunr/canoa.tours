@@ -1,3 +1,5 @@
+import { contentModifiedAt } from '../../lib/seo/content-dates';
+import { pickupAnswer } from '../tours/pickup';
 import { catalinaPrices } from '../tours/catalina';
 import { formatPrice } from '../../lib/format';
 import type { Faq } from '../booking/faq';
@@ -334,49 +336,6 @@ function priceAnswer(destination: Destination, tours: TourDetails[]) {
 	return sentences.join(' ');
 }
 
-function feesByZone(tours: TourDetails[]) {
-	const fees = tours[0]?.pickupFees ?? {};
-	const servedZones = pickupZones.filter((zone) => fees[zone.id] !== undefined);
-	return [...Map.groupBy(servedZones, (zone) => fees[zone.id])]
-		.map(([fee, zones]) => ({ fee, zones: listFormat.format(zones.map((zone) => zone.name)) }))
-		.sort((first, second) => first.fee - second.fee);
-}
-
-const joinWithFinalComma = (parts: string[]) =>
-	parts.length > 1 ? `${parts.slice(0, -1).join(', ')}, y ${parts.at(-1)}` : parts.join('');
-
-function pickupAnswer(tours: TourDetails[]) {
-	const destination = tours[0]?.destination.id;
-	if (destination === 'aventura') {
-		return 'Los buggies de Macao y el safari incluyen recogida en Bávaro, Arena Gorda, Macao y Uvero Alto. Los buggies de Bayahíbe la incluyen solo en Bayahíbe y Dominicus. Seaquarium incluye traslado desde Bávaro. En parasailing pagas el traslado por persona y en Speed Boat, por lancha.';
-	}
-	if (destination === 'fiesta') {
-		return 'Coco Bongo incluye el transporte de ida y vuelta desde los hoteles de Punta Cana. Puedes añadir el traslado a Imagine desde Playa Bávaro o Cabeza de Toro y al party boat desde Playa Bávaro o Uvero Alto.';
-	}
-	if (destination === 'samana') {
-		return '3 Maravillas incluye la recogida en Bávaro, Arena Gorda, Macao y Uvero Alto. En la excursión a El Limón pagas el traslado al muelle de Las Cañitas aparte.';
-	}
-	const rates = (group: TourDetails[]) => {
-		const parts = feesByZone(group).map(({ fee, zones }) => fee === 0 ? `sin cargo desde ${zones}` : `${formatPrice(fee)} por persona desde ${zones}`);
-		return joinWithFinalComma(parts);
-	};
-	if (!sameFees(tours)) {
-		const groups = Map.groupBy(tours, (tour) => JSON.stringify(pickupZones.map(({ id }) => tour.pickupFees[id])));
-		return [...groups.values()].map((group) => {
-			const names = listFormat.format(group.map((tour) => tour.shortName));
-			const fees = rates(group);
-			if (!fees) return `Para ${names}, consúltanos con el nombre de tu hotel.`;
-			const verb = pickupIncluded(group[0]) ? 'es' : 'cuesta';
-			return `En ${names}, la recogida ${verb} ${fees}.`;
-		}).join(' ');
-	}
-	const fees = rates(tours);
-	if (!fees) return 'Consúltanos con el nombre de tu hotel para confirmar la recogida.';
-	return tours.every(pickupIncluded)
-		? `Sí, ${fees}.`
-		: `La recogida se paga aparte. Cuesta ${fees}.`;
-}
-
 function ageSentence(tours: TourDetails[]) {
 	const withAge = tours.filter((details) => details.minAge);
 	if (withAge.length === 0) return 'Pueden ir niños de cualquier edad.';
@@ -453,7 +412,7 @@ export function generatedFaqs(destination: Destination, tours = orderedTours(des
 	const questions = generatedQuestions(destination);
 	return [
 		{ question: questions.price, answer: priceAnswer(destination, tours), link: { href: routes.howToBook, label: 'Cómo reservar y pagar el depósito' } },
-		{ question: questions.pickup, answer: pickupAnswer(tours), link: pickupZonesLink },
+		{ question: questions.pickup, answer: pickupAnswer(tours, pickupZones), link: pickupZonesLink },
 		{ question: questions.suitability, answer: suitabilityAnswer(destination, tours) },
 		{ question: questions.weather, answer: weatherFaq.answer, link: { href: routes.cancellations, label: 'Cambios de fecha y cancelaciones' } },
 	];
@@ -593,7 +552,7 @@ export function pillarPage(destination: Destination): PillarPage {
 	const guides = siloGuides(destination.id)
 		.filter(guide => isGuidePublished(guide.slug))
 		.slice(0, 3);
-	const updatedAt = new Date(Math.max(content.updatedAt.getTime(), ...tours.map((details) => details.updatedAt.getTime())));
+	const updatedAt = contentModifiedAt('destinations', new Date(Math.max(content.updatedAt.getTime(), ...tours.map((details) => details.updatedAt.getTime()))));
 
 	const navLinks: PillarNavLink[] = [
 		{ href: '#comparar', label: 'Comparar precios' },

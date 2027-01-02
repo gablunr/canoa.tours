@@ -21,7 +21,7 @@ export const pillar: PillarContent = {
 		: `Excursiones a Isla Catalina desde ${fromPriceOf('isla-catalina')} por adulto. Consulta las salidas desde el río ${port} y el traslado desde tu hotel.`,
 	imageAlt: 'Persona haciendo snorkel bajo el agua azul',
 	comparisonTitle: 'Snorkel o buceo en Isla Catalina',
-	comparisonIntro: 'Elige la zona de tu hotel para comparar los precios con traslado al río Cumayasa.',
+	comparisonIntro: `Elige la zona de tu hotel para comparar los precios con traslado al río ${port}.`,
 	overviewTitle: 'Cómo es la excursión a Isla Catalina',
 	sections: [
 		{
@@ -29,7 +29,7 @@ export const pillar: PillarContent = {
 			blocks: [
 				{
 					type: 'paragraph',
-					html: `En El Acuario el fondo está a entre 3 y 6 metros de profundidad. Con ${snorkel ? link(tourPath(snorkel), 'snorkel') : 'snorkel'} puedes ver los corales y los bancos de peces desde la superficie.`,
+					html: `La parada de ${snorkel ? link(tourPath(snorkel), 'snorkel') : 'snorkel'} es en El Acuario. Durante una hora y media puedes ver los corales y los bancos de peces desde la superficie. El fondo está a entre 3 y 6 metros de profundidad.`,
 				},
 				{
 					type: 'paragraph',
@@ -48,7 +48,7 @@ export const pillar: PillarContent = {
 			],
 		},
 		{
-			title: 'Del hotel al barco en La Romana',
+			title: `Del hotel al embarque en el río ${port}`,
 			blocks: [
 				{
 					type: 'paragraph',
@@ -93,7 +93,7 @@ export const pillar: PillarContent = {
 		},
 	],
 	cta: {
-		title: '¿Vas por tu cuenta a La Romana?',
+		title: `¿Vas por tu cuenta al río ${port}?`,
 		text: 'Dinos tu fecha y si quieres hacer snorkel o buceo. Te confirmamos dónde embarcar y a qué hora llegar.',
 		whatsappMessage: 'Hola, quiero ir a Isla Catalina el [fecha] sin traslado desde el hotel. ¿Dónde y a qué hora tengo que presentarme?',
 	},
